@@ -289,7 +289,11 @@ fn test_seed_metadata_is_complete() {
             "flipped last comparison operator",
             "flipped last boolean operator",
             "flipped last arithmetic operator",
-            "flipped last augmented assignment operator", "dropped later slice bound", "dropped earlier slice bound", "dropped slice bound pair", "dropped store subscript"
+            "flipped last augmented assignment operator",
+            "dropped later slice bound",
+            "dropped earlier slice bound",
+            "dropped slice bound pair",
+            "dropped store subscript"
         ]
     );
 }
