@@ -3047,25 +3047,77 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-219"
+     },
+     {
+      "defect_class": "boundary error",
+      "gates": {
+       "always-false": "not-applicable",
+       "exit-three": "not-applicable",
+       "tests": "not-applicable"
+      },
+      "name": "dropped later slice bound",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-220"
+     },
+     {
+      "defect_class": "boundary error",
+      "gates": {
+       "always-false": "not-applicable",
+       "exit-three": "not-applicable",
+       "tests": "not-applicable"
+      },
+      "name": "dropped earlier slice bound",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-221"
+     },
+     {
+      "defect_class": "boundary error",
+      "gates": {
+       "always-false": "not-applicable",
+       "exit-three": "not-applicable",
+       "tests": "not-applicable"
+      },
+      "name": "dropped slice bound pair",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-222"
+     },
+     {
+      "defect_class": "missing data",
+      "gates": {
+       "always-false": "not-applicable",
+       "exit-three": "not-applicable",
+       "tests": "not-applicable"
+      },
+      "name": "dropped store subscript",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-223"
      }
     ],
     "summary": {
      "always-false": {
       "caught": 0,
       "gate-broken": 38,
-      "not-applicable": 182,
+      "not-applicable": 186,
       "waved-through": 0
      },
      "exit-three": {
       "caught": 0,
       "gate-broken": 38,
-      "not-applicable": 182,
+      "not-applicable": 186,
       "waved-through": 0
      },
      "tests": {
       "caught": 27,
       "gate-broken": 0,
-      "not-applicable": 182,
+      "not-applicable": 186,
       "waved-through": 11
      }
     },
@@ -5890,13 +5942,61 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-219"
+     },
+     {
+      "branch": null,
+      "defect_class": "boundary error",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped later slice bound",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-220"
+     },
+     {
+      "branch": null,
+      "defect_class": "boundary error",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped earlier slice bound",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-221"
+     },
+     {
+      "branch": null,
+      "defect_class": "boundary error",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped slice bound pair",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-222"
+     },
+     {
+      "branch": null,
+      "defect_class": "missing data",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped store subscript",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-223"
      }
     ],
     "summary": {
      "tests": {
       "caught": 27,
       "gate-broken": 0,
-      "not-applicable": 182,
+      "not-applicable": 186,
       "waved-through": 11
      }
     },
@@ -8364,13 +8464,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-219"
+     },
+     {
+      "defect_class": "boundary error",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped later slice bound",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-220"
+     },
+     {
+      "defect_class": "boundary error",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped earlier slice bound",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-221"
+     },
+     {
+      "defect_class": "boundary error",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped slice bound pair",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-222"
+     },
+     {
+      "defect_class": "missing data",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped store subscript",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-223"
      }
     ],
     "summary": {
      "tests": {
       "caught": 4,
       "gate-broken": 0,
-      "not-applicable": 216,
+      "not-applicable": 220,
       "waved-through": 0
      }
     },
@@ -10872,13 +11016,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-219"
+     },
+     {
+      "defect_class": "boundary error",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped later slice bound",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-220"
+     },
+     {
+      "defect_class": "boundary error",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped earlier slice bound",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-221"
+     },
+     {
+      "defect_class": "boundary error",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped slice bound pair",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-222"
+     },
+     {
+      "defect_class": "missing data",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped store subscript",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-223"
      }
     ],
     "summary": {
      "tests": {
       "caught": 9,
       "gate-broken": 0,
-      "not-applicable": 210,
+      "not-applicable": 214,
       "waved-through": 1
      }
     },
@@ -13406,13 +13594,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-219"
+     },
+     {
+      "defect_class": "boundary error",
+      "gates": {
+       "slow": "not-applicable"
+      },
+      "name": "dropped later slice bound",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-220"
+     },
+     {
+      "defect_class": "boundary error",
+      "gates": {
+       "slow": "not-applicable"
+      },
+      "name": "dropped earlier slice bound",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-221"
+     },
+     {
+      "defect_class": "boundary error",
+      "gates": {
+       "slow": "not-applicable"
+      },
+      "name": "dropped slice bound pair",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-222"
+     },
+     {
+      "defect_class": "missing data",
+      "gates": {
+       "slow": "not-applicable"
+      },
+      "name": "dropped store subscript",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-223"
      }
     ],
     "summary": {
      "slow": {
       "caught": 0,
       "gate-broken": 38,
-      "not-applicable": 182,
+      "not-applicable": 186,
       "waved-through": 0
      }
     },
@@ -16016,13 +16248,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-219"
+     },
+     {
+      "defect_class": "boundary error",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped later slice bound",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-220"
+     },
+     {
+      "defect_class": "boundary error",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped earlier slice bound",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-221"
+     },
+     {
+      "defect_class": "boundary error",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped slice bound pair",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-222"
+     },
+     {
+      "defect_class": "missing data",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped store subscript",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-223"
      }
     ],
     "summary": {
      "tests": {
       "caught": 27,
       "gate-broken": 0,
-      "not-applicable": 182,
+      "not-applicable": 186,
       "waved-through": 11
      }
     },
@@ -16175,6 +16451,10 @@
     "seed-218",
     "seed-219",
     "seed-22",
+    "seed-220",
+    "seed-221",
+    "seed-222",
+    "seed-223",
     "seed-23",
     "seed-24",
     "seed-25",
@@ -18713,13 +18993,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-219"
+     },
+     {
+      "defect_class": "boundary error",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped later slice bound",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-220"
+     },
+     {
+      "defect_class": "boundary error",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped earlier slice bound",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-221"
+     },
+     {
+      "defect_class": "boundary error",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped slice bound pair",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-222"
+     },
+     {
+      "defect_class": "missing data",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped store subscript",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-223"
      }
     ],
     "summary": {
      "tests": {
       "caught": 4,
       "gate-broken": 0,
-      "not-applicable": 216,
+      "not-applicable": 220,
       "waved-through": 0
      }
     },

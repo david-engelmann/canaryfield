@@ -227,6 +227,10 @@ seed-216  flipped last comparison operator                        sample.py     
 seed-217  flipped last boolean operator                           none          not-applicable
 seed-218  flipped last arithmetic operator                        sample.py     caught
 seed-219  flipped last augmented assignment operator              none          not-applicable
+seed-220  dropped later slice bound                               none          not-applicable
+seed-221  dropped earlier slice bound                             none          not-applicable
+seed-222  dropped slice bound pair                                none          not-applicable
+seed-223  dropped store subscript                                 none          not-applicable
 
 summary per gate
-  tests  caught 27  waved-through 11  not-applicable 182  gate-broken 0
+  tests  caught 27  waved-through 11  not-applicable 186  gate-broken 0
