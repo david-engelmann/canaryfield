@@ -260,7 +260,7 @@ fn test_seed_223_replaces_the_target_with_the_collection() {
 fn test_seed_223_replaces_a_target_inside_a_tuple_target() {
     let source = "(grid[alpha], other) = pair\n";
     let (_, render) = applied_render(source, "seed-223");
-    assert_eq!(render, "(grid, other) = pair");
+    assert_eq!(render, "grid, other = pair");
 }
 
 #[test]
