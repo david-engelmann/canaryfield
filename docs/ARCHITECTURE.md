@@ -13,7 +13,7 @@ Canaryfield asks whether an engineering harness catches real defect classes end-
 
 ### 1. Prefix-Pinned Seed Registry and Pack Loader (`src/registry.rs`, `src/seedpack.rs`)
 
-Every slice growing the registry appends four new Python defect classes while keeping all earlier seed identifiers, names, and defect classes immutable. At `v0.46.0` (Round 59), the registry holds `204` seeds (`seed-00` through `seed-203`) under format `"canaryfield-seeds/49"`, and `load_seed_pack` validates `canaryfield-seeds/1` (`12` seeds) through `canaryfield-seeds/49` (`204` seeds) against their exact prefix slice, refusing any count, ID, name, or `defect_class` drift while leaving `description` as human prose.
+Every slice growing the registry appends four new Python defect classes while keeping all earlier seed identifiers, names, and defect classes immutable. At `v0.50.0` (Round 63), the registry holds `220` seeds (`seed-00` through `seed-219`) under format `"canaryfield-seeds/53"`, and `load_seed_pack` validates `canaryfield-seeds/1` (`12` seeds) through `canaryfield-seeds/53` (`220` seeds) against their exact prefix slice, refusing any count, ID, name, or `defect_class` drift while leaving `description` as human prose.
 
 ### 2. Pure-Rust Python AST Planter (`src/pyparse.rs`, `src/pyapply.rs`)
 

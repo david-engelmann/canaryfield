@@ -234,6 +234,22 @@ fn apply_known(tree: &mut Tree, seed_id: &str) -> Result<bool, Refusal> {
         "seed-201" => apply_dropped_first_assignment_value_dict_entry(tree),
         "seed-202" => apply_dropped_last_call_argument_dict_entry(tree),
         "seed-203" => apply_dropped_first_call_argument_dict_entry(tree),
+        "seed-204" => apply_dropped_last_return_value_dict_entry(tree),
+        "seed-205" => apply_dropped_first_return_value_dict_entry(tree),
+        "seed-206" => apply_dropped_last_comprehension_element_dict_entry(tree),
+        "seed-207" => apply_dropped_first_comprehension_element_dict_entry(tree),
+        "seed-208" => apply_dropped_last_binop_operand_list_element(tree),
+        "seed-209" => apply_dropped_first_binop_operand_list_element(tree),
+        "seed-210" => apply_dropped_last_augmented_assignment_value_tuple_element(tree),
+        "seed-211" => apply_dropped_first_augmented_assignment_value_tuple_element(tree),
+        "seed-212" => apply_flipped_first_comparison_operator(tree),
+        "seed-213" => apply_flipped_first_boolean_operator(tree),
+        "seed-214" => apply_flipped_first_arithmetic_operator(tree),
+        "seed-215" => apply_flipped_first_augmented_assignment_operator(tree),
+        "seed-216" => apply_flipped_last_comparison_operator(tree),
+        "seed-217" => apply_flipped_last_boolean_operator(tree),
+        "seed-218" => apply_flipped_last_arithmetic_operator(tree),
+        "seed-219" => apply_flipped_last_augmented_assignment_operator(tree),
         _ => return Err(refusal("the seed id stands outside the registry")),
     })
 }
@@ -6280,4 +6296,383 @@ fn apply_dropped_first_call_argument_dict_entry(tree: &mut Tree) -> bool {
         tree.set_many(id, "values", values);
     }
     planted
+}
+
+// seed-204, dropped last return value dict entry.
+
+fn apply_dropped_last_return_value_dict_entry(tree: &mut Tree) -> bool {
+    let targets: Vec<usize> = tree
+        .sorted_nodes()
+        .into_iter()
+        .filter_map(|id| match &tree.nodes[id].data {
+            Data::Return => tree.one(id, "value").filter(|value| {
+                matches!(&tree.nodes[*value].data, Data::Dict)
+                    && tree.many(*value, "values").len() >= 2
+            }),
+            _ => None,
+        })
+        .collect();
+    for id in &targets {
+        let keys = tree.maybe(*id, "keys");
+        let kept = keys.len() - 1;
+        tree.set_maybe(*id, "keys", keys[..kept].to_vec());
+        let values = tree.many(*id, "values");
+        tree.set_many(*id, "values", values[..kept].to_vec());
+    }
+    !targets.is_empty()
+}
+
+// seed-205, dropped first return value dict entry.
+
+fn apply_dropped_first_return_value_dict_entry(tree: &mut Tree) -> bool {
+    let targets: Vec<usize> = tree
+        .sorted_nodes()
+        .into_iter()
+        .filter_map(|id| match &tree.nodes[id].data {
+            Data::Return => tree.one(id, "value").filter(|value| {
+                matches!(&tree.nodes[*value].data, Data::Dict)
+                    && tree.many(*value, "values").len() >= 2
+            }),
+            _ => None,
+        })
+        .collect();
+    for id in &targets {
+        let keys = tree.maybe(*id, "keys")[1..].to_vec();
+        tree.set_maybe(*id, "keys", keys);
+        let values = tree.many(*id, "values")[1..].to_vec();
+        tree.set_many(*id, "values", values);
+    }
+    !targets.is_empty()
+}
+
+// seed-206, dropped last comprehension element dict entry.
+
+fn apply_dropped_last_comprehension_element_dict_entry(tree: &mut Tree) -> bool {
+    let mut targets: Vec<usize> = Vec::new();
+    for id in tree.sorted_nodes() {
+        if !matches!(
+            &tree.nodes[id].data,
+            Data::ListComp | Data::SetComp | Data::GeneratorExp
+        ) {
+            continue;
+        }
+        if let Some(elt) = tree.one(id, "elt") {
+            if matches!(&tree.nodes[elt].data, Data::Dict) && tree.many(elt, "values").len() >= 2 {
+                targets.push(elt);
+            }
+        }
+    }
+    let planted = !targets.is_empty();
+    for id in targets {
+        let keys = tree.maybe(id, "keys");
+        let kept = keys.len() - 1;
+        tree.set_maybe(id, "keys", keys[..kept].to_vec());
+        let values = tree.many(id, "values");
+        tree.set_many(id, "values", values[..kept].to_vec());
+    }
+    planted
+}
+
+// seed-207, dropped first comprehension element dict entry.
+
+fn apply_dropped_first_comprehension_element_dict_entry(tree: &mut Tree) -> bool {
+    let mut targets: Vec<usize> = Vec::new();
+    for id in tree.sorted_nodes() {
+        if !matches!(
+            &tree.nodes[id].data,
+            Data::ListComp | Data::SetComp | Data::GeneratorExp
+        ) {
+            continue;
+        }
+        if let Some(elt) = tree.one(id, "elt") {
+            if matches!(&tree.nodes[elt].data, Data::Dict) && tree.many(elt, "values").len() >= 2 {
+                targets.push(elt);
+            }
+        }
+    }
+    let planted = !targets.is_empty();
+    for id in targets {
+        let keys = tree.maybe(id, "keys")[1..].to_vec();
+        tree.set_maybe(id, "keys", keys);
+        let values = tree.many(id, "values")[1..].to_vec();
+        tree.set_many(id, "values", values);
+    }
+    planted
+}
+
+// seed-208, dropped last binop operand list element.
+
+fn apply_dropped_last_binop_operand_list_element(tree: &mut Tree) -> bool {
+    let mut targets: Vec<usize> = Vec::new();
+    for id in tree.sorted_nodes() {
+        if !matches!(&tree.nodes[id].data, Data::BinOp { .. }) {
+            continue;
+        }
+        for side in ["left", "right"] {
+            if let Some(child) = tree.one(id, side) {
+                if matches!(&tree.nodes[child].data, Data::List { .. })
+                    && tree.many(child, "elts").len() >= 2
+                {
+                    targets.push(child);
+                }
+            }
+        }
+    }
+    let planted = !targets.is_empty();
+    for id in targets {
+        let mut elts = tree.many(id, "elts").to_vec();
+        elts.pop();
+        tree.set_many(id, "elts", elts);
+    }
+    planted
+}
+
+// seed-209, dropped first binop operand list element.
+
+fn apply_dropped_first_binop_operand_list_element(tree: &mut Tree) -> bool {
+    let mut targets: Vec<usize> = Vec::new();
+    for id in tree.sorted_nodes() {
+        if !matches!(&tree.nodes[id].data, Data::BinOp { .. }) {
+            continue;
+        }
+        for side in ["left", "right"] {
+            if let Some(child) = tree.one(id, side) {
+                if matches!(&tree.nodes[child].data, Data::List { .. })
+                    && tree.many(child, "elts").len() >= 2
+                {
+                    targets.push(child);
+                }
+            }
+        }
+    }
+    let planted = !targets.is_empty();
+    for id in targets {
+        let elts = tree.many(id, "elts")[1..].to_vec();
+        tree.set_many(id, "elts", elts);
+    }
+    planted
+}
+
+// seed-210, dropped last augmented assignment value tuple element.
+
+fn apply_dropped_last_augmented_assignment_value_tuple_element(tree: &mut Tree) -> bool {
+    let targets: Vec<usize> = tree
+        .sorted_nodes()
+        .into_iter()
+        .filter_map(|id| match &tree.nodes[id].data {
+            Data::AugAssign { .. } => tree.one(id, "value").filter(|value| {
+                matches!(&tree.nodes[*value].data, Data::Tuple { .. })
+                    && tree.many(*value, "elts").len() >= 2
+            }),
+            _ => None,
+        })
+        .collect();
+    for id in &targets {
+        let mut elts = tree.many(*id, "elts").to_vec();
+        elts.pop();
+        tree.set_many(*id, "elts", elts);
+    }
+    !targets.is_empty()
+}
+
+// seed-211, dropped first augmented assignment value tuple element.
+
+fn apply_dropped_first_augmented_assignment_value_tuple_element(tree: &mut Tree) -> bool {
+    let targets: Vec<usize> = tree
+        .sorted_nodes()
+        .into_iter()
+        .filter_map(|id| match &tree.nodes[id].data {
+            Data::AugAssign { .. } => tree.one(id, "value").filter(|value| {
+                matches!(&tree.nodes[*value].data, Data::Tuple { .. })
+                    && tree.many(*value, "elts").len() >= 2
+            }),
+            _ => None,
+        })
+        .collect();
+    for id in &targets {
+        let elts = tree.many(*id, "elts")[1..].to_vec();
+        tree.set_many(*id, "elts", elts);
+    }
+    !targets.is_empty()
+}
+
+// seed-212, flipped first comparison operator.
+
+fn apply_flipped_first_comparison_operator(tree: &mut Tree) -> bool {
+    let target = tree
+        .sorted_nodes()
+        .into_iter()
+        .find(|id| match &tree.nodes[*id].data {
+            Data::Compare { ops } => !ops.is_empty(),
+            _ => false,
+        });
+    if let Some(id) = target {
+        if let Data::Compare { ops } = &mut tree.node_mut(id).data {
+            if let Some(op) = ops.first_mut() {
+                *op = comparison_flip(*op);
+            }
+        }
+        return true;
+    }
+    false
+}
+// seed-213, flipped first boolean operator.
+
+fn apply_flipped_first_boolean_operator(tree: &mut Tree) -> bool {
+    let target = tree
+        .sorted_nodes()
+        .into_iter()
+        .find(|id| matches!(&tree.nodes[*id].data, Data::BoolOp { .. }));
+    if let Some(id) = target {
+        if let Data::BoolOp { op } = &mut tree.node_mut(id).data {
+            *op = if *op == BoolKind::And {
+                BoolKind::Or
+            } else {
+                BoolKind::And
+            };
+        }
+        return true;
+    }
+    false
+}
+
+// seed-214, flipped first arithmetic operator.
+
+fn apply_flipped_first_arithmetic_operator(tree: &mut Tree) -> bool {
+    let mut found = None;
+    for id in tree.sorted_nodes() {
+        if let Data::BinOp { op } = &tree.nodes[id].data {
+            if let Some(replacement) = arithmetic_swap(*op) {
+                found = Some((id, replacement));
+                break;
+            }
+        }
+    }
+    if let Some((id, replacement)) = found {
+        if let Data::BinOp { op } = &mut tree.node_mut(id).data {
+            *op = replacement;
+        }
+        return true;
+    }
+    false
+}
+
+// seed-215, flipped first augmented assignment operator.
+
+fn apply_flipped_first_augmented_assignment_operator(tree: &mut Tree) -> bool {
+    let mut found = None;
+    for id in tree.sorted_nodes() {
+        if let Data::AugAssign { op } = &tree.nodes[id].data {
+            if let Some(replacement) = arithmetic_swap(*op) {
+                found = Some((id, replacement));
+                break;
+            }
+        }
+    }
+    if let Some((id, replacement)) = found {
+        if let Data::AugAssign { op } = &mut tree.node_mut(id).data {
+            *op = replacement;
+        }
+        return true;
+    }
+    false
+}
+
+// seed-216, flipped last comparison operator.
+
+fn apply_flipped_last_comparison_operator(tree: &mut Tree) -> bool {
+    let targets: Vec<usize> = tree
+        .sorted_nodes()
+        .into_iter()
+        .filter_map(|id| match &tree.nodes[id].data {
+            Data::Compare { ops } if !ops.is_empty() => Some(id),
+            _ => None,
+        })
+        .collect();
+    let planted = !targets.is_empty();
+    for id in targets {
+        if let Data::Compare { ops } = &mut tree.node_mut(id).data {
+            if let Some(op) = ops.last_mut() {
+                *op = comparison_flip(*op);
+            }
+        }
+    }
+    planted
+}
+
+// seed-217, flipped last boolean operator.
+
+fn apply_flipped_last_boolean_operator(tree: &mut Tree) -> bool {
+    let mut target: Option<usize> = None;
+    let mut best: Option<crate::pyast::Pos> = None;
+    for id in tree.sorted_nodes() {
+        if matches!(&tree.nodes[id].data, Data::BoolOp { .. }) {
+            let pos = tree.nodes[id].pos;
+            if best.is_none() || pos > best {
+                target = Some(id);
+                best = pos;
+            }
+        }
+    }
+    if let Some(id) = target {
+        if let Data::BoolOp { op } = &mut tree.node_mut(id).data {
+            *op = if *op == BoolKind::And {
+                BoolKind::Or
+            } else {
+                BoolKind::And
+            };
+        }
+        return true;
+    }
+    false
+}
+
+// seed-218, flipped last arithmetic operator.
+
+fn apply_flipped_last_arithmetic_operator(tree: &mut Tree) -> bool {
+    let mut found = None;
+    let mut best: Option<crate::pyast::Pos> = None;
+    for id in tree.sorted_nodes() {
+        if let Data::BinOp { op } = &tree.nodes[id].data {
+            if let Some(replacement) = arithmetic_swap(*op) {
+                let pos = tree.nodes[id].pos;
+                if best.is_none() || pos > best {
+                    found = Some((id, replacement));
+                    best = pos;
+                }
+            }
+        }
+    }
+    if let Some((id, replacement)) = found {
+        if let Data::BinOp { op } = &mut tree.node_mut(id).data {
+            *op = replacement;
+        }
+        return true;
+    }
+    false
+}
+
+// seed-219, flipped last augmented assignment operator.
+
+fn apply_flipped_last_augmented_assignment_operator(tree: &mut Tree) -> bool {
+    let mut found = None;
+    let mut best: Option<crate::pyast::Pos> = None;
+    for id in tree.sorted_nodes() {
+        if let Data::AugAssign { op } = &tree.nodes[id].data {
+            if let Some(replacement) = arithmetic_swap(*op) {
+                let pos = tree.nodes[id].pos;
+                if best.is_none() || pos > best {
+                    found = Some((id, replacement));
+                    best = pos;
+                }
+            }
+        }
+    }
+    if let Some((id, replacement)) = found {
+        if let Data::AugAssign { op } = &mut tree.node_mut(id).data {
+            *op = replacement;
+        }
+        return true;
+    }
+    false
 }

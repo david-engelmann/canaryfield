@@ -48,7 +48,7 @@ A gate's catch rate is usually an assumption, because nothing continuously plant
 
 ## Install
 
-Install from source with Cargo (Rust 1.80 or newer) or via `cargo-binstall` and the checksum-verifying installer script on Linux and macOS (`x86_64` and `aarch64`) for releases carrying prebuilt archives (`v0.46.0` once release archives are attached and `v0.47.0` onward).
+Install from source with Cargo (Rust 1.80 or newer) or via `cargo-binstall` and the checksum-verifying installer script on Linux and macOS (`x86_64` and `aarch64`) for releases carrying prebuilt archives (`v0.50.0` once release archives are attached and `v0.51.0` onward).
 
 ```sh
 cargo install --git https://github.com/david-engelmann/canaryfield --locked
@@ -74,7 +74,7 @@ canaryfield \
   --timeout 10
 ```
 
-Eight representative rows from `examples/two-gates/catch-table.txt` (`204` seeds at `v0.46.0`) are shown below alongside the full summary counts.
+Eight representative rows from `examples/two-gates/catch-table.txt` (`220` seeds at `v0.50.0`) are shown below alongside the full summary counts.
 
 ```
 canaryfield catch table
@@ -97,8 +97,8 @@ seed-119  dropped exception type                   sample.py     waved-through  
 seed-190  dropped last return value list element   sample.py     waved-through  waved-through
 
 summary per gate
-  tests    caught 23  waved-through 11  not-applicable 170  gate-broken 0
-  compile  caught 0   waved-through 34  not-applicable 170  gate-broken 0
+  tests    caught 27  waved-through 11  not-applicable 182  gate-broken 0
+  compile  caught 0   waved-through 38  not-applicable 182  gate-broken 0
 ```
 
 Export the versioned seed pack with `canaryfield --write-seed-pack seed-pack.json`, switch to throwaway branch planting with `--plant git-branches`, or emit sorted-key JSON with `--json`.

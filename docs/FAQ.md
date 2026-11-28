@@ -6,7 +6,7 @@ No. Both `--plant copy` and `--plant git-branches` operate strictly inside tempo
 
 ## Why are some seeds marked `not-applicable`?
 
-Each registered seed (`204` at `v0.46.0`) targets a specific Python AST construct (for example `async def` / `await`, `match` / `case` guards, `try` / `else` blocks, f-string format specs, or starred unpacking). If your target codebase contains zero occurrences of that construct, the seed cannot be planted honestly and is recorded as `not-applicable` rather than inflating or deflating catch percentages.
+Each registered seed (`220` at `v0.50.0`) targets a specific Python AST construct (for example `async def` / `await`, `match` / `case` guards, `try` / `else` blocks, f-string format specs, or starred unpacking). If your target codebase contains zero occurrences of that construct, the seed cannot be planted honestly and is recorded as `not-applicable` rather than inflating or deflating catch percentages.
 
 ## What is the difference between `--plant copy` and `--plant git-branches`?
 
