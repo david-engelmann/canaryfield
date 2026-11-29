@@ -1371,5 +1371,29 @@ pub const SEEDS: &[SeedMeta] = &[
         name: "dropped store subscript",
         defect_class: "missing data",
         description: "Replaces every subscript standing as an assignment target with the object it subscripts so the element the code meant to write is never named and the assignment lands on the collection itself",
+    },
+    SeedMeta {
+        id: "seed-224",
+        name: "dropped store attribute",
+        defect_class: "missing data",
+        description: "Replaces every attribute standing as an assignment target with the object it reads from so the attribute the code meant to write is never named and the assignment lands on the object itself",
+    },
+    SeedMeta {
+        id: "seed-225",
+        name: "dropped call attribute",
+        defect_class: "missing data",
+        description: "Replaces every attribute standing as the callable of a call with the object it reads from so the call invokes the object itself and the method the code named is never called",
+    },
+    SeedMeta {
+        id: "seed-226",
+        name: "dropped first attribute",
+        defect_class: "missing data",
+        description: "Replaces the first attribute access in a text with the object it reads from so that one attribute is never read and every later attribute access stands",
+    },
+    SeedMeta {
+        id: "seed-227",
+        name: "dropped last attribute",
+        defect_class: "missing data",
+        description: "Replaces the last attribute access in a text with the object it reads from so that one attribute is never read and every earlier attribute access stands",
     }
 ];
