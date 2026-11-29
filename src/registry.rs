@@ -1443,5 +1443,29 @@ pub const SEEDS: &[SeedMeta] = &[
         name: "inverted last assert test",
         defect_class: "wrong branch",
         description: "Toggles the negation on the test of the last assert statement in a text so the final check reads backwards while every earlier assert stands",
+    },
+    SeedMeta {
+        id: "seed-236",
+        name: "dropped load attribute",
+        defect_class: "missing data",
+        description: "Replaces every attribute access standing in a reading position with the object it reads from so the attribute the code named is never read and the expression yields the object itself",
+    },
+    SeedMeta {
+        id: "seed-237",
+        name: "dropped first return value",
+        defect_class: "missing result",
+        description: "Drops the value from the first return carrying one in a text so that one caller gets nothing and every later return stands",
+    },
+    SeedMeta {
+        id: "seed-238",
+        name: "dropped last return value",
+        defect_class: "missing result",
+        description: "Drops the value from the last return carrying one in a text so that one caller gets nothing and every earlier return stands",
+    },
+    SeedMeta {
+        id: "seed-239",
+        name: "dropped first load attribute",
+        defect_class: "missing data",
+        description: "Replaces the first attribute access standing in a reading position in a text with the object it reads from so that one attribute is never read and every later attribute access stands",
     }
 ];
