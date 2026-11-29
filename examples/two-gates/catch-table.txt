@@ -232,7 +232,11 @@ seed-220  dropped later slice bound                               none          
 seed-221  dropped earlier slice bound                             none          not-applicable  not-applicable
 seed-222  dropped slice bound pair                                none          not-applicable  not-applicable
 seed-223  dropped store subscript                                 none          not-applicable  not-applicable
+seed-224  dropped store attribute                                 none          not-applicable  not-applicable
+seed-225  dropped call attribute                                  none          not-applicable  not-applicable
+seed-226  dropped first attribute                                 none          not-applicable  not-applicable
+seed-227  dropped last attribute                                  none          not-applicable  not-applicable
 
 summary per gate
-  tests  caught 27  waved-through 11  not-applicable 186  gate-broken 0
-  compile  caught 0  waved-through 38  not-applicable 186  gate-broken 0
+  tests  caught 27  waved-through 11  not-applicable 190  gate-broken 0
+  compile  caught 0  waved-through 38  not-applicable 190  gate-broken 0
