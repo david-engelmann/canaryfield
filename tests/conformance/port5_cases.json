@@ -3151,25 +3151,77 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-227"
+     },
+     {
+      "defect_class": "wrong sign",
+      "gates": {
+       "always-false": "not-applicable",
+       "exit-three": "not-applicable",
+       "tests": "not-applicable"
+      },
+      "name": "dropped first negation",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-228"
+     },
+     {
+      "defect_class": "wrong flag",
+      "gates": {
+       "always-false": "not-applicable",
+       "exit-three": "not-applicable",
+       "tests": "not-applicable"
+      },
+      "name": "dropped last logical not",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-229"
+     },
+     {
+      "defect_class": "wrong computation",
+      "gates": {
+       "always-false": "not-applicable",
+       "exit-three": "not-applicable",
+       "tests": "not-applicable"
+      },
+      "name": "flipped arithmetic sign",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-230"
+     },
+     {
+      "defect_class": "wrong predicate",
+      "gates": {
+       "always-false": "not-applicable",
+       "exit-three": "not-applicable",
+       "tests": "not-applicable"
+      },
+      "name": "dropped conditional body",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-231"
      }
     ],
     "summary": {
      "always-false": {
       "caught": 0,
       "gate-broken": 38,
-      "not-applicable": 190,
+      "not-applicable": 194,
       "waved-through": 0
      },
      "exit-three": {
       "caught": 0,
       "gate-broken": 38,
-      "not-applicable": 190,
+      "not-applicable": 194,
       "waved-through": 0
      },
      "tests": {
       "caught": 27,
       "gate-broken": 0,
-      "not-applicable": 190,
+      "not-applicable": 194,
       "waved-through": 11
      }
     },
@@ -6090,13 +6142,61 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-227"
+     },
+     {
+      "branch": null,
+      "defect_class": "wrong sign",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first negation",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-228"
+     },
+     {
+      "branch": null,
+      "defect_class": "wrong flag",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last logical not",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-229"
+     },
+     {
+      "branch": null,
+      "defect_class": "wrong computation",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "flipped arithmetic sign",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-230"
+     },
+     {
+      "branch": null,
+      "defect_class": "wrong predicate",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped conditional body",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-231"
      }
     ],
     "summary": {
      "tests": {
       "caught": 27,
       "gate-broken": 0,
-      "not-applicable": 190,
+      "not-applicable": 194,
       "waved-through": 11
      }
     },
@@ -8652,13 +8752,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-227"
+     },
+     {
+      "defect_class": "wrong sign",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first negation",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-228"
+     },
+     {
+      "defect_class": "wrong flag",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last logical not",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-229"
+     },
+     {
+      "defect_class": "wrong computation",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "flipped arithmetic sign",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-230"
+     },
+     {
+      "defect_class": "wrong predicate",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped conditional body",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-231"
      }
     ],
     "summary": {
      "tests": {
       "caught": 4,
       "gate-broken": 0,
-      "not-applicable": 224,
+      "not-applicable": 228,
       "waved-through": 0
      }
     },
@@ -11248,13 +11392,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-227"
+     },
+     {
+      "defect_class": "wrong sign",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first negation",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-228"
+     },
+     {
+      "defect_class": "wrong flag",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last logical not",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-229"
+     },
+     {
+      "defect_class": "wrong computation",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "flipped arithmetic sign",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-230"
+     },
+     {
+      "defect_class": "wrong predicate",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped conditional body",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-231"
      }
     ],
     "summary": {
      "tests": {
       "caught": 9,
       "gate-broken": 0,
-      "not-applicable": 218,
+      "not-applicable": 222,
       "waved-through": 1
      }
     },
@@ -13870,13 +14058,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-227"
+     },
+     {
+      "defect_class": "wrong sign",
+      "gates": {
+       "slow": "not-applicable"
+      },
+      "name": "dropped first negation",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-228"
+     },
+     {
+      "defect_class": "wrong flag",
+      "gates": {
+       "slow": "not-applicable"
+      },
+      "name": "dropped last logical not",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-229"
+     },
+     {
+      "defect_class": "wrong computation",
+      "gates": {
+       "slow": "not-applicable"
+      },
+      "name": "flipped arithmetic sign",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-230"
+     },
+     {
+      "defect_class": "wrong predicate",
+      "gates": {
+       "slow": "not-applicable"
+      },
+      "name": "dropped conditional body",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-231"
      }
     ],
     "summary": {
      "slow": {
       "caught": 0,
       "gate-broken": 38,
-      "not-applicable": 190,
+      "not-applicable": 194,
       "waved-through": 0
      }
     },
@@ -16568,13 +16800,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-227"
+     },
+     {
+      "defect_class": "wrong sign",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first negation",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-228"
+     },
+     {
+      "defect_class": "wrong flag",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last logical not",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-229"
+     },
+     {
+      "defect_class": "wrong computation",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "flipped arithmetic sign",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-230"
+     },
+     {
+      "defect_class": "wrong predicate",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped conditional body",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-231"
      }
     ],
     "summary": {
      "tests": {
       "caught": 27,
       "gate-broken": 0,
-      "not-applicable": 190,
+      "not-applicable": 194,
       "waved-through": 11
      }
     },
@@ -16735,7 +17011,11 @@
     "seed-225",
     "seed-226",
     "seed-227",
+    "seed-228",
+    "seed-229",
     "seed-23",
+    "seed-230",
+    "seed-231",
     "seed-24",
     "seed-25",
     "seed-26",
@@ -19361,13 +19641,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-227"
+     },
+     {
+      "defect_class": "wrong sign",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first negation",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-228"
+     },
+     {
+      "defect_class": "wrong flag",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last logical not",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-229"
+     },
+     {
+      "defect_class": "wrong computation",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "flipped arithmetic sign",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-230"
+     },
+     {
+      "defect_class": "wrong predicate",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped conditional body",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-231"
      }
     ],
     "summary": {
      "tests": {
       "caught": 4,
       "gate-broken": 0,
-      "not-applicable": 224,
+      "not-applicable": 228,
       "waved-through": 0
      }
     },

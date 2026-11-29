@@ -235,6 +235,10 @@ seed-224  dropped store attribute                                 none          
 seed-225  dropped call attribute                                  none          not-applicable
 seed-226  dropped first attribute                                 none          not-applicable
 seed-227  dropped last attribute                                  none          not-applicable
+seed-228  dropped first negation                                  none          not-applicable
+seed-229  dropped last logical not                                none          not-applicable
+seed-230  flipped arithmetic sign                                 none          not-applicable
+seed-231  dropped conditional body                                none          not-applicable
 
 summary per gate
-  tests  caught 27  waved-through 11  not-applicable 190  gate-broken 0
+  tests  caught 27  waved-through 11  not-applicable 194  gate-broken 0
