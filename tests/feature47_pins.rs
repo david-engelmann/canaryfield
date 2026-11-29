@@ -267,7 +267,10 @@ fn test_seed_231_leaves_a_conditional_statement_standing() {
     let source = "if flag:\n    value = alpha\nelse:\n    value = beta\n";
     let (planted, render) = applied_render(source, "seed-231");
     assert!(!planted, "a conditional statement does not plant");
-    assert_eq!(render, "if flag:\n    value = alpha\nelse:\n    value = beta");
+    assert_eq!(
+        render,
+        "if flag:\n    value = alpha\nelse:\n    value = beta"
+    );
 }
 
 #[test]

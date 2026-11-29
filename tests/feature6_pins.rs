@@ -295,7 +295,7 @@ fn test_seed_metadata_is_complete() {
             "dropped store attribute",
             "dropped call attribute",
             "dropped first attribute",
-"dropped last attribute",
+            "dropped last attribute",
             "dropped first negation",
             "dropped last logical not",
             "flipped arithmetic sign",

@@ -6870,12 +6870,7 @@ fn apply_dropped_first_negation(tree: &mut Tree) -> Result<bool, Refusal> {
 
 fn apply_dropped_last_logical_not(tree: &mut Tree) -> Result<bool, Refusal> {
     let hits = collect_with_parents(tree, &|tree, id| {
-        matches!(
-            &tree.nodes[id].data,
-            Data::UnaryOp {
-                op: UnaryKind::Not
-            }
-        )
+        matches!(&tree.nodes[id].data, Data::UnaryOp { op: UnaryKind::Not })
     })?;
     let mut best: Option<Hit> = None;
     for hit in hits {
