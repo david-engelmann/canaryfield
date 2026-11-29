@@ -258,6 +258,10 @@ fn apply_known(tree: &mut Tree, seed_id: &str) -> Result<bool, Refusal> {
         "seed-225" => apply_dropped_call_attribute(tree)?,
         "seed-226" => apply_dropped_first_attribute(tree)?,
         "seed-227" => apply_dropped_last_attribute(tree)?,
+        "seed-228" => apply_dropped_first_negation(tree)?,
+        "seed-229" => apply_dropped_last_logical_not(tree)?,
+        "seed-230" => apply_flipped_arithmetic_sign(tree),
+        "seed-231" => apply_dropped_conditional_body(tree)?,
         _ => return Err(refusal("the seed id stands outside the registry")),
     })
 }
@@ -6831,4 +6835,95 @@ fn apply_dropped_last_attribute(tree: &mut Tree) -> Result<bool, Refusal> {
     }
     let hits: Vec<Hit> = best.into_iter().collect();
     Ok(replace_hits_with_child(tree, hits, "value"))
+}
+
+// seed-228, dropped first negation.
+
+fn apply_dropped_first_negation(tree: &mut Tree) -> Result<bool, Refusal> {
+    let hits = collect_with_parents(tree, &|tree, id| {
+        matches!(
+            &tree.nodes[id].data,
+            Data::UnaryOp {
+                op: UnaryKind::USub
+            }
+        )
+    })?;
+    let mut best: Option<Hit> = None;
+    for hit in hits {
+        let take = match &best {
+            None => true,
+            Some(standing) => {
+                let pos = tree.nodes[hit.node].pos;
+                let standing_pos = tree.nodes[standing.node].pos;
+                pos < standing_pos || (pos == standing_pos && hit.depth < standing.depth)
+            }
+        };
+        if take {
+            best = Some(hit);
+        }
+    }
+    let hits: Vec<Hit> = best.into_iter().collect();
+    Ok(replace_hits_with_child(tree, hits, "operand"))
+}
+
+// seed-229, dropped last logical not.
+
+fn apply_dropped_last_logical_not(tree: &mut Tree) -> Result<bool, Refusal> {
+    let hits = collect_with_parents(tree, &|tree, id| {
+        matches!(
+            &tree.nodes[id].data,
+            Data::UnaryOp {
+                op: UnaryKind::Not
+            }
+        )
+    })?;
+    let mut best: Option<Hit> = None;
+    for hit in hits {
+        let take = match &best {
+            None => true,
+            Some(standing) => {
+                let pos = tree.nodes[hit.node].pos;
+                let standing_pos = tree.nodes[standing.node].pos;
+                pos > standing_pos || (pos == standing_pos && hit.depth < standing.depth)
+            }
+        };
+        if take {
+            best = Some(hit);
+        }
+    }
+    let hits: Vec<Hit> = best.into_iter().collect();
+    Ok(replace_hits_with_child(tree, hits, "operand"))
+}
+
+// seed-230, flipped arithmetic sign.
+
+fn apply_flipped_arithmetic_sign(tree: &mut Tree) -> bool {
+    let mut targets = Vec::new();
+    for id in tree.sorted_nodes() {
+        if let Data::UnaryOp { op } = &tree.nodes[id].data {
+            let replacement = match op {
+                UnaryKind::USub => Some(UnaryKind::UAdd),
+                UnaryKind::UAdd => Some(UnaryKind::USub),
+                _ => None,
+            };
+            if let Some(replacement) = replacement {
+                targets.push((id, replacement));
+            }
+        }
+    }
+    for (id, replacement) in &targets {
+        if let Data::UnaryOp { op } = &mut tree.node_mut(*id).data {
+            *op = *replacement;
+        }
+    }
+    !targets.is_empty()
+}
+
+// seed-231, dropped conditional body.
+
+fn apply_dropped_conditional_body(tree: &mut Tree) -> Result<bool, Refusal> {
+    let hits = collect_with_parents(tree, &|tree, id| {
+        matches!(&tree.nodes[id].data, Data::IfExp)
+    })?;
+    Ok(replace_hits_with_child(tree, hits, "orelse"))
 }

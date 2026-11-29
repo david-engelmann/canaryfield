@@ -1395,5 +1395,29 @@ pub const SEEDS: &[SeedMeta] = &[
         name: "dropped last attribute",
         defect_class: "missing data",
         description: "Replaces the last attribute access in a text with the object it reads from so that one attribute is never read and every earlier attribute access stands",
+    },
+    SeedMeta {
+        id: "seed-228",
+        name: "dropped first negation",
+        defect_class: "wrong sign",
+        description: "Replaces the first negation in a text with the value it negates so the sign the code wrote at that place is never applied and every later negation stands",
+    },
+    SeedMeta {
+        id: "seed-229",
+        name: "dropped last logical not",
+        defect_class: "wrong flag",
+        description: "Replaces the last logical not in a text with the value it negates so the inversion the code wrote at that place never happens and every earlier logical not stands",
+    },
+    SeedMeta {
+        id: "seed-230",
+        name: "flipped arithmetic sign",
+        defect_class: "wrong computation",
+        description: "Exchanges the sign of every unary plus and minus so each negated value arrives positive and each affirmed value arrives negated",
+    },
+    SeedMeta {
+        id: "seed-231",
+        name: "dropped conditional body",
+        defect_class: "wrong predicate",
+        description: "Replaces every conditional expression with the value it carries when its test fails so the choice the code wrote never gets made",
     }
 ];
