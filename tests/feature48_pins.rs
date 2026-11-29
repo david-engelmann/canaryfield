@@ -155,7 +155,8 @@ fn test_seed_233_swaps_the_key_and_the_value() {
 
 #[test]
 fn test_seed_233_swaps_every_dict_comprehension_in_a_text() {
-    let source = "first = {alpha: beta for alpha in gamma}\nsecond = {delta: epsilon for delta in zeta}\n";
+    let source =
+        "first = {alpha: beta for alpha in gamma}\nsecond = {delta: epsilon for delta in zeta}\n";
     let (_, render) = applied_render(source, "seed-233");
     assert_eq!(
         render,
