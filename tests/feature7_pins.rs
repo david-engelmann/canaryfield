@@ -75,15 +75,15 @@ fn cell_of(result: &JsonValue, seed: &str) -> String {
 }
 
 #[test]
-fn test_registry_has_two_hundred_and_thirty_six_unique_seeds() {
-    assert_eq!(SEEDS.len(), 236, "the grown registry holds two hundred");
+fn test_registry_has_two_hundred_and_forty_unique_seeds() {
+    assert_eq!(SEEDS.len(), 240, "the grown registry holds two hundred");
     let mut ids: Vec<&str> = SEEDS.iter().map(|seed| seed.id).collect();
     let standing = ids.clone();
     ids.sort_unstable();
     ids.dedup();
-    assert_eq!(ids.len(), 236, "every seed id stands once");
+    assert_eq!(ids.len(), 240, "every seed id stands once");
     assert_eq!(standing.first(), Some(&"seed-00"));
-    assert_eq!(standing.last(), Some(&"seed-235"));
+    assert_eq!(standing.last(), Some(&"seed-239"));
     for (index, seed) in SEEDS.iter().enumerate() {
         assert_eq!(
             seed.id,
