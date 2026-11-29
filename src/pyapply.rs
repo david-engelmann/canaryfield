@@ -7010,13 +7010,7 @@ fn apply_inverted_last_assert_test(tree: &mut Tree) -> bool {
 
 fn apply_dropped_load_attribute(tree: &mut Tree) -> Result<bool, Refusal> {
     let hits = collect_with_parents(tree, &|tree, id| {
-        matches!(
-            &tree.nodes[id].data,
-            Data::Attribute {
-                ctx: Ctx::Load,
-                ..
-            }
-        )
+        matches!(&tree.nodes[id].data, Data::Attribute { ctx: Ctx::Load, .. })
     })?;
     Ok(replace_hits_with_child(tree, hits, "value"))
 }
@@ -7063,13 +7057,7 @@ fn apply_dropped_last_return_value(tree: &mut Tree) -> bool {
 
 fn apply_dropped_first_load_attribute(tree: &mut Tree) -> Result<bool, Refusal> {
     let hits = collect_with_parents(tree, &|tree, id| {
-        matches!(
-            &tree.nodes[id].data,
-            Data::Attribute {
-                ctx: Ctx::Load,
-                ..
-            }
-        )
+        matches!(&tree.nodes[id].data, Data::Attribute { ctx: Ctx::Load, .. })
     })?;
     let mut best: Option<Hit> = None;
     for hit in hits {
