@@ -2665,13 +2665,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-227"
+    },
+    {
+      "defect_class": "wrong sign",
+      "gates": {
+        "tests": "not-applicable"
+      },
+      "name": "dropped first negation",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-228"
+    },
+    {
+      "defect_class": "wrong flag",
+      "gates": {
+        "tests": "not-applicable"
+      },
+      "name": "dropped last logical not",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-229"
+    },
+    {
+      "defect_class": "wrong computation",
+      "gates": {
+        "tests": "not-applicable"
+      },
+      "name": "flipped arithmetic sign",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-230"
+    },
+    {
+      "defect_class": "wrong predicate",
+      "gates": {
+        "tests": "not-applicable"
+      },
+      "name": "dropped conditional body",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-231"
     }
   ],
   "summary": {
     "tests": {
       "caught": 27,
       "gate-broken": 0,
-      "not-applicable": 190,
+      "not-applicable": 194,
       "waved-through": 11
     }
   },
