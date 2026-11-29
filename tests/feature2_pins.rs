@@ -92,15 +92,15 @@ const RAISE_MODULE: &str = "def check():\n    try:\n        raise ValueError(\"i
 // The registry pins of F2-1.
 
 #[test]
-fn test_registry_has_two_hundred_and_twenty_eight_unique_seeds() {
-    assert_eq!(SEEDS.len(), 228, "the grown registry holds two hundred");
+fn test_registry_has_two_hundred_and_thirty_two_unique_seeds() {
+    assert_eq!(SEEDS.len(), 232, "the grown registry holds two hundred");
     let mut ids: Vec<&str> = SEEDS.iter().map(|seed| seed.id).collect();
     let standing = ids.clone();
     ids.sort();
     ids.dedup();
-    assert_eq!(ids.len(), 228, "every seed id stands once");
+    assert_eq!(ids.len(), 232, "every seed id stands once");
     assert_eq!(standing.first(), Some(&"seed-00"));
-    assert_eq!(standing.last(), Some(&"seed-227"));
+    assert_eq!(standing.last(), Some(&"seed-231"));
     for (index, seed) in SEEDS.iter().enumerate() {
         assert_eq!(
             seed.id,
@@ -315,7 +315,11 @@ fn test_seed_metadata_is_complete() {
             "dropped store attribute",
             "dropped call attribute",
             "dropped first attribute",
-            "dropped last attribute"
+"dropped last attribute",
+            "dropped first negation",
+            "dropped last logical not",
+            "flipped arithmetic sign",
+            "dropped conditional body"
         ]
     );
 }
@@ -734,7 +738,7 @@ fn test_seed_pack_round_trip() {
     let path = dir.join("pack.json");
     fs::write(&path, seed_pack_text()).expect("the pack writes");
     let loaded = load_seed_pack(&path).expect("the written pack loads");
-    assert_eq!(loaded.len(), 228);
+    assert_eq!(loaded.len(), 232);
     let ids: Vec<String> = loaded
         .iter()
         .map(|entry| match entry.get("id") {
@@ -760,7 +764,7 @@ fn test_seed_pack_via_cli() {
     let written = fs::read_to_string(&path).expect("the written pack reads");
     assert_eq!(written, seed_pack_text());
     assert!(
-        written.contains("\"canaryfield-seeds/55\""),
+        written.contains("\"canaryfield-seeds/56\""),
         "the written pack carries the twenty second format"
     );
     let _ = fs::remove_dir_all(&dir);
