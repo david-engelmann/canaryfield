@@ -3203,25 +3203,77 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-231"
+     },
+     {
+      "defect_class": "wrong branch",
+      "gates": {
+       "always-false": "not-applicable",
+       "exit-three": "not-applicable",
+       "tests": "not-applicable"
+      },
+      "name": "inverted assert test",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-232"
+     },
+     {
+      "defect_class": "wrong data",
+      "gates": {
+       "always-false": "not-applicable",
+       "exit-three": "not-applicable",
+       "tests": "not-applicable"
+      },
+      "name": "swapped dict comprehension entry",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-233"
+     },
+     {
+      "defect_class": "wrong branch",
+      "gates": {
+       "always-false": "not-applicable",
+       "exit-three": "not-applicable",
+       "tests": "not-applicable"
+      },
+      "name": "inverted first assert test",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-234"
+     },
+     {
+      "defect_class": "wrong branch",
+      "gates": {
+       "always-false": "not-applicable",
+       "exit-three": "not-applicable",
+       "tests": "not-applicable"
+      },
+      "name": "inverted last assert test",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-235"
      }
     ],
     "summary": {
      "always-false": {
       "caught": 0,
       "gate-broken": 38,
-      "not-applicable": 194,
+      "not-applicable": 198,
       "waved-through": 0
      },
      "exit-three": {
       "caught": 0,
       "gate-broken": 38,
-      "not-applicable": 194,
+      "not-applicable": 198,
       "waved-through": 0
      },
      "tests": {
       "caught": 27,
       "gate-broken": 0,
-      "not-applicable": 194,
+      "not-applicable": 198,
       "waved-through": 11
      }
     },
@@ -6190,13 +6242,61 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-231"
+     },
+     {
+      "branch": null,
+      "defect_class": "wrong branch",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "inverted assert test",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-232"
+     },
+     {
+      "branch": null,
+      "defect_class": "wrong data",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "swapped dict comprehension entry",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-233"
+     },
+     {
+      "branch": null,
+      "defect_class": "wrong branch",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "inverted first assert test",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-234"
+     },
+     {
+      "branch": null,
+      "defect_class": "wrong branch",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "inverted last assert test",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-235"
      }
     ],
     "summary": {
      "tests": {
       "caught": 27,
       "gate-broken": 0,
-      "not-applicable": 194,
+      "not-applicable": 198,
       "waved-through": 11
      }
     },
@@ -8796,13 +8896,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-231"
+     },
+     {
+      "defect_class": "wrong branch",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "inverted assert test",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-232"
+     },
+     {
+      "defect_class": "wrong data",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "swapped dict comprehension entry",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-233"
+     },
+     {
+      "defect_class": "wrong branch",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "inverted first assert test",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-234"
+     },
+     {
+      "defect_class": "wrong branch",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "inverted last assert test",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-235"
      }
     ],
     "summary": {
      "tests": {
       "caught": 4,
       "gate-broken": 0,
-      "not-applicable": 228,
+      "not-applicable": 232,
       "waved-through": 0
      }
     },
@@ -11436,13 +11580,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-231"
+     },
+     {
+      "defect_class": "wrong branch",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "inverted assert test",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-232"
+     },
+     {
+      "defect_class": "wrong data",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "swapped dict comprehension entry",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-233"
+     },
+     {
+      "defect_class": "wrong branch",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "inverted first assert test",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-234"
+     },
+     {
+      "defect_class": "wrong branch",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "inverted last assert test",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-235"
      }
     ],
     "summary": {
      "tests": {
       "caught": 9,
       "gate-broken": 0,
-      "not-applicable": 222,
+      "not-applicable": 226,
       "waved-through": 1
      }
     },
@@ -14102,13 +14290,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-231"
+     },
+     {
+      "defect_class": "wrong branch",
+      "gates": {
+       "slow": "not-applicable"
+      },
+      "name": "inverted assert test",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-232"
+     },
+     {
+      "defect_class": "wrong data",
+      "gates": {
+       "slow": "not-applicable"
+      },
+      "name": "swapped dict comprehension entry",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-233"
+     },
+     {
+      "defect_class": "wrong branch",
+      "gates": {
+       "slow": "not-applicable"
+      },
+      "name": "inverted first assert test",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-234"
+     },
+     {
+      "defect_class": "wrong branch",
+      "gates": {
+       "slow": "not-applicable"
+      },
+      "name": "inverted last assert test",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-235"
      }
     ],
     "summary": {
      "slow": {
       "caught": 0,
       "gate-broken": 38,
-      "not-applicable": 194,
+      "not-applicable": 198,
       "waved-through": 0
      }
     },
@@ -16844,13 +17076,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-231"
+     },
+     {
+      "defect_class": "wrong branch",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "inverted assert test",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-232"
+     },
+     {
+      "defect_class": "wrong data",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "swapped dict comprehension entry",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-233"
+     },
+     {
+      "defect_class": "wrong branch",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "inverted first assert test",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-234"
+     },
+     {
+      "defect_class": "wrong branch",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "inverted last assert test",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-235"
      }
     ],
     "summary": {
      "tests": {
       "caught": 27,
       "gate-broken": 0,
-      "not-applicable": 194,
+      "not-applicable": 198,
       "waved-through": 11
      }
     },
@@ -17016,6 +17292,10 @@
     "seed-23",
     "seed-230",
     "seed-231",
+    "seed-232",
+    "seed-233",
+    "seed-234",
+    "seed-235",
     "seed-24",
     "seed-25",
     "seed-26",
@@ -19685,13 +19965,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-231"
+     },
+     {
+      "defect_class": "wrong branch",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "inverted assert test",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-232"
+     },
+     {
+      "defect_class": "wrong data",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "swapped dict comprehension entry",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-233"
+     },
+     {
+      "defect_class": "wrong branch",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "inverted first assert test",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-234"
+     },
+     {
+      "defect_class": "wrong branch",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "inverted last assert test",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-235"
      }
     ],
     "summary": {
      "tests": {
       "caught": 4,
       "gate-broken": 0,
-      "not-applicable": 228,
+      "not-applicable": 232,
       "waved-through": 0
      }
     },
