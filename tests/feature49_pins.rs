@@ -132,7 +132,8 @@ fn test_seed_236_verdict_is_caught() {
 
 // Seed-237, dropped first return value.
 
-const TWO_RETURN_MODULE: &str = "def first():\n    return alpha\n\ndef second():\n    return beta\n";
+const TWO_RETURN_MODULE: &str =
+    "def first():\n    return alpha\n\ndef second():\n    return beta\n";
 const FIRST_RETURN_GATE: &str = "#!/bin/sh\ngrep -q \"return alpha\" mod.py\n";
 
 #[test]
