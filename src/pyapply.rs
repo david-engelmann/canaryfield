@@ -262,6 +262,10 @@ fn apply_known(tree: &mut Tree, seed_id: &str) -> Result<bool, Refusal> {
         "seed-229" => apply_dropped_last_logical_not(tree)?,
         "seed-230" => apply_flipped_arithmetic_sign(tree),
         "seed-231" => apply_dropped_conditional_body(tree)?,
+        "seed-232" => apply_inverted_assert_test(tree),
+        "seed-233" => apply_swapped_dict_comprehension_entry(tree),
+        "seed-234" => apply_inverted_first_assert_test(tree),
+        "seed-235" => apply_inverted_last_assert_test(tree),
         _ => return Err(refusal("the seed id stands outside the registry")),
     })
 }
@@ -6921,4 +6925,79 @@ fn apply_dropped_conditional_body(tree: &mut Tree) -> Result<bool, Refusal> {
         matches!(&tree.nodes[id].data, Data::IfExp)
     })?;
     Ok(replace_hits_with_child(tree, hits, "orelse"))
+}
+
+// seed-232, inverted assert test.
+
+fn toggle_assert_test(tree: &mut Tree, id: usize) {
+    let test = tree.one(id, "test").expect("a test stands");
+    if is_negation(tree, test) {
+        let operand = tree.one(test, "operand").expect("an operand stands");
+        tree.set_one(id, "test", Some(operand));
+    } else {
+        let wrapped = fresh(tree, Data::UnaryOp { op: UnaryKind::Not }, vec![one(test)]);
+        tree.set_one(id, "test", Some(wrapped));
+    }
+}
+
+fn apply_inverted_assert_test(tree: &mut Tree) -> bool {
+    let targets: Vec<usize> = tree
+        .sorted_nodes()
+        .into_iter()
+        .filter(|id| matches!(&tree.nodes[*id].data, Data::Assert))
+        .collect();
+    for id in &targets {
+        toggle_assert_test(tree, *id);
+    }
+    !targets.is_empty()
+}
+
+// seed-233, swapped dict comprehension entry.
+
+fn apply_swapped_dict_comprehension_entry(tree: &mut Tree) -> bool {
+    let targets: Vec<usize> = tree
+        .sorted_nodes()
+        .into_iter()
+        .filter(|id| matches!(&tree.nodes[*id].data, Data::DictComp))
+        .collect();
+    for id in &targets {
+        let key = tree.one(*id, "key").expect("a key stands");
+        let value = tree.one(*id, "value").expect("a value stands");
+        tree.set_one(*id, "key", Some(value));
+        tree.set_one(*id, "value", Some(key));
+    }
+    !targets.is_empty()
+}
+
+// seed-234, inverted first assert test.
+
+fn apply_inverted_first_assert_test(tree: &mut Tree) -> bool {
+    let target = tree
+        .sorted_nodes()
+        .into_iter()
+        .find(|id| matches!(&tree.nodes[*id].data, Data::Assert));
+    match target {
+        Some(id) => {
+            toggle_assert_test(tree, id);
+            true
+        }
+        None => false,
+    }
+}
+
+// seed-235, inverted last assert test.
+
+fn apply_inverted_last_assert_test(tree: &mut Tree) -> bool {
+    let target = tree
+        .sorted_nodes()
+        .into_iter()
+        .rev()
+        .find(|id| matches!(&tree.nodes[*id].data, Data::Assert));
+    match target {
+        Some(id) => {
+            toggle_assert_test(tree, id);
+            true
+        }
+        None => false,
+    }
 }

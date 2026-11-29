@@ -1419,5 +1419,29 @@ pub const SEEDS: &[SeedMeta] = &[
         name: "dropped conditional body",
         defect_class: "wrong predicate",
         description: "Replaces every conditional expression with the value it carries when its test fails so the choice the code wrote never gets made",
+    },
+    SeedMeta {
+        id: "seed-232",
+        name: "inverted assert test",
+        defect_class: "wrong branch",
+        description: "Toggles the negation on the test of every assert statement so a check that should pass fails and a check that should fail passes",
+    },
+    SeedMeta {
+        id: "seed-233",
+        name: "swapped dict comprehension entry",
+        defect_class: "wrong data",
+        description: "Exchanges the key and the value of every dict comprehension so the mapping the comprehension builds answers backwards",
+    },
+    SeedMeta {
+        id: "seed-234",
+        name: "inverted first assert test",
+        defect_class: "wrong branch",
+        description: "Toggles the negation on the test of the first assert statement in a text so the earliest check reads backwards while every later assert stands",
+    },
+    SeedMeta {
+        id: "seed-235",
+        name: "inverted last assert test",
+        defect_class: "wrong branch",
+        description: "Toggles the negation on the test of the last assert statement in a text so the final check reads backwards while every earlier assert stands",
     }
 ];
