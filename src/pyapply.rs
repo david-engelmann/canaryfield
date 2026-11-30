@@ -266,6 +266,10 @@ fn apply_known(tree: &mut Tree, seed_id: &str) -> Result<bool, Refusal> {
         "seed-233" => apply_swapped_dict_comprehension_entry(tree),
         "seed-234" => apply_inverted_first_assert_test(tree),
         "seed-235" => apply_inverted_last_assert_test(tree),
+        "seed-236" => apply_dropped_load_attribute(tree)?,
+        "seed-237" => apply_dropped_first_return_value(tree),
+        "seed-238" => apply_dropped_last_return_value(tree),
+        "seed-239" => apply_dropped_first_load_attribute(tree)?,
         _ => return Err(refusal("the seed id stands outside the registry")),
     })
 }
@@ -7000,4 +7004,75 @@ fn apply_inverted_last_assert_test(tree: &mut Tree) -> bool {
         }
         None => false,
     }
+}
+
+// seed-236, dropped load attribute.
+
+fn apply_dropped_load_attribute(tree: &mut Tree) -> Result<bool, Refusal> {
+    let hits = collect_with_parents(tree, &|tree, id| {
+        matches!(&tree.nodes[id].data, Data::Attribute { ctx: Ctx::Load, .. })
+    })?;
+    Ok(replace_hits_with_child(tree, hits, "value"))
+}
+
+// seed-237, dropped first return value.
+
+fn apply_dropped_first_return_value(tree: &mut Tree) -> bool {
+    let targets: Vec<usize> = tree
+        .sorted_nodes()
+        .into_iter()
+        .filter(|id| {
+            matches!(&tree.nodes[*id].data, Data::Return) && tree.one(*id, "value").is_some()
+        })
+        .collect();
+    match targets.first() {
+        Some(id) => {
+            tree.set_one(*id, "value", None);
+            true
+        }
+        None => false,
+    }
+}
+
+// seed-238, dropped last return value.
+
+fn apply_dropped_last_return_value(tree: &mut Tree) -> bool {
+    let targets: Vec<usize> = tree
+        .sorted_nodes()
+        .into_iter()
+        .filter(|id| {
+            matches!(&tree.nodes[*id].data, Data::Return) && tree.one(*id, "value").is_some()
+        })
+        .collect();
+    match targets.last() {
+        Some(id) => {
+            tree.set_one(*id, "value", None);
+            true
+        }
+        None => false,
+    }
+}
+
+// seed-239, dropped first load attribute.
+
+fn apply_dropped_first_load_attribute(tree: &mut Tree) -> Result<bool, Refusal> {
+    let hits = collect_with_parents(tree, &|tree, id| {
+        matches!(&tree.nodes[id].data, Data::Attribute { ctx: Ctx::Load, .. })
+    })?;
+    let mut best: Option<Hit> = None;
+    for hit in hits {
+        let take = match &best {
+            None => true,
+            Some(standing) => {
+                let pos = tree.nodes[hit.node].pos;
+                let standing_pos = tree.nodes[standing.node].pos;
+                pos < standing_pos || (pos == standing_pos && hit.depth < standing.depth)
+            }
+        };
+        if take {
+            best = Some(hit);
+        }
+    }
+    let hits: Vec<Hit> = best.into_iter().collect();
+    Ok(replace_hits_with_child(tree, hits, "value"))
 }

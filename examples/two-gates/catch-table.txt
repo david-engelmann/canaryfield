@@ -244,7 +244,11 @@ seed-232  inverted assert test                                    none          
 seed-233  swapped dict comprehension entry                        none          not-applicable  not-applicable
 seed-234  inverted first assert test                              none          not-applicable  not-applicable
 seed-235  inverted last assert test                               none          not-applicable  not-applicable
+seed-236  dropped load attribute                                  none          not-applicable  not-applicable
+seed-237  dropped first return value                              sample.py     caught          waved-through
+seed-238  dropped last return value                               sample.py     waved-through   waved-through
+seed-239  dropped first load attribute                            none          not-applicable  not-applicable
 
 summary per gate
-  tests  caught 27  waved-through 11  not-applicable 198  gate-broken 0
-  compile  caught 0  waved-through 38  not-applicable 198  gate-broken 0
+  tests  caught 28  waved-through 12  not-applicable 200  gate-broken 0
+  compile  caught 0  waved-through 40  not-applicable 200  gate-broken 0

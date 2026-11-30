@@ -3029,20 +3029,78 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-235"
+    },
+    {
+      "defect_class": "missing data",
+      "gates": {
+        "compile": "not-applicable",
+        "tests": "not-applicable"
+      },
+      "name": "dropped load attribute",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-236"
+    },
+    {
+      "defect_class": "missing result",
+      "gates": {
+        "compile": "waved-through",
+        "tests": "caught"
+      },
+      "name": "dropped first return value",
+      "planted_exits": {
+        "compile": 0,
+        "tests": 1
+      },
+      "planted_file": "sample.py",
+      "planted_files": [
+        "sample.py"
+      ],
+      "seed": "seed-237"
+    },
+    {
+      "defect_class": "missing result",
+      "gates": {
+        "compile": "waved-through",
+        "tests": "waved-through"
+      },
+      "name": "dropped last return value",
+      "planted_exits": {
+        "compile": 0,
+        "tests": 0
+      },
+      "planted_file": "sample.py",
+      "planted_files": [
+        "sample.py"
+      ],
+      "seed": "seed-238"
+    },
+    {
+      "defect_class": "missing data",
+      "gates": {
+        "compile": "not-applicable",
+        "tests": "not-applicable"
+      },
+      "name": "dropped first load attribute",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-239"
     }
   ],
   "summary": {
     "compile": {
       "caught": 0,
       "gate-broken": 0,
-      "not-applicable": 198,
-      "waved-through": 38
+      "not-applicable": 200,
+      "waved-through": 40
     },
     "tests": {
-      "caught": 27,
+      "caught": 28,
       "gate-broken": 0,
-      "not-applicable": 198,
-      "waved-through": 11
+      "not-applicable": 200,
+      "waved-through": 12
     }
   },
   "target": "examples/demo-project",
