@@ -7109,7 +7109,13 @@ fn apply_dropped_last_load_attribute(tree: &mut Tree) -> Result<bool, Refusal> {
 
 fn apply_dropped_first_store_attribute(tree: &mut Tree) -> Result<bool, Refusal> {
     let hits = collect_with_parents(tree, &|tree, id| {
-        matches!(&tree.nodes[id].data, Data::Attribute { ctx: Ctx::Store, .. })
+        matches!(
+            &tree.nodes[id].data,
+            Data::Attribute {
+                ctx: Ctx::Store,
+                ..
+            }
+        )
     })?;
     let mut best: Option<Hit> = None;
     for hit in hits {
@@ -7133,7 +7139,13 @@ fn apply_dropped_first_store_attribute(tree: &mut Tree) -> Result<bool, Refusal>
 
 fn apply_dropped_last_store_attribute(tree: &mut Tree) -> Result<bool, Refusal> {
     let hits = collect_with_parents(tree, &|tree, id| {
-        matches!(&tree.nodes[id].data, Data::Attribute { ctx: Ctx::Store, .. })
+        matches!(
+            &tree.nodes[id].data,
+            Data::Attribute {
+                ctx: Ctx::Store,
+                ..
+            }
+        )
     })?;
     let mut best: Option<Hit> = None;
     for hit in hits {
