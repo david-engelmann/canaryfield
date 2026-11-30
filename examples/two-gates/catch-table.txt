@@ -248,7 +248,11 @@ seed-236  dropped load attribute                                  none          
 seed-237  dropped first return value                              sample.py     caught          waved-through
 seed-238  dropped last return value                               sample.py     waved-through   waved-through
 seed-239  dropped first load attribute                            none          not-applicable  not-applicable
+seed-240  dropped last load attribute                             none          not-applicable  not-applicable
+seed-241  dropped first store attribute                           none          not-applicable  not-applicable
+seed-242  dropped last store attribute                            none          not-applicable  not-applicable
+seed-243  dropped first subscript                                 none          not-applicable  not-applicable
 
 summary per gate
-  tests  caught 28  waved-through 12  not-applicable 200  gate-broken 0
-  compile  caught 0  waved-through 40  not-applicable 200  gate-broken 0
+  tests  caught 28  waved-through 12  not-applicable 204  gate-broken 0
+  compile  caught 0  waved-through 40  not-applicable 204  gate-broken 0
