@@ -165,10 +165,7 @@ fn test_seed_245_keeps_the_later_entries_standing() {
 #[test]
 fn test_seed_245_leaves_a_single_entry_display_standing() {
     let (planted, render) = applied_render("table = {'a': alpha}\n", "seed-245");
-    assert!(
-        !planted,
-        "a display carrying a single entry does not plant"
-    );
+    assert!(!planted, "a display carrying a single entry does not plant");
     assert_eq!(render, "table = {'a': alpha}");
 }
 
