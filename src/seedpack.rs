@@ -17,7 +17,7 @@ use crate::json::{self, JsonValue};
 use crate::registry::{SeedMeta, SEEDS};
 
 /// The format a pack written now carries.
-pub const SEED_PACK_FORMAT: &str = "canaryfield-seeds/58";
+pub const SEED_PACK_FORMAT: &str = "canaryfield-seeds/59";
 
 /// The thirty one pack formats and the entry count each one carries.
 pub const PACK_ENTRY_COUNTS: [(&str, usize); 59] = [
