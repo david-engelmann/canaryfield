@@ -1467,5 +1467,29 @@ pub const SEEDS: &[SeedMeta] = &[
         name: "dropped first load attribute",
         defect_class: "missing data",
         description: "Replaces the first attribute access standing in a reading position in a text with the object it reads from so that one attribute is never read and every later attribute access stands",
+    },
+    SeedMeta {
+        id: "seed-240",
+        name: "dropped last load attribute",
+        defect_class: "missing data",
+        description: "Replaces the last attribute access standing in a reading position in a text with the object it reads from so that one attribute is never read and every earlier attribute access stands",
+    },
+    SeedMeta {
+        id: "seed-241",
+        name: "dropped first store attribute",
+        defect_class: "missing data",
+        description: "Replaces the first attribute standing as an assignment target in a text with the object it reads from so that one attribute the code meant to write is never named, the assignment lands on the object itself, and every later assignment target stands",
+    },
+    SeedMeta {
+        id: "seed-242",
+        name: "dropped last store attribute",
+        defect_class: "missing data",
+        description: "Replaces the last attribute standing as an assignment target in a text with the object it reads from so that one attribute the code meant to write is never named, the assignment lands on the object itself, and every earlier assignment target stands",
+    },
+    SeedMeta {
+        id: "seed-243",
+        name: "dropped first subscript",
+        defect_class: "missing data",
+        description: "Replaces the first subscript in a text with the object it subscripts so the element the code picked out is never read, the expression yields the collection itself, and every later subscript stands",
     }
 ];
