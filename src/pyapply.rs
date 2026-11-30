@@ -270,6 +270,10 @@ fn apply_known(tree: &mut Tree, seed_id: &str) -> Result<bool, Refusal> {
         "seed-237" => apply_dropped_first_return_value(tree),
         "seed-238" => apply_dropped_last_return_value(tree),
         "seed-239" => apply_dropped_first_load_attribute(tree)?,
+        "seed-240" => apply_dropped_last_load_attribute(tree)?,
+        "seed-241" => apply_dropped_first_store_attribute(tree)?,
+        "seed-242" => apply_dropped_last_store_attribute(tree)?,
+        "seed-243" => apply_dropped_first_subscript(tree)?,
         _ => return Err(refusal("the seed id stands outside the registry")),
     })
 }
@@ -7058,6 +7062,102 @@ fn apply_dropped_last_return_value(tree: &mut Tree) -> bool {
 fn apply_dropped_first_load_attribute(tree: &mut Tree) -> Result<bool, Refusal> {
     let hits = collect_with_parents(tree, &|tree, id| {
         matches!(&tree.nodes[id].data, Data::Attribute { ctx: Ctx::Load, .. })
+    })?;
+    let mut best: Option<Hit> = None;
+    for hit in hits {
+        let take = match &best {
+            None => true,
+            Some(standing) => {
+                let pos = tree.nodes[hit.node].pos;
+                let standing_pos = tree.nodes[standing.node].pos;
+                pos < standing_pos || (pos == standing_pos && hit.depth < standing.depth)
+            }
+        };
+        if take {
+            best = Some(hit);
+        }
+    }
+    let hits: Vec<Hit> = best.into_iter().collect();
+    Ok(replace_hits_with_child(tree, hits, "value"))
+}
+
+// seed-240, dropped last load attribute.
+
+fn apply_dropped_last_load_attribute(tree: &mut Tree) -> Result<bool, Refusal> {
+    let hits = collect_with_parents(tree, &|tree, id| {
+        matches!(&tree.nodes[id].data, Data::Attribute { ctx: Ctx::Load, .. })
+    })?;
+    let mut best: Option<Hit> = None;
+    for hit in hits {
+        let take = match &best {
+            None => true,
+            Some(standing) => {
+                let pos = tree.nodes[hit.node].pos;
+                let standing_pos = tree.nodes[standing.node].pos;
+                pos > standing_pos || (pos == standing_pos && hit.depth < standing.depth)
+            }
+        };
+        if take {
+            best = Some(hit);
+        }
+    }
+    let hits: Vec<Hit> = best.into_iter().collect();
+    Ok(replace_hits_with_child(tree, hits, "value"))
+}
+
+// seed-241, dropped first store attribute.
+
+fn apply_dropped_first_store_attribute(tree: &mut Tree) -> Result<bool, Refusal> {
+    let hits = collect_with_parents(tree, &|tree, id| {
+        matches!(&tree.nodes[id].data, Data::Attribute { ctx: Ctx::Store, .. })
+    })?;
+    let mut best: Option<Hit> = None;
+    for hit in hits {
+        let take = match &best {
+            None => true,
+            Some(standing) => {
+                let pos = tree.nodes[hit.node].pos;
+                let standing_pos = tree.nodes[standing.node].pos;
+                pos < standing_pos || (pos == standing_pos && hit.depth < standing.depth)
+            }
+        };
+        if take {
+            best = Some(hit);
+        }
+    }
+    let hits: Vec<Hit> = best.into_iter().collect();
+    Ok(replace_hits_with_child(tree, hits, "value"))
+}
+
+// seed-242, dropped last store attribute.
+
+fn apply_dropped_last_store_attribute(tree: &mut Tree) -> Result<bool, Refusal> {
+    let hits = collect_with_parents(tree, &|tree, id| {
+        matches!(&tree.nodes[id].data, Data::Attribute { ctx: Ctx::Store, .. })
+    })?;
+    let mut best: Option<Hit> = None;
+    for hit in hits {
+        let take = match &best {
+            None => true,
+            Some(standing) => {
+                let pos = tree.nodes[hit.node].pos;
+                let standing_pos = tree.nodes[standing.node].pos;
+                pos > standing_pos || (pos == standing_pos && hit.depth < standing.depth)
+            }
+        };
+        if take {
+            best = Some(hit);
+        }
+    }
+    let hits: Vec<Hit> = best.into_iter().collect();
+    Ok(replace_hits_with_child(tree, hits, "value"))
+}
+
+// seed-243, dropped first subscript.
+
+fn apply_dropped_first_subscript(tree: &mut Tree) -> Result<bool, Refusal> {
+    let hits = collect_with_parents(tree, &|tree, id| {
+        matches!(&tree.nodes[id].data, Data::Subscript { .. })
     })?;
     let mut best: Option<Hit> = None;
     for hit in hits {

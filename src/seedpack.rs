@@ -20,7 +20,7 @@ use crate::registry::{SeedMeta, SEEDS};
 pub const SEED_PACK_FORMAT: &str = "canaryfield-seeds/58";
 
 /// The thirty one pack formats and the entry count each one carries.
-pub const PACK_ENTRY_COUNTS: [(&str, usize); 58] = [
+pub const PACK_ENTRY_COUNTS: [(&str, usize); 59] = [
     ("canaryfield-seeds/1", 12),
     ("canaryfield-seeds/2", 16),
     ("canaryfield-seeds/3", 20),
@@ -79,6 +79,7 @@ pub const PACK_ENTRY_COUNTS: [(&str, usize); 58] = [
     ("canaryfield-seeds/56", 232),
     ("canaryfield-seeds/57", 236),
     ("canaryfield-seeds/58", 240),
+    ("canaryfield-seeds/59", 244),
 ];
 
 /// The entry count a format carries, and nothing for a format
