@@ -251,6 +251,10 @@ seed-240  dropped last load attribute                             none          
 seed-241  dropped first store attribute                           none          not-applicable
 seed-242  dropped last store attribute                            none          not-applicable
 seed-243  dropped first subscript                                 none          not-applicable
+seed-244  dropped last subscript                                  none          not-applicable
+seed-245  dropped first dictionary entry                          none          not-applicable
+seed-246  dropped last boolean operand                            none          not-applicable
+seed-247  dropped last condition term                             none          not-applicable
 
 summary per gate
-  tests  caught 28  waved-through 12  not-applicable 204  gate-broken 0
+  tests  caught 28  waved-through 12  not-applicable 208  gate-broken 0

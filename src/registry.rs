@@ -1491,5 +1491,29 @@ pub const SEEDS: &[SeedMeta] = &[
         name: "dropped first subscript",
         defect_class: "missing data",
         description: "Replaces the first subscript in a text with the object it subscripts so the element the code picked out is never read, the expression yields the collection itself, and every later subscript stands",
+    },
+    SeedMeta {
+        id: "seed-244",
+        name: "dropped last subscript",
+        defect_class: "missing data",
+        description: "Replaces the last subscript in a text with the object it subscripts so the element the code picked out is never read, the expression yields the collection itself, and every earlier subscript stands",
+    },
+    SeedMeta {
+        id: "seed-245",
+        name: "dropped first dictionary entry",
+        defect_class: "missing data",
+        description: "Removes the first entry of every dictionary display carrying at least two so the value the code placed first is never stored and the display stands shortened",
+    },
+    SeedMeta {
+        id: "seed-246",
+        name: "dropped last boolean operand",
+        defect_class: "missing data",
+        description: "Removes the last operand of every boolean operation carrying at least three values so the condition the expression tests last is never evaluated",
+    },
+    SeedMeta {
+        id: "seed-247",
+        name: "dropped last condition term",
+        defect_class: "wrong predicate",
+        description: "Removes the last value of every boolean operation carrying at least two values so the condition stands decided without the term it closed with",
     }
 ];
