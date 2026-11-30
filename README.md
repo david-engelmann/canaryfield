@@ -62,7 +62,7 @@ cargo binstall --git https://github.com/david-engelmann/canaryfield canaryfield
 
 ## Quickstart
 
-Clone this repository and score two gates side by side over the synthetic `examples/demo-project` target. The `tests` gate runs the demo suite with `pytest`, the `compile` gate only byte-compiles `sample.py`, and `examples/demo-project` itself is never modified.
+Clone this repository and score two gates side by side over the synthetic `examples/demo-project` target. The `tests` gate runs the demo suite with `pytest`, the `compile` gate only byte-compiles `sample.py`, and `examples/demo-project` itself is never modified. The demo suite needs pytest, for example from `python3 -m pip install pytest`.
 
 ```sh
 git clone https://github.com/david-engelmann/canaryfield.git
@@ -71,11 +71,11 @@ canaryfield \
   --target examples/demo-project \
   --gate "tests=python3 -m pytest -q" \
   --gate "compile=python3 -m py_compile sample.py" \
-  --timeout 10 \
-  | sed -n '1,17p;/^summary/,$p'
+  --timeout 10 > /tmp/cf-catch-table.txt
+sed -n '1,17p;/^summary/,$p' /tmp/cf-catch-table.txt
 ```
 
-The `sed` filter keeps the header, the first seven seed rows, and the per gate summary. The full table from this run is identical to the committed [`examples/two-gates/catch-table.txt`](https://github.com/david-engelmann/canaryfield/blob/main/examples/two-gates/catch-table.txt).
+The `canaryfield` run prints nothing else and exits `0`. The `sed` line shows the header, the first seven seed rows, and the per gate summary. The full table from this run is identical to the committed [`examples/two-gates/catch-table.txt`](https://github.com/david-engelmann/canaryfield/blob/main/examples/two-gates/catch-table.txt).
 
 ```text
 canaryfield catch table
