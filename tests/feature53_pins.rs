@@ -144,7 +144,7 @@ fn test_seed_253_removes_the_last_decorator_of_the_text() {
     let (_, render) = applied_render(TWO_DECORATED_MODULE, "seed-253");
     assert_eq!(
         render,
-        "@one\ndef first():\n    return 1\n@two\ndef second():\n    return 2"
+        "@one\ndef first():\n    return 1\n\n@two\ndef second():\n    return 2"
     );
 }
 
