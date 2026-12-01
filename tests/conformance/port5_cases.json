@@ -3501,55 +3501,47 @@
      {
       "defect_class": "missing recovery",
       "gates": {
-       "always-false": "gate-broken",
-       "exit-three": "gate-broken",
-       "tests": "caught"
+       "always-false": "not-applicable",
+       "exit-three": "not-applicable",
+       "tests": "not-applicable"
       },
       "name": "dropped first exception handler",
-      "planted_exits": {
-       "tests": 2
-      },
-      "planted_file": "sample.py",
-      "planted_files": [
-       "sample.py"
-      ],
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
       "seed": "seed-254"
      },
      {
       "defect_class": "missing recovery",
       "gates": {
-       "always-false": "gate-broken",
-       "exit-three": "gate-broken",
-       "tests": "caught"
+       "always-false": "not-applicable",
+       "exit-three": "not-applicable",
+       "tests": "not-applicable"
       },
       "name": "dropped last exception handler of a text",
-      "planted_exits": {
-       "tests": 2
-      },
-      "planted_file": "sample.py",
-      "planted_files": [
-       "sample.py"
-      ],
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
       "seed": "seed-255"
      }
     ],
     "summary": {
      "always-false": {
       "caught": 0,
-      "gate-broken": 42,
-      "not-applicable": 214,
+      "gate-broken": 40,
+      "not-applicable": 216,
       "waved-through": 0
      },
      "exit-three": {
       "caught": 0,
-      "gate-broken": 42,
-      "not-applicable": 214,
+      "gate-broken": 40,
+      "not-applicable": 216,
       "waved-through": 0
      },
      "tests": {
-      "caught": 30,
+      "caught": 28,
       "gate-broken": 0,
-      "not-applicable": 214,
+      "not-applicable": 216,
       "waved-through": 12
      }
     },
@@ -6792,43 +6784,35 @@
       "seed": "seed-253"
      },
      {
-      "branch": "canaryfield/seed-254",
+      "branch": null,
       "defect_class": "missing recovery",
       "gates": {
-       "tests": "caught"
+       "tests": "not-applicable"
       },
       "name": "dropped first exception handler",
-      "planted_exits": {
-       "tests": 2
-      },
-      "planted_file": "sample.py",
-      "planted_files": [
-       "sample.py"
-      ],
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
       "seed": "seed-254"
      },
      {
-      "branch": "canaryfield/seed-255",
+      "branch": null,
       "defect_class": "missing recovery",
       "gates": {
-       "tests": "caught"
+       "tests": "not-applicable"
       },
       "name": "dropped last exception handler of a text",
-      "planted_exits": {
-       "tests": 2
-      },
-      "planted_file": "sample.py",
-      "planted_files": [
-       "sample.py"
-      ],
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
       "seed": "seed-255"
      }
     ],
     "summary": {
      "tests": {
-      "caught": 30,
+      "caught": 28,
       "gate-broken": 0,
-      "not-applicable": 214,
+      "not-applicable": 216,
       "waved-through": 12
      }
     },
@@ -15530,35 +15514,31 @@
      {
       "defect_class": "missing recovery",
       "gates": {
-       "slow": "gate-broken"
+       "slow": "not-applicable"
       },
       "name": "dropped first exception handler",
       "planted_exits": {},
-      "planted_file": "sample.py",
-      "planted_files": [
-       "sample.py"
-      ],
+      "planted_file": null,
+      "planted_files": [],
       "seed": "seed-254"
      },
      {
       "defect_class": "missing recovery",
       "gates": {
-       "slow": "gate-broken"
+       "slow": "not-applicable"
       },
       "name": "dropped last exception handler of a text",
       "planted_exits": {},
-      "planted_file": "sample.py",
-      "planted_files": [
-       "sample.py"
-      ],
+      "planted_file": null,
+      "planted_files": [],
       "seed": "seed-255"
      }
     ],
     "summary": {
      "slow": {
       "caught": 0,
-      "gate-broken": 42,
-      "not-applicable": 214,
+      "gate-broken": 40,
+      "not-applicable": 216,
       "waved-through": 0
      }
     },
@@ -18548,39 +18528,31 @@
      {
       "defect_class": "missing recovery",
       "gates": {
-       "tests": "caught"
+       "tests": "not-applicable"
       },
       "name": "dropped first exception handler",
-      "planted_exits": {
-       "tests": 2
-      },
-      "planted_file": "sample.py",
-      "planted_files": [
-       "sample.py"
-      ],
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
       "seed": "seed-254"
      },
      {
       "defect_class": "missing recovery",
       "gates": {
-       "tests": "caught"
+       "tests": "not-applicable"
       },
       "name": "dropped last exception handler of a text",
-      "planted_exits": {
-       "tests": 2
-      },
-      "planted_file": "sample.py",
-      "planted_files": [
-       "sample.py"
-      ],
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
       "seed": "seed-255"
      }
     ],
     "summary": {
      "tests": {
-      "caught": 30,
+      "caught": 28,
       "gate-broken": 0,
-      "not-applicable": 214,
+      "not-applicable": 216,
       "waved-through": 12
      }
     },

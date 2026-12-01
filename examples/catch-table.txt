@@ -261,8 +261,8 @@ seed-250  dropped first keyword argument                          none          
 seed-251  dropped first decorator                                 none          not-applicable
 seed-252  dropped last keyword argument of a text                 none          not-applicable
 seed-253  dropped last decorator of a text                        none          not-applicable
-seed-254  dropped first exception handler                         sample.py     caught
-seed-255  dropped last exception handler of a text                sample.py     caught
+seed-254  dropped first exception handler                         none          not-applicable
+seed-255  dropped last exception handler of a text                none          not-applicable
 
 summary per gate
-  tests  caught 30  waved-through 12  not-applicable 214  gate-broken 0
+  tests  caught 28  waved-through 12  not-applicable 216  gate-broken 0
