@@ -96,8 +96,8 @@ seed-04   swallowed exception                                     sample.py     
 seed-05   inverted boolean literal                                sample.py     caught          waved-through
 seed-06   swapped arithmetic operator                             sample.py     caught          waved-through
 summary per gate
-  tests  caught 28  waved-through 12  not-applicable 208  gate-broken 0
-  compile  caught 0  waved-through 40  not-applicable 208  gate-broken 0
+  tests  caught 28  waved-through 12  not-applicable 216  gate-broken 0
+  compile  caught 0  waved-through 40  not-applicable 216  gate-broken 0
 ```
 
 Export the versioned seed pack with `canaryfield --write-seed-pack seed-pack.json`, switch to throwaway branch planting with `--plant git-branches`, or emit sorted-key JSON with `--json`.
