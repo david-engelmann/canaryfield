@@ -100,7 +100,7 @@ fn test_registry_has_two_hundred_and_fifty_six_unique_seeds() {
     ids.dedup();
     assert_eq!(ids.len(), 256, "every seed id stands once");
     assert_eq!(standing.first(), Some(&"seed-00"));
-    assert_eq!(standing.last(), Some(&"seed-251"));
+    assert_eq!(standing.last(), Some(&"seed-255"));
     for (index, seed) in SEEDS.iter().enumerate() {
         assert_eq!(
             seed.id,
@@ -339,7 +339,11 @@ fn test_seed_metadata_is_complete() {
             "dropped last negation",
             "dropped first logical not",
             "dropped first keyword argument",
-            "dropped first decorator"
+            "dropped first decorator",
+            "dropped last keyword argument of a text",
+            "dropped last decorator of a text",
+            "dropped first exception handler",
+            "dropped last exception handler of a text"
         ]
     );
 }
