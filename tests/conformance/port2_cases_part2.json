@@ -104612,42 +104612,18 @@
     },
     "seed-254": {
      "first": {
-      "bool": true,
-      "dump": {
-       "t": "Module(body=[Try(body=[Expr(value=Call(func=Name(id='risky', ctx=Load()), args=[], keywords=[]))], handlers=[], orelse=[], finalbody=[]), Try(body=[Expr(value=Call(func=Name(id='risky', ctx=Load()), args=[], keywords=[]))], handlers=[ExceptHandler(type=Tuple(elts=[Name(id='KeyError', ctx=Load()), Name(id='IndexError', ctx=Load())], ctx=Load()), name='e', body=[Expr(value=Call(func=Name(id='handle', ctx=Load()), args=[Name(id='e', ctx=Load())], keywords=[]))])], orelse=[], finalbody=[])], type_ignores=[])"
-      },
-      "render": {
-       "t": "try:\n    risky()\ntry:\n    risky()\nexcept (KeyError, IndexError) as e:\n    handle(e)"
-      }
+      "bool": false
      },
      "second": {
-      "bool": true,
-      "dump": {
-       "t": "Module(body=[Try(body=[Expr(value=Call(func=Name(id='risky', ctx=Load()), args=[], keywords=[]))], handlers=[], orelse=[], finalbody=[]), Try(body=[Expr(value=Call(func=Name(id='risky', ctx=Load()), args=[], keywords=[]))], handlers=[], orelse=[], finalbody=[])], type_ignores=[])"
-      },
-      "render": {
-       "t": "try:\n    risky()\ntry:\n    risky()"
-      }
+      "bool": false
      }
     },
     "seed-255": {
      "first": {
-      "bool": true,
-      "dump": {
-       "t": "Module(body=[Try(body=[Expr(value=Call(func=Name(id='risky', ctx=Load()), args=[], keywords=[]))], handlers=[ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Raise()])], orelse=[], finalbody=[]), Try(body=[Expr(value=Call(func=Name(id='risky', ctx=Load()), args=[], keywords=[]))], handlers=[], orelse=[], finalbody=[])], type_ignores=[])"
-      },
-      "render": {
-       "t": "try:\n    risky()\nexcept ValueError:\n    raise\ntry:\n    risky()"
-      }
+      "bool": false
      },
      "second": {
-      "bool": true,
-      "dump": {
-       "t": "Module(body=[Try(body=[Expr(value=Call(func=Name(id='risky', ctx=Load()), args=[], keywords=[]))], handlers=[], orelse=[], finalbody=[]), Try(body=[Expr(value=Call(func=Name(id='risky', ctx=Load()), args=[], keywords=[]))], handlers=[], orelse=[], finalbody=[])], type_ignores=[])"
-      },
-      "render": {
-       "t": "try:\n    risky()\ntry:\n    risky()"
-      }
+      "bool": false
      }
     }
    }
@@ -108983,13 +108959,7 @@
     },
     "seed-254": {
      "first": {
-      "bool": true,
-      "dump": {
-       "t": "Module(body=[FunctionDef(name='f', args=arguments(posonlyargs=[], args=[arg(arg='a')], vararg=arg(arg='rest'), kwonlyargs=[arg(arg='key')], kw_defaults=[None], kwarg=arg(arg='kw'), defaults=[]), body=[For(target=Name(id='i', ctx=Store()), iter=Name(id='a', ctx=Load()), body=[Pass()], orelse=[])], decorator_list=[], type_params=[]), FunctionDef(name='g', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Import(names=[alias(name='os.path')]), ImportFrom(module='mod', names=[alias(name='thing', asname='t')], level=0), For(target=Name(id='i', ctx=Store()), iter=Name(id='x', ctx=Load()), body=[Pass()], orelse=[])], decorator_list=[], type_params=[]), FunctionDef(name='h', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Try(body=[Pass()], handlers=[], orelse=[], finalbody=[])], decorator_list=[], type_params=[]), FunctionDef(name='k', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Assign(targets=[Name(id='comp', ctx=Store())], value=ListComp(elt=Name(id='i', ctx=Load()), generators=[comprehension(target=Name(id='i', ctx=Store()), iter=Name(id='y', ctx=Load()), ifs=[], is_async=0)])), For(target=Name(id='i', ctx=Store()), iter=Name(id='x', ctx=Load()), body=[Pass()], orelse=[])], decorator_list=[], type_params=[]), FunctionDef(name='m', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[FunctionDef(name='inner', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Assign(targets=[Name(id='bound', ctx=Store())], value=Constant(value=1))], decorator_list=[], type_params=[]), For(target=Name(id='i', ctx=Store()), iter=Name(id='x', ctx=Load()), body=[Pass()], orelse=[])], decorator_list=[], type_params=[]), FunctionDef(name='n', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[If(test=NamedExpr(target=Name(id='w', ctx=Store()), value=Constant(value=5)), body=[Pass()], orelse=[]), For(target=Name(id='i', ctx=Store()), iter=Name(id='x', ctx=Load()), body=[Pass()], orelse=[])], decorator_list=[], type_params=[])], type_ignores=[])"
-      },
-      "render": {
-       "t": "def f(a, *rest, key, **kw):\n    for i in a:\n        pass\n\ndef g():\n    import os.path\n    from mod import thing as t\n    for i in x:\n        pass\n\ndef h():\n    try:\n        pass\n\ndef k():\n    comp = [i for i in y]\n    for i in x:\n        pass\n\ndef m():\n\n    def inner():\n        bound = 1\n    for i in x:\n        pass\n\ndef n():\n    if (w := 5):\n        pass\n    for i in x:\n        pass"
-      }
+      "bool": false
      },
      "second": {
       "bool": false
@@ -108997,13 +108967,7 @@
     },
     "seed-255": {
      "first": {
-      "bool": true,
-      "dump": {
-       "t": "Module(body=[FunctionDef(name='f', args=arguments(posonlyargs=[], args=[arg(arg='a')], vararg=arg(arg='rest'), kwonlyargs=[arg(arg='key')], kw_defaults=[None], kwarg=arg(arg='kw'), defaults=[]), body=[For(target=Name(id='i', ctx=Store()), iter=Name(id='a', ctx=Load()), body=[Pass()], orelse=[])], decorator_list=[], type_params=[]), FunctionDef(name='g', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Import(names=[alias(name='os.path')]), ImportFrom(module='mod', names=[alias(name='thing', asname='t')], level=0), For(target=Name(id='i', ctx=Store()), iter=Name(id='x', ctx=Load()), body=[Pass()], orelse=[])], decorator_list=[], type_params=[]), FunctionDef(name='h', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Try(body=[Pass()], handlers=[], orelse=[], finalbody=[])], decorator_list=[], type_params=[]), FunctionDef(name='k', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Assign(targets=[Name(id='comp', ctx=Store())], value=ListComp(elt=Name(id='i', ctx=Load()), generators=[comprehension(target=Name(id='i', ctx=Store()), iter=Name(id='y', ctx=Load()), ifs=[], is_async=0)])), For(target=Name(id='i', ctx=Store()), iter=Name(id='x', ctx=Load()), body=[Pass()], orelse=[])], decorator_list=[], type_params=[]), FunctionDef(name='m', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[FunctionDef(name='inner', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Assign(targets=[Name(id='bound', ctx=Store())], value=Constant(value=1))], decorator_list=[], type_params=[]), For(target=Name(id='i', ctx=Store()), iter=Name(id='x', ctx=Load()), body=[Pass()], orelse=[])], decorator_list=[], type_params=[]), FunctionDef(name='n', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[If(test=NamedExpr(target=Name(id='w', ctx=Store()), value=Constant(value=5)), body=[Pass()], orelse=[]), For(target=Name(id='i', ctx=Store()), iter=Name(id='x', ctx=Load()), body=[Pass()], orelse=[])], decorator_list=[], type_params=[])], type_ignores=[])"
-      },
-      "render": {
-       "t": "def f(a, *rest, key, **kw):\n    for i in a:\n        pass\n\ndef g():\n    import os.path\n    from mod import thing as t\n    for i in x:\n        pass\n\ndef h():\n    try:\n        pass\n\ndef k():\n    comp = [i for i in y]\n    for i in x:\n        pass\n\ndef m():\n\n    def inner():\n        bound = 1\n    for i in x:\n        pass\n\ndef n():\n    if (w := 5):\n        pass\n    for i in x:\n        pass"
-      }
+      "bool": false
      },
      "second": {
       "bool": false
@@ -128094,42 +128058,18 @@
     },
     "seed-254": {
      "first": {
-      "bool": true,
-      "dump": {
-       "t": "Module(body=[Try(body=[Try(body=[Raise(exc=Call(func=Name(id='InnerError', ctx=Load()), args=[], keywords=[]))], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[])], handlers=[], orelse=[], finalbody=[])], type_ignores=[])"
-      },
-      "render": {
-       "t": "try:\n    try:\n        raise InnerError()\n    except Exception:\n        pass"
-      }
+      "bool": false
      },
      "second": {
-      "bool": true,
-      "dump": {
-       "t": "Module(body=[Try(body=[Try(body=[Raise(exc=Call(func=Name(id='InnerError', ctx=Load()), args=[], keywords=[]))], handlers=[], orelse=[], finalbody=[])], handlers=[], orelse=[], finalbody=[])], type_ignores=[])"
-      },
-      "render": {
-       "t": "try:\n    try:\n        raise InnerError()"
-      }
+      "bool": false
      }
     },
     "seed-255": {
      "first": {
-      "bool": true,
-      "dump": {
-       "t": "Module(body=[Try(body=[Try(body=[Raise(exc=Call(func=Name(id='InnerError', ctx=Load()), args=[], keywords=[]))], handlers=[], orelse=[], finalbody=[])], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[])], type_ignores=[])"
-      },
-      "render": {
-       "t": "try:\n    try:\n        raise InnerError()\nexcept Exception:\n    pass"
-      }
+      "bool": false
      },
      "second": {
-      "bool": true,
-      "dump": {
-       "t": "Module(body=[Try(body=[Try(body=[Raise(exc=Call(func=Name(id='InnerError', ctx=Load()), args=[], keywords=[]))], handlers=[], orelse=[], finalbody=[])], handlers=[], orelse=[], finalbody=[])], type_ignores=[])"
-      },
-      "render": {
-       "t": "try:\n    try:\n        raise InnerError()"
-      }
+      "bool": false
      }
     }
    }
@@ -134646,13 +134586,7 @@
     },
     "seed-254": {
      "first": {
-      "bool": true,
-      "dump": {
-       "t": "Module(body=[FunctionDef(name='f', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Raise(exc=Call(func=Name(id='ValueError', ctx=Load()), args=[Constant(value='a')], keywords=[]))], decorator_list=[], type_params=[]), Try(body=[Pass()], handlers=[], orelse=[], finalbody=[]), FunctionDef(name='g', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Raise(exc=Call(func=Name(id='lower_case', ctx=Load()), args=[], keywords=[])), Raise(exc=Call(func=Name(id='_Private', ctx=Load()), args=[], keywords=[])), Raise(exc=Call(func=Attribute(value=Name(id='mod', ctx=Load()), attr='Error', ctx=Load()), args=[], keywords=[]))], decorator_list=[], type_params=[])], type_ignores=[])"
-      },
-      "render": {
-       "t": "def f():\n    raise ValueError('a')\ntry:\n    pass\n\ndef g():\n    raise lower_case()\n    raise _Private()\n    raise mod.Error()"
-      }
+      "bool": false
      },
      "second": {
       "bool": false
@@ -134660,13 +134594,7 @@
     },
     "seed-255": {
      "first": {
-      "bool": true,
-      "dump": {
-       "t": "Module(body=[FunctionDef(name='f', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Raise(exc=Call(func=Name(id='ValueError', ctx=Load()), args=[Constant(value='a')], keywords=[]))], decorator_list=[], type_params=[]), Try(body=[Pass()], handlers=[], orelse=[], finalbody=[]), FunctionDef(name='g', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Raise(exc=Call(func=Name(id='lower_case', ctx=Load()), args=[], keywords=[])), Raise(exc=Call(func=Name(id='_Private', ctx=Load()), args=[], keywords=[])), Raise(exc=Call(func=Attribute(value=Name(id='mod', ctx=Load()), attr='Error', ctx=Load()), args=[], keywords=[]))], decorator_list=[], type_params=[])], type_ignores=[])"
-      },
-      "render": {
-       "t": "def f():\n    raise ValueError('a')\ntry:\n    pass\n\ndef g():\n    raise lower_case()\n    raise _Private()\n    raise mod.Error()"
-      }
+      "bool": false
      },
      "second": {
       "bool": false
@@ -145738,19 +145666,19 @@
      "first": {
       "bool": true,
       "dump": {
-       "t": "Module(body=[Try(body=[Raise(exc=Call(func=Name(id='ValueError', ctx=Load()), args=[Constant(value='x')], keywords=[]))], handlers=[], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Expr(value=Call(func=Name(id='cleanup', ctx=Load()), args=[], keywords=[]))]), TryStar(body=[Pass()], handlers=[ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Pass()]), Try(body=[Raise(exc=Call(func=Name(id='SpecificError', ctx=Load()), args=[], keywords=[]))], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Raise(exc=Call(func=Name(id='SpecificError', ctx=Load()), args=[], keywords=[]))], handlers=[ExceptHandler(type=Name(id='BaseException', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Attribute(value=Name(id='mod', ctx=Load()), attr='Error', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()]), ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[Pass()], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()]), ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Pass()]), FunctionDef(name='outer', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Try(body=[FunctionDef(name='inner', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Raise(exc=Call(func=Name(id='HiddenError', ctx=Load()), args=[], keywords=[]))], decorator_list=[], type_params=[])], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[])], decorator_list=[], type_params=[])], type_ignores=[])"
+       "t": "Module(body=[Try(body=[Raise(exc=Call(func=Name(id='ValueError', ctx=Load()), args=[Constant(value='x')], keywords=[]))], handlers=[ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[], orelse=[], finalbody=[Expr(value=Call(func=Name(id='cleanup', ctx=Load()), args=[], keywords=[]))]), TryStar(body=[Pass()], handlers=[ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Pass()]), Try(body=[Raise(exc=Call(func=Name(id='SpecificError', ctx=Load()), args=[], keywords=[]))], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Raise(exc=Call(func=Name(id='SpecificError', ctx=Load()), args=[], keywords=[]))], handlers=[ExceptHandler(type=Name(id='BaseException', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Attribute(value=Name(id='mod', ctx=Load()), attr='Error', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()]), ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[Pass()], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()]), ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Pass()]), FunctionDef(name='outer', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Try(body=[FunctionDef(name='inner', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Raise(exc=Call(func=Name(id='HiddenError', ctx=Load()), args=[], keywords=[]))], decorator_list=[], type_params=[])], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[])], decorator_list=[], type_params=[])], type_ignores=[])"
       },
       "render": {
-       "t": "try:\n    raise ValueError('x')\ntry:\n    pass\nexcept Exception:\n    pass\nfinally:\n    cleanup()\ntry:\n    pass\nexcept* ValueError:\n    pass\nfinally:\n    pass\ntry:\n    raise SpecificError()\nexcept Exception:\n    pass\ntry:\n    raise SpecificError()\nexcept BaseException:\n    pass\ntry:\n    pass\nexcept mod.Error:\n    pass\ntry:\n    pass\nexcept:\n    pass\ntry:\n    pass\nexcept Exception:\n    pass\nexcept ValueError:\n    pass\nelse:\n    pass\ntry:\n    pass\nexcept Exception:\n    pass\nexcept ValueError:\n    pass\nfinally:\n    pass\n\ndef outer():\n    try:\n\n        def inner():\n            raise HiddenError()\n    except Exception:\n        pass"
+       "t": "try:\n    raise ValueError('x')\nexcept ValueError:\n    pass\ntry:\n    pass\nfinally:\n    cleanup()\ntry:\n    pass\nexcept* ValueError:\n    pass\nfinally:\n    pass\ntry:\n    raise SpecificError()\nexcept Exception:\n    pass\ntry:\n    raise SpecificError()\nexcept BaseException:\n    pass\ntry:\n    pass\nexcept mod.Error:\n    pass\ntry:\n    pass\nexcept:\n    pass\ntry:\n    pass\nexcept Exception:\n    pass\nexcept ValueError:\n    pass\nelse:\n    pass\ntry:\n    pass\nexcept Exception:\n    pass\nexcept ValueError:\n    pass\nfinally:\n    pass\n\ndef outer():\n    try:\n\n        def inner():\n            raise HiddenError()\n    except Exception:\n        pass"
       }
      },
      "second": {
       "bool": true,
       "dump": {
-       "t": "Module(body=[Try(body=[Raise(exc=Call(func=Name(id='ValueError', ctx=Load()), args=[Constant(value='x')], keywords=[]))], handlers=[], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[], orelse=[], finalbody=[Expr(value=Call(func=Name(id='cleanup', ctx=Load()), args=[], keywords=[]))]), TryStar(body=[Pass()], handlers=[ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Pass()]), Try(body=[Raise(exc=Call(func=Name(id='SpecificError', ctx=Load()), args=[], keywords=[]))], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Raise(exc=Call(func=Name(id='SpecificError', ctx=Load()), args=[], keywords=[]))], handlers=[ExceptHandler(type=Name(id='BaseException', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Attribute(value=Name(id='mod', ctx=Load()), attr='Error', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()]), ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[Pass()], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()]), ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Pass()]), FunctionDef(name='outer', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Try(body=[FunctionDef(name='inner', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Raise(exc=Call(func=Name(id='HiddenError', ctx=Load()), args=[], keywords=[]))], decorator_list=[], type_params=[])], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[])], decorator_list=[], type_params=[])], type_ignores=[])"
+       "t": "Module(body=[Try(body=[Raise(exc=Call(func=Name(id='ValueError', ctx=Load()), args=[Constant(value='x')], keywords=[]))], handlers=[ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[], orelse=[], finalbody=[Expr(value=Call(func=Name(id='cleanup', ctx=Load()), args=[], keywords=[]))]), TryStar(body=[Pass()], handlers=[], orelse=[], finalbody=[Pass()]), Try(body=[Raise(exc=Call(func=Name(id='SpecificError', ctx=Load()), args=[], keywords=[]))], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Raise(exc=Call(func=Name(id='SpecificError', ctx=Load()), args=[], keywords=[]))], handlers=[ExceptHandler(type=Name(id='BaseException', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Attribute(value=Name(id='mod', ctx=Load()), attr='Error', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()]), ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[Pass()], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()]), ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Pass()]), FunctionDef(name='outer', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Try(body=[FunctionDef(name='inner', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Raise(exc=Call(func=Name(id='HiddenError', ctx=Load()), args=[], keywords=[]))], decorator_list=[], type_params=[])], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[])], decorator_list=[], type_params=[])], type_ignores=[])"
       },
       "render": {
-       "t": "try:\n    raise ValueError('x')\ntry:\n    pass\nfinally:\n    cleanup()\ntry:\n    pass\nexcept* ValueError:\n    pass\nfinally:\n    pass\ntry:\n    raise SpecificError()\nexcept Exception:\n    pass\ntry:\n    raise SpecificError()\nexcept BaseException:\n    pass\ntry:\n    pass\nexcept mod.Error:\n    pass\ntry:\n    pass\nexcept:\n    pass\ntry:\n    pass\nexcept Exception:\n    pass\nexcept ValueError:\n    pass\nelse:\n    pass\ntry:\n    pass\nexcept Exception:\n    pass\nexcept ValueError:\n    pass\nfinally:\n    pass\n\ndef outer():\n    try:\n\n        def inner():\n            raise HiddenError()\n    except Exception:\n        pass"
+       "t": "try:\n    raise ValueError('x')\nexcept ValueError:\n    pass\ntry:\n    pass\nfinally:\n    cleanup()\ntry:\n    pass\nfinally:\n    pass\ntry:\n    raise SpecificError()\nexcept Exception:\n    pass\ntry:\n    raise SpecificError()\nexcept BaseException:\n    pass\ntry:\n    pass\nexcept mod.Error:\n    pass\ntry:\n    pass\nexcept:\n    pass\ntry:\n    pass\nexcept Exception:\n    pass\nexcept ValueError:\n    pass\nelse:\n    pass\ntry:\n    pass\nexcept Exception:\n    pass\nexcept ValueError:\n    pass\nfinally:\n    pass\n\ndef outer():\n    try:\n\n        def inner():\n            raise HiddenError()\n    except Exception:\n        pass"
       }
      }
     },
@@ -145758,19 +145686,19 @@
      "first": {
       "bool": true,
       "dump": {
-       "t": "Module(body=[Try(body=[Raise(exc=Call(func=Name(id='ValueError', ctx=Load()), args=[Constant(value='x')], keywords=[]))], handlers=[ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Expr(value=Call(func=Name(id='cleanup', ctx=Load()), args=[], keywords=[]))]), TryStar(body=[Pass()], handlers=[ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Pass()]), Try(body=[Raise(exc=Call(func=Name(id='SpecificError', ctx=Load()), args=[], keywords=[]))], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Raise(exc=Call(func=Name(id='SpecificError', ctx=Load()), args=[], keywords=[]))], handlers=[ExceptHandler(type=Name(id='BaseException', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Attribute(value=Name(id='mod', ctx=Load()), attr='Error', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()]), ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[Pass()], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()]), ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Pass()]), FunctionDef(name='outer', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Try(body=[FunctionDef(name='inner', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Raise(exc=Call(func=Name(id='HiddenError', ctx=Load()), args=[], keywords=[]))], decorator_list=[], type_params=[])], handlers=[], orelse=[], finalbody=[])], decorator_list=[], type_params=[])], type_ignores=[])"
+       "t": "Module(body=[Try(body=[Raise(exc=Call(func=Name(id='ValueError', ctx=Load()), args=[Constant(value='x')], keywords=[]))], handlers=[ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Expr(value=Call(func=Name(id='cleanup', ctx=Load()), args=[], keywords=[]))]), TryStar(body=[Pass()], handlers=[ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Pass()]), Try(body=[Raise(exc=Call(func=Name(id='SpecificError', ctx=Load()), args=[], keywords=[]))], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Raise(exc=Call(func=Name(id='SpecificError', ctx=Load()), args=[], keywords=[]))], handlers=[ExceptHandler(type=Name(id='BaseException', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Attribute(value=Name(id='mod', ctx=Load()), attr='Error', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()]), ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[Pass()], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Pass()]), FunctionDef(name='outer', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Try(body=[FunctionDef(name='inner', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Raise(exc=Call(func=Name(id='HiddenError', ctx=Load()), args=[], keywords=[]))], decorator_list=[], type_params=[])], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[])], decorator_list=[], type_params=[])], type_ignores=[])"
       },
       "render": {
-       "t": "try:\n    raise ValueError('x')\nexcept ValueError:\n    pass\ntry:\n    pass\nexcept Exception:\n    pass\nfinally:\n    cleanup()\ntry:\n    pass\nexcept* ValueError:\n    pass\nfinally:\n    pass\ntry:\n    raise SpecificError()\nexcept Exception:\n    pass\ntry:\n    raise SpecificError()\nexcept BaseException:\n    pass\ntry:\n    pass\nexcept mod.Error:\n    pass\ntry:\n    pass\nexcept:\n    pass\ntry:\n    pass\nexcept Exception:\n    pass\nexcept ValueError:\n    pass\nelse:\n    pass\ntry:\n    pass\nexcept Exception:\n    pass\nexcept ValueError:\n    pass\nfinally:\n    pass\n\ndef outer():\n    try:\n\n        def inner():\n            raise HiddenError()"
+       "t": "try:\n    raise ValueError('x')\nexcept ValueError:\n    pass\ntry:\n    pass\nexcept Exception:\n    pass\nfinally:\n    cleanup()\ntry:\n    pass\nexcept* ValueError:\n    pass\nfinally:\n    pass\ntry:\n    raise SpecificError()\nexcept Exception:\n    pass\ntry:\n    raise SpecificError()\nexcept BaseException:\n    pass\ntry:\n    pass\nexcept mod.Error:\n    pass\ntry:\n    pass\nexcept:\n    pass\ntry:\n    pass\nexcept Exception:\n    pass\nexcept ValueError:\n    pass\nelse:\n    pass\ntry:\n    pass\nexcept Exception:\n    pass\nfinally:\n    pass\n\ndef outer():\n    try:\n\n        def inner():\n            raise HiddenError()\n    except Exception:\n        pass"
       }
      },
      "second": {
       "bool": true,
       "dump": {
-       "t": "Module(body=[Try(body=[Raise(exc=Call(func=Name(id='ValueError', ctx=Load()), args=[Constant(value='x')], keywords=[]))], handlers=[ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Expr(value=Call(func=Name(id='cleanup', ctx=Load()), args=[], keywords=[]))]), TryStar(body=[Pass()], handlers=[ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Pass()]), Try(body=[Raise(exc=Call(func=Name(id='SpecificError', ctx=Load()), args=[], keywords=[]))], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Raise(exc=Call(func=Name(id='SpecificError', ctx=Load()), args=[], keywords=[]))], handlers=[ExceptHandler(type=Name(id='BaseException', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Attribute(value=Name(id='mod', ctx=Load()), attr='Error', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()]), ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[Pass()], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Pass()]), FunctionDef(name='outer', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Try(body=[FunctionDef(name='inner', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Raise(exc=Call(func=Name(id='HiddenError', ctx=Load()), args=[], keywords=[]))], decorator_list=[], type_params=[])], handlers=[], orelse=[], finalbody=[])], decorator_list=[], type_params=[])], type_ignores=[])"
+       "t": "Module(body=[Try(body=[Raise(exc=Call(func=Name(id='ValueError', ctx=Load()), args=[Constant(value='x')], keywords=[]))], handlers=[ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Expr(value=Call(func=Name(id='cleanup', ctx=Load()), args=[], keywords=[]))]), TryStar(body=[Pass()], handlers=[ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Pass()]), Try(body=[Raise(exc=Call(func=Name(id='SpecificError', ctx=Load()), args=[], keywords=[]))], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Raise(exc=Call(func=Name(id='SpecificError', ctx=Load()), args=[], keywords=[]))], handlers=[ExceptHandler(type=Name(id='BaseException', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Attribute(value=Name(id='mod', ctx=Load()), attr='Error', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(body=[Pass()])], orelse=[], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[Pass()], finalbody=[]), Try(body=[Pass()], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Pass()]), FunctionDef(name='outer', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Try(body=[FunctionDef(name='inner', args=arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]), body=[Raise(exc=Call(func=Name(id='HiddenError', ctx=Load()), args=[], keywords=[]))], decorator_list=[], type_params=[])], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[])], decorator_list=[], type_params=[])], type_ignores=[])"
       },
       "render": {
-       "t": "try:\n    raise ValueError('x')\nexcept ValueError:\n    pass\ntry:\n    pass\nexcept Exception:\n    pass\nfinally:\n    cleanup()\ntry:\n    pass\nexcept* ValueError:\n    pass\nfinally:\n    pass\ntry:\n    raise SpecificError()\nexcept Exception:\n    pass\ntry:\n    raise SpecificError()\nexcept BaseException:\n    pass\ntry:\n    pass\nexcept mod.Error:\n    pass\ntry:\n    pass\nexcept:\n    pass\ntry:\n    pass\nexcept Exception:\n    pass\nexcept ValueError:\n    pass\nelse:\n    pass\ntry:\n    pass\nexcept Exception:\n    pass\nfinally:\n    pass\n\ndef outer():\n    try:\n\n        def inner():\n            raise HiddenError()"
+       "t": "try:\n    raise ValueError('x')\nexcept ValueError:\n    pass\ntry:\n    pass\nexcept Exception:\n    pass\nfinally:\n    cleanup()\ntry:\n    pass\nexcept* ValueError:\n    pass\nfinally:\n    pass\ntry:\n    raise SpecificError()\nexcept Exception:\n    pass\ntry:\n    raise SpecificError()\nexcept BaseException:\n    pass\ntry:\n    pass\nexcept mod.Error:\n    pass\ntry:\n    pass\nexcept:\n    pass\ntry:\n    pass\nexcept Exception:\n    pass\nelse:\n    pass\ntry:\n    pass\nexcept Exception:\n    pass\nfinally:\n    pass\n\ndef outer():\n    try:\n\n        def inner():\n            raise HiddenError()\n    except Exception:\n        pass"
       }
      }
     }
@@ -147902,19 +147830,19 @@
      "first": {
       "bool": true,
       "dump": {
-       "t": "Module(body=[TryStar(body=[Pass()], handlers=[], orelse=[], finalbody=[]), TryStar(body=[Raise(exc=Call(func=Name(id='SpecificError', ctx=Load()), args=[], keywords=[]))], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Pass()]), TryStar(body=[Pass()], handlers=[ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()]), ExceptHandler(type=Name(id='KeyError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Pass()])], type_ignores=[])"
+       "t": "Module(body=[TryStar(body=[Pass()], handlers=[ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), TryStar(body=[Raise(exc=Call(func=Name(id='SpecificError', ctx=Load()), args=[], keywords=[]))], handlers=[], orelse=[], finalbody=[Pass()]), TryStar(body=[Pass()], handlers=[ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()]), ExceptHandler(type=Name(id='KeyError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Pass()])], type_ignores=[])"
       },
       "render": {
-       "t": "try:\n    pass\ntry:\n    raise SpecificError()\nexcept* Exception:\n    pass\nfinally:\n    pass\ntry:\n    pass\nexcept* ValueError:\n    pass\nexcept* KeyError:\n    pass\nfinally:\n    pass"
+       "t": "try:\n    pass\nexcept* ValueError:\n    pass\ntry:\n    raise SpecificError()\nfinally:\n    pass\ntry:\n    pass\nexcept* ValueError:\n    pass\nexcept* KeyError:\n    pass\nfinally:\n    pass"
       }
      },
      "second": {
       "bool": true,
       "dump": {
-       "t": "Module(body=[TryStar(body=[Pass()], handlers=[], orelse=[], finalbody=[]), TryStar(body=[Raise(exc=Call(func=Name(id='SpecificError', ctx=Load()), args=[], keywords=[]))], handlers=[], orelse=[], finalbody=[Pass()]), TryStar(body=[Pass()], handlers=[ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()]), ExceptHandler(type=Name(id='KeyError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Pass()])], type_ignores=[])"
+       "t": "Module(body=[TryStar(body=[Pass()], handlers=[ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), TryStar(body=[Raise(exc=Call(func=Name(id='SpecificError', ctx=Load()), args=[], keywords=[]))], handlers=[], orelse=[], finalbody=[Pass()]), TryStar(body=[Pass()], handlers=[ExceptHandler(type=Name(id='KeyError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Pass()])], type_ignores=[])"
       },
       "render": {
-       "t": "try:\n    pass\ntry:\n    raise SpecificError()\nfinally:\n    pass\ntry:\n    pass\nexcept* ValueError:\n    pass\nexcept* KeyError:\n    pass\nfinally:\n    pass"
+       "t": "try:\n    pass\nexcept* ValueError:\n    pass\ntry:\n    raise SpecificError()\nfinally:\n    pass\ntry:\n    pass\nexcept* KeyError:\n    pass\nfinally:\n    pass"
       }
      }
     },
@@ -147929,13 +147857,7 @@
       }
      },
      "second": {
-      "bool": true,
-      "dump": {
-       "t": "Module(body=[TryStar(body=[Pass()], handlers=[ExceptHandler(type=Name(id='ValueError', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[]), TryStar(body=[Raise(exc=Call(func=Name(id='SpecificError', ctx=Load()), args=[], keywords=[]))], handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load()), body=[Pass()])], orelse=[], finalbody=[Pass()]), TryStar(body=[Pass()], handlers=[], orelse=[], finalbody=[Pass()])], type_ignores=[])"
-      },
-      "render": {
-       "t": "try:\n    pass\nexcept* ValueError:\n    pass\ntry:\n    raise SpecificError()\nexcept* Exception:\n    pass\nfinally:\n    pass\ntry:\n    pass\nfinally:\n    pass"
-      }
+      "bool": false
      }
     }
    }
@@ -214763,13 +214685,7 @@
     },
     "seed-254": {
      "first": {
-      "bool": true,
-      "dump": {
-       "t": "Module(body=[Try(body=[Assign(targets=[Name(id='x', ctx=Store())], value=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=Name(id='y', ctx=Load()))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))], handlers=[], orelse=[], finalbody=[])], type_ignores=[])"
-      },
-      "render": {
-       "t": "try:\n    x = not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not y"
-      }
+      "bool": false
      },
      "second": {
       "bool": false
@@ -214777,13 +214693,7 @@
     },
     "seed-255": {
      "first": {
-      "bool": true,
-      "dump": {
-       "t": "Module(body=[Try(body=[Assign(targets=[Name(id='x', ctx=Store())], value=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=UnaryOp(op=Not(), operand=Name(id='y', ctx=Load()))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))], handlers=[], orelse=[], finalbody=[])], type_ignores=[])"
-      },
-      "render": {
-       "t": "try:\n    x = not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not not y"
-      }
+      "bool": false
      },
      "second": {
       "bool": false
