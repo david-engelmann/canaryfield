@@ -1539,5 +1539,29 @@ pub const SEEDS: &[SeedMeta] = &[
         name: "dropped first decorator",
         defect_class: "missing wrapper",
         description: "Removes the first decorator of the first decorated definition in a text so the wrapper the code applied first never wraps and every other decorator of every definition stands",
+    },
+    SeedMeta {
+        id: "seed-252",
+        name: "dropped last keyword argument of a text",
+        defect_class: "missing input",
+        description: "Removes the last named keyword argument in a text from the call or class header that carries it so the input the code named last is never passed and every other argument of every call stands",
+    },
+    SeedMeta {
+        id: "seed-253",
+        name: "dropped last decorator of a text",
+        defect_class: "missing wrapper",
+        description: "Removes the last decorator of the last decorated definition in a text so the wrapper the code wrote last never wraps and every other decorator of every definition stands",
+    },
+    SeedMeta {
+        id: "seed-254",
+        name: "dropped first exception handler",
+        defect_class: "missing recovery",
+        description: "Removes the first exception handler in a text so the failure it was written to recover from reaches a later handler instead, or escapes to the caller where no handler stands after it",
+    },
+    SeedMeta {
+        id: "seed-255",
+        name: "dropped last exception handler of a text",
+        defect_class: "missing recovery",
+        description: "Removes the last exception handler in a text so the exception the code catches last is never caught and every earlier handler stands",
     }
 ];
