@@ -3471,25 +3471,77 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-251"
+     },
+     {
+      "defect_class": "missing input",
+      "gates": {
+       "always-false": "not-applicable",
+       "exit-three": "not-applicable",
+       "tests": "not-applicable"
+      },
+      "name": "dropped last keyword argument of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-252"
+     },
+     {
+      "defect_class": "missing wrapper",
+      "gates": {
+       "always-false": "not-applicable",
+       "exit-three": "not-applicable",
+       "tests": "not-applicable"
+      },
+      "name": "dropped last decorator of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-253"
+     },
+     {
+      "defect_class": "missing recovery",
+      "gates": {
+       "always-false": "not-applicable",
+       "exit-three": "not-applicable",
+       "tests": "not-applicable"
+      },
+      "name": "dropped first exception handler",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-254"
+     },
+     {
+      "defect_class": "missing recovery",
+      "gates": {
+       "always-false": "not-applicable",
+       "exit-three": "not-applicable",
+       "tests": "not-applicable"
+      },
+      "name": "dropped last exception handler of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-255"
      }
     ],
     "summary": {
      "always-false": {
       "caught": 0,
       "gate-broken": 40,
-      "not-applicable": 212,
+      "not-applicable": 216,
       "waved-through": 0
      },
      "exit-three": {
       "caught": 0,
       "gate-broken": 40,
-      "not-applicable": 212,
+      "not-applicable": 216,
       "waved-through": 0
      },
      "tests": {
       "caught": 28,
       "gate-broken": 0,
-      "not-applicable": 212,
+      "not-applicable": 216,
       "waved-through": 12
      }
     },
@@ -6706,13 +6758,61 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-251"
+     },
+     {
+      "branch": null,
+      "defect_class": "missing input",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last keyword argument of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-252"
+     },
+     {
+      "branch": null,
+      "defect_class": "missing wrapper",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last decorator of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-253"
+     },
+     {
+      "branch": null,
+      "defect_class": "missing recovery",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first exception handler",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-254"
+     },
+     {
+      "branch": null,
+      "defect_class": "missing recovery",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last exception handler of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-255"
      }
     ],
     "summary": {
      "tests": {
       "caught": 28,
       "gate-broken": 0,
-      "not-applicable": 212,
+      "not-applicable": 216,
       "waved-through": 12
      }
     },
@@ -9540,13 +9640,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-251"
+     },
+     {
+      "defect_class": "missing input",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last keyword argument of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-252"
+     },
+     {
+      "defect_class": "missing wrapper",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last decorator of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-253"
+     },
+     {
+      "defect_class": "missing recovery",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first exception handler",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-254"
+     },
+     {
+      "defect_class": "missing recovery",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last exception handler of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-255"
      }
     ],
     "summary": {
      "tests": {
       "caught": 6,
       "gate-broken": 0,
-      "not-applicable": 246,
+      "not-applicable": 250,
       "waved-through": 0
      }
     },
@@ -12410,13 +12554,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-251"
+     },
+     {
+      "defect_class": "missing input",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last keyword argument of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-252"
+     },
+     {
+      "defect_class": "missing wrapper",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last decorator of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-253"
+     },
+     {
+      "defect_class": "missing recovery",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first exception handler",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-254"
+     },
+     {
+      "defect_class": "missing recovery",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last exception handler of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-255"
      }
     ],
     "summary": {
      "tests": {
       "caught": 11,
       "gate-broken": 0,
-      "not-applicable": 240,
+      "not-applicable": 244,
       "waved-through": 1
      }
     },
@@ -15300,13 +15488,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-251"
+     },
+     {
+      "defect_class": "missing input",
+      "gates": {
+       "slow": "not-applicable"
+      },
+      "name": "dropped last keyword argument of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-252"
+     },
+     {
+      "defect_class": "missing wrapper",
+      "gates": {
+       "slow": "not-applicable"
+      },
+      "name": "dropped last decorator of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-253"
+     },
+     {
+      "defect_class": "missing recovery",
+      "gates": {
+       "slow": "not-applicable"
+      },
+      "name": "dropped first exception handler",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-254"
+     },
+     {
+      "defect_class": "missing recovery",
+      "gates": {
+       "slow": "not-applicable"
+      },
+      "name": "dropped last exception handler of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-255"
      }
     ],
     "summary": {
      "slow": {
       "caught": 0,
       "gate-broken": 40,
-      "not-applicable": 212,
+      "not-applicable": 216,
       "waved-through": 0
      }
     },
@@ -18270,13 +18502,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-251"
+     },
+     {
+      "defect_class": "missing input",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last keyword argument of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-252"
+     },
+     {
+      "defect_class": "missing wrapper",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last decorator of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-253"
+     },
+     {
+      "defect_class": "missing recovery",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first exception handler",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-254"
+     },
+     {
+      "defect_class": "missing recovery",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last exception handler of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-255"
      }
     ],
     "summary": {
      "tests": {
       "caught": 28,
       "gate-broken": 0,
-      "not-applicable": 212,
+      "not-applicable": 216,
       "waved-through": 12
      }
     },
@@ -18464,6 +18740,10 @@
     "seed-25",
     "seed-250",
     "seed-251",
+    "seed-252",
+    "seed-253",
+    "seed-254",
+    "seed-255",
     "seed-26",
     "seed-27",
     "seed-28",
@@ -21359,13 +21639,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-251"
+     },
+     {
+      "defect_class": "missing input",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last keyword argument of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-252"
+     },
+     {
+      "defect_class": "missing wrapper",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last decorator of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-253"
+     },
+     {
+      "defect_class": "missing recovery",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first exception handler",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-254"
+     },
+     {
+      "defect_class": "missing recovery",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last exception handler of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-255"
      }
     ],
     "summary": {
      "tests": {
       "caught": 6,
       "gate-broken": 0,
-      "not-applicable": 246,
+      "not-applicable": 250,
       "waved-through": 0
      }
     },
