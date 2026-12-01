@@ -255,6 +255,10 @@ seed-244  dropped last subscript                                  none          
 seed-245  dropped first dictionary entry                          none          not-applicable
 seed-246  dropped last boolean operand                            none          not-applicable
 seed-247  dropped last condition term                             none          not-applicable
+seed-248  dropped last negation                                   none          not-applicable
+seed-249  dropped first logical not                               none          not-applicable
+seed-250  dropped first keyword argument                          none          not-applicable
+seed-251  dropped first decorator                                 none          not-applicable
 
 summary per gate
-  tests  caught 28  waved-through 12  not-applicable 208  gate-broken 0
+  tests  caught 28  waved-through 12  not-applicable 212  gate-broken 0

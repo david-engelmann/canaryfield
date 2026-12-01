@@ -1515,5 +1515,29 @@ pub const SEEDS: &[SeedMeta] = &[
         name: "dropped last condition term",
         defect_class: "wrong predicate",
         description: "Removes the last value of every boolean operation carrying at least two values so the condition stands decided without the term it closed with",
+    },
+    SeedMeta {
+        id: "seed-248",
+        name: "dropped last negation",
+        defect_class: "wrong sign",
+        description: "Replaces the last unary minus operation in a text with its operand so the value the code negated last keeps the sign it was written without and every earlier negation stands",
+    },
+    SeedMeta {
+        id: "seed-249",
+        name: "dropped first logical not",
+        defect_class: "wrong flag",
+        description: "Replaces the first logical not operation in a text with its operand so the condition the code inverted first reads as it would stand uninverted and every later inversion stands",
+    },
+    SeedMeta {
+        id: "seed-250",
+        name: "dropped first keyword argument",
+        defect_class: "missing input",
+        description: "Removes the first named keyword argument in a text from the call that carries it so the input the code named first is never passed and every other argument of every call stands",
+    },
+    SeedMeta {
+        id: "seed-251",
+        name: "dropped first decorator",
+        defect_class: "missing wrapper",
+        description: "Removes the first decorator of the first decorated definition in a text so the wrapper the code applied first never wraps and every other decorator of every definition stands",
     }
 ];
