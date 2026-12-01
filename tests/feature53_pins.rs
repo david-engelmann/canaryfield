@@ -201,7 +201,10 @@ fn test_seed_254_skips_a_try_it_would_leave_bare() {
 #[test]
 fn test_seed_254_leaves_a_text_carrying_no_handler_standing() {
     let (planted, render) = applied_render("value = alpha\n", "seed-254");
-    assert!(!planted, "a text carrying no exception handler does not plant");
+    assert!(
+        !planted,
+        "a text carrying no exception handler does not plant"
+    );
     assert_eq!(render, "value = alpha");
 }
 
@@ -253,7 +256,10 @@ fn test_seed_255_skips_a_try_it_would_leave_bare() {
 #[test]
 fn test_seed_255_leaves_a_text_carrying_no_handler_standing() {
     let (planted, render) = applied_render("value = alpha\n", "seed-255");
-    assert!(!planted, "a text carrying no exception handler does not plant");
+    assert!(
+        !planted,
+        "a text carrying no exception handler does not plant"
+    );
     assert_eq!(render, "value = alpha");
 }
 
