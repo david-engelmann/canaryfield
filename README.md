@@ -67,12 +67,14 @@ Clone this repository and score two gates side by side over the synthetic `examp
 ```sh
 git clone https://github.com/david-engelmann/canaryfield.git
 cd canaryfield
+out=$(mktemp)
 canaryfield \
   --target examples/demo-project \
   --gate "tests=python3 -m pytest -q" \
   --gate "compile=python3 -m py_compile sample.py" \
-  --timeout 10 > /tmp/cf-catch-table.txt
-sed -n '1,17p;/^summary/,$p' /tmp/cf-catch-table.txt
+  --timeout 10 > "$out"
+sed -n '1,17p;/^summary/,$p' "$out"
+rm -f "$out"
 ```
 
 The `canaryfield` run prints nothing else and exits `0`. The `sed` line shows the header, the first seven seed rows, and the per gate summary. The full table from this run is identical to the committed [`examples/two-gates/catch-table.txt`](https://github.com/david-engelmann/canaryfield/blob/main/examples/two-gates/catch-table.txt).
