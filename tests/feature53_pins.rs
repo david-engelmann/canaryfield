@@ -188,12 +188,13 @@ fn test_seed_254_removes_the_first_exception_handler() {
 }
 
 #[test]
-fn test_seed_254_removes_no_handler_of_a_later_try() {
-    let source = "try:\n    a()\nexcept ValueError:\n    pass\ntry:\n    b()\nexcept KeyError:\n    pass\n";
-    let (_, render) = applied_render(source, "seed-254");
+fn test_seed_254_skips_a_try_it_would_leave_bare() {
+    let source = "try:\n    a()\nexcept ValueError:\n    pass\ntry:\n    b()\nexcept KeyError:\n    pass\nexcept TypeError:\n    pass\n";
+    let (planted, render) = applied_render(source, "seed-254");
+    assert!(planted, "the second try stands in the seat's conditions");
     assert_eq!(
         render,
-        "try:\n    a()\ntry:\n    b()\nexcept KeyError:\n    pass"
+        "try:\n    a()\nexcept ValueError:\n    pass\ntry:\n    b()\nexcept TypeError:\n    pass"
     );
 }
 
@@ -235,6 +236,17 @@ fn test_seed_255_removes_the_last_handler_of_the_last_try() {
     assert_eq!(
         render,
         "try:\n    a()\nexcept ValueError:\n    pass\ntry:\n    b()\nexcept KeyError:\n    pass"
+    );
+}
+
+#[test]
+fn test_seed_255_skips_a_try_it_would_leave_bare() {
+    let source = "try:\n    a()\nexcept KeyError:\n    pass\nexcept TypeError:\n    pass\ntry:\n    b()\nexcept ValueError:\n    pass\n";
+    let (planted, render) = applied_render(source, "seed-255");
+    assert!(planted, "the first try stands in the seat's conditions");
+    assert_eq!(
+        render,
+        "try:\n    a()\nexcept KeyError:\n    pass\ntry:\n    b()\nexcept ValueError:\n    pass"
     );
 }
 

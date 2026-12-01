@@ -7431,8 +7431,14 @@ fn apply_dropped_last_decorator_of_a_text(tree: &mut Tree) -> bool {
 
 fn apply_dropped_first_exception_handler(tree: &mut Tree) -> bool {
     let target = tree.sorted_nodes().into_iter().find(|id| {
-        matches!(&tree.nodes[*id].data, Data::Try { .. })
-            && !tree.many(*id, "handlers").is_empty()
+        if !matches!(&tree.nodes[*id].data, Data::Try { .. }) {
+            return false;
+        }
+        let handlers = tree.many(*id, "handlers");
+        !handlers.is_empty()
+            && (handlers.len() >= 2
+                || (!tree.many(*id, "finalbody").is_empty()
+                    && tree.many(*id, "orelse").is_empty()))
     });
     let Some(id) = target else {
         return false;
@@ -7447,7 +7453,7 @@ fn apply_dropped_first_exception_handler(tree: &mut Tree) -> bool {
 fn apply_dropped_last_exception_handler_of_a_text(tree: &mut Tree) -> bool {
     let target = tree.sorted_nodes().into_iter().rev().find(|id| {
         matches!(&tree.nodes[*id].data, Data::Try { .. })
-            && !tree.many(*id, "handlers").is_empty()
+            && tree.many(*id, "handlers").len() >= 2
     });
     let Some(id) = target else {
         return false;
