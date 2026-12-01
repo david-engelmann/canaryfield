@@ -3231,19 +3231,77 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-251"
+    },
+    {
+      "defect_class": "missing input",
+      "gates": {
+        "compile": "not-applicable",
+        "tests": "not-applicable"
+      },
+      "name": "dropped last keyword argument of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-252"
+    },
+    {
+      "defect_class": "missing wrapper",
+      "gates": {
+        "compile": "not-applicable",
+        "tests": "not-applicable"
+      },
+      "name": "dropped last decorator of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-253"
+    },
+    {
+      "defect_class": "missing recovery",
+      "gates": {
+        "compile": "caught",
+        "tests": "caught"
+      },
+      "name": "dropped first exception handler",
+      "planted_exits": {
+        "compile": 1,
+        "tests": 2
+      },
+      "planted_file": "sample.py",
+      "planted_files": [
+        "sample.py"
+      ],
+      "seed": "seed-254"
+    },
+    {
+      "defect_class": "missing recovery",
+      "gates": {
+        "compile": "caught",
+        "tests": "caught"
+      },
+      "name": "dropped last exception handler of a text",
+      "planted_exits": {
+        "compile": 1,
+        "tests": 2
+      },
+      "planted_file": "sample.py",
+      "planted_files": [
+        "sample.py"
+      ],
+      "seed": "seed-255"
     }
   ],
   "summary": {
     "compile": {
-      "caught": 0,
+      "caught": 2,
       "gate-broken": 0,
-      "not-applicable": 212,
+      "not-applicable": 214,
       "waved-through": 40
     },
     "tests": {
-      "caught": 28,
+      "caught": 30,
       "gate-broken": 0,
-      "not-applicable": 212,
+      "not-applicable": 214,
       "waved-through": 12
     }
   },
