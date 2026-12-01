@@ -278,6 +278,14 @@ fn apply_known(tree: &mut Tree, seed_id: &str) -> Result<bool, Refusal> {
         "seed-245" => apply_dropped_first_dictionary_entry(tree),
         "seed-246" => apply_dropped_last_boolean_operand(tree),
         "seed-247" => apply_dropped_last_condition_term(tree),
+        "seed-248" => apply_dropped_last_negation(tree)?,
+        "seed-249" => apply_dropped_first_logical_not(tree)?,
+        "seed-250" => apply_dropped_first_keyword_argument(tree)?,
+        "seed-251" => apply_dropped_first_decorator(tree),
+        "seed-252" => apply_dropped_last_keyword_argument_of_a_text(tree)?,
+        "seed-253" => apply_dropped_last_decorator_of_a_text(tree),
+        "seed-254" => apply_dropped_first_exception_handler(tree),
+        "seed-255" => apply_dropped_last_exception_handler_of_a_text(tree),
         _ => return Err(refusal("the seed id stands outside the registry")),
     })
 }
@@ -7272,4 +7280,188 @@ fn apply_dropped_last_condition_term(tree: &mut Tree) -> bool {
         tree.set_many(*id, "values", values[..kept].to_vec());
     }
     !targets.is_empty()
+}
+
+// seed-248, dropped last negation.
+
+fn apply_dropped_last_negation(tree: &mut Tree) -> Result<bool, Refusal> {
+    let hits = collect_with_parents(tree, &|tree, id| {
+        matches!(
+            &tree.nodes[id].data,
+            Data::UnaryOp {
+                op: UnaryKind::USub
+            }
+        )
+    })?;
+    let mut best: Option<Hit> = None;
+    for hit in hits {
+        let take = match &best {
+            None => true,
+            Some(standing) => {
+                let pos = tree.nodes[hit.node].pos;
+                let standing_pos = tree.nodes[standing.node].pos;
+                pos > standing_pos || (pos == standing_pos && hit.depth < standing.depth)
+            }
+        };
+        if take {
+            best = Some(hit);
+        }
+    }
+    let hits: Vec<Hit> = best.into_iter().collect();
+    Ok(replace_hits_with_child(tree, hits, "operand"))
+}
+
+// seed-249, dropped first logical not.
+
+fn apply_dropped_first_logical_not(tree: &mut Tree) -> Result<bool, Refusal> {
+    let hits = collect_with_parents(tree, &|tree, id| {
+        matches!(&tree.nodes[id].data, Data::UnaryOp { op: UnaryKind::Not })
+    })?;
+    let mut best: Option<Hit> = None;
+    for hit in hits {
+        let take = match &best {
+            None => true,
+            Some(standing) => {
+                let pos = tree.nodes[hit.node].pos;
+                let standing_pos = tree.nodes[standing.node].pos;
+                pos < standing_pos || (pos == standing_pos && hit.depth < standing.depth)
+            }
+        };
+        if take {
+            best = Some(hit);
+        }
+    }
+    let hits: Vec<Hit> = best.into_iter().collect();
+    Ok(replace_hits_with_child(tree, hits, "operand"))
+}
+
+// seed-250, dropped first keyword argument.
+
+fn apply_dropped_first_keyword_argument(tree: &mut Tree) -> Result<bool, Refusal> {
+    let hits = collect_with_parents(tree, &|tree, id| {
+        matches!(&tree.nodes[id].data, Data::Keyword { arg: Some(_) })
+    })?;
+    let mut best: Option<Hit> = None;
+    for hit in hits {
+        let take = match &best {
+            None => true,
+            Some(standing) => {
+                let pos = tree.nodes[hit.node].pos;
+                let standing_pos = tree.nodes[standing.node].pos;
+                pos < standing_pos || (pos == standing_pos && hit.depth < standing.depth)
+            }
+        };
+        if take {
+            best = Some(hit);
+        }
+    }
+    let Some(hit) = best else {
+        return Ok(false);
+    };
+    let mut keywords = tree.many(hit.parent, "keywords").to_vec();
+    keywords.retain(|kw| *kw != hit.node);
+    tree.set_many(hit.parent, "keywords", keywords);
+    Ok(true)
+}
+
+// seed-251, dropped first decorator.
+
+fn apply_dropped_first_decorator(tree: &mut Tree) -> bool {
+    let target = tree.sorted_nodes().into_iter().find(|id| {
+        matches!(
+            &tree.nodes[*id].data,
+            Data::FuncDef { .. } | Data::ClassDef { .. }
+        ) && !tree.many(*id, "decorator_list").is_empty()
+    });
+    let Some(id) = target else {
+        return false;
+    };
+    let decorators = tree.many(id, "decorator_list");
+    tree.set_many(id, "decorator_list", decorators[1..].to_vec());
+    true
+}
+
+// seed-252, dropped last keyword argument of a text.
+
+fn apply_dropped_last_keyword_argument_of_a_text(tree: &mut Tree) -> Result<bool, Refusal> {
+    let hits = collect_with_parents(tree, &|tree, id| {
+        matches!(&tree.nodes[id].data, Data::Keyword { arg: Some(_) })
+    })?;
+    let mut best: Option<Hit> = None;
+    for hit in hits {
+        let take = match &best {
+            None => true,
+            Some(standing) => {
+                let pos = tree.nodes[hit.node].pos;
+                let standing_pos = tree.nodes[standing.node].pos;
+                pos > standing_pos || (pos == standing_pos && hit.depth < standing.depth)
+            }
+        };
+        if take {
+            best = Some(hit);
+        }
+    }
+    let Some(hit) = best else {
+        return Ok(false);
+    };
+    let mut keywords = tree.many(hit.parent, "keywords").to_vec();
+    keywords.retain(|kw| *kw != hit.node);
+    tree.set_many(hit.parent, "keywords", keywords);
+    Ok(true)
+}
+
+// seed-253, dropped last decorator of a text.
+
+fn apply_dropped_last_decorator_of_a_text(tree: &mut Tree) -> bool {
+    let target = tree.sorted_nodes().into_iter().rev().find(|id| {
+        matches!(
+            &tree.nodes[*id].data,
+            Data::FuncDef { .. } | Data::ClassDef { .. }
+        ) && !tree.many(*id, "decorator_list").is_empty()
+    });
+    let Some(id) = target else {
+        return false;
+    };
+    let decorators = tree.many(id, "decorator_list");
+    tree.set_many(
+        id,
+        "decorator_list",
+        decorators[..decorators.len() - 1].to_vec(),
+    );
+    true
+}
+
+// seed-254, dropped first exception handler.
+
+fn apply_dropped_first_exception_handler(tree: &mut Tree) -> bool {
+    let target = tree.sorted_nodes().into_iter().find(|id| {
+        if !matches!(&tree.nodes[*id].data, Data::Try { .. }) {
+            return false;
+        }
+        let handlers = tree.many(*id, "handlers");
+        !handlers.is_empty()
+            && (handlers.len() >= 2
+                || (!tree.many(*id, "finalbody").is_empty() && tree.many(*id, "orelse").is_empty()))
+    });
+    let Some(id) = target else {
+        return false;
+    };
+    let rest = tree.many(id, "handlers")[1..].to_vec();
+    tree.set_many(id, "handlers", rest);
+    true
+}
+
+// seed-255, dropped last exception handler of a text.
+
+fn apply_dropped_last_exception_handler_of_a_text(tree: &mut Tree) -> bool {
+    let target = tree.sorted_nodes().into_iter().rev().find(|id| {
+        matches!(&tree.nodes[*id].data, Data::Try { .. }) && tree.many(*id, "handlers").len() >= 2
+    });
+    let Some(id) = target else {
+        return false;
+    };
+    let mut handlers = tree.many(id, "handlers").to_vec();
+    handlers.pop();
+    tree.set_many(id, "handlers", handlers);
+    true
 }

@@ -77,13 +77,13 @@ fn cell_of(result: &JsonValue, seed: &str) -> String {
 }
 
 #[test]
-fn test_registry_has_two_hundred_and_forty_eight_unique_seeds() {
-    assert_eq!(SEEDS.len(), 248, "the registry stands at 148 seeds");
+fn test_registry_has_two_hundred_and_fifty_six_unique_seeds() {
+    assert_eq!(SEEDS.len(), 256, "the registry stands at 148 seeds");
     let mut ids: Vec<&str> = SEEDS.iter().map(|seed| seed.id).collect();
     ids.sort_unstable();
     ids.dedup();
-    assert_eq!(ids.len(), 248, "every seed id stands unique");
-    assert_eq!(SEEDS[247].id, "seed-247", "the last seed stands at 179");
+    assert_eq!(ids.len(), 256, "every seed id stands unique");
+    assert_eq!(SEEDS[255].id, "seed-255", "the last seed stands at 179");
 }
 
 // Seed-144, dropped last call argument.
@@ -409,7 +409,7 @@ fn test_seed_pack_round_trip() {
     let path = dir.join("pack.json");
     fs::write(&path, seed_pack_text()).expect("the pack writes");
     let loaded = load_seed_pack(&path).expect("the written pack loads");
-    assert_eq!(loaded.len(), 248);
+    assert_eq!(loaded.len(), 256);
     let ids: Vec<String> = loaded
         .iter()
         .map(|entry| match entry.get("id") {
@@ -417,7 +417,7 @@ fn test_seed_pack_round_trip() {
             other => panic!("the entry carries its id: {other:?}"),
         })
         .collect();
-    assert_eq!(ids[247], "seed-247");
+    assert_eq!(ids[255], "seed-255");
     let _ = fs::remove_dir_all(&dir);
 }
 
@@ -434,7 +434,7 @@ fn test_seed_pack_via_cli() {
     let written = fs::read_to_string(&path).expect("the written pack reads");
     assert_eq!(written, seed_pack_text());
     assert!(
-        written.contains("\"canaryfield-seeds/60\""),
+        written.contains("\"canaryfield-seeds/62\""),
         "the written pack carries the thirty fifth format"
     );
     let _ = fs::remove_dir_all(&dir);
