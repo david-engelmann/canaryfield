@@ -3419,25 +3419,77 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-247"
+     },
+     {
+      "defect_class": "wrong sign",
+      "gates": {
+       "always-false": "not-applicable",
+       "exit-three": "not-applicable",
+       "tests": "not-applicable"
+      },
+      "name": "dropped last negation",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-248"
+     },
+     {
+      "defect_class": "wrong flag",
+      "gates": {
+       "always-false": "not-applicable",
+       "exit-three": "not-applicable",
+       "tests": "not-applicable"
+      },
+      "name": "dropped first logical not",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-249"
+     },
+     {
+      "defect_class": "missing input",
+      "gates": {
+       "always-false": "not-applicable",
+       "exit-three": "not-applicable",
+       "tests": "not-applicable"
+      },
+      "name": "dropped first keyword argument",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-250"
+     },
+     {
+      "defect_class": "missing wrapper",
+      "gates": {
+       "always-false": "not-applicable",
+       "exit-three": "not-applicable",
+       "tests": "not-applicable"
+      },
+      "name": "dropped first decorator",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-251"
      }
     ],
     "summary": {
      "always-false": {
       "caught": 0,
       "gate-broken": 40,
-      "not-applicable": 208,
+      "not-applicable": 212,
       "waved-through": 0
      },
      "exit-three": {
       "caught": 0,
       "gate-broken": 40,
-      "not-applicable": 208,
+      "not-applicable": 212,
       "waved-through": 0
      },
      "tests": {
       "caught": 28,
       "gate-broken": 0,
-      "not-applicable": 208,
+      "not-applicable": 212,
       "waved-through": 12
      }
     },
@@ -6606,13 +6658,61 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-247"
+     },
+     {
+      "branch": null,
+      "defect_class": "wrong sign",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last negation",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-248"
+     },
+     {
+      "branch": null,
+      "defect_class": "wrong flag",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first logical not",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-249"
+     },
+     {
+      "branch": null,
+      "defect_class": "missing input",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first keyword argument",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-250"
+     },
+     {
+      "branch": null,
+      "defect_class": "missing wrapper",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first decorator",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-251"
      }
     ],
     "summary": {
      "tests": {
       "caught": 28,
       "gate-broken": 0,
-      "not-applicable": 208,
+      "not-applicable": 212,
       "waved-through": 12
      }
     },
@@ -9396,13 +9496,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-247"
+     },
+     {
+      "defect_class": "wrong sign",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last negation",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-248"
+     },
+     {
+      "defect_class": "wrong flag",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first logical not",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-249"
+     },
+     {
+      "defect_class": "missing input",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first keyword argument",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-250"
+     },
+     {
+      "defect_class": "missing wrapper",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first decorator",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-251"
      }
     ],
     "summary": {
      "tests": {
       "caught": 6,
       "gate-broken": 0,
-      "not-applicable": 242,
+      "not-applicable": 246,
       "waved-through": 0
      }
     },
@@ -12222,13 +12366,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-247"
+     },
+     {
+      "defect_class": "wrong sign",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last negation",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-248"
+     },
+     {
+      "defect_class": "wrong flag",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first logical not",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-249"
+     },
+     {
+      "defect_class": "missing input",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first keyword argument",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-250"
+     },
+     {
+      "defect_class": "missing wrapper",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first decorator",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-251"
      }
     ],
     "summary": {
      "tests": {
       "caught": 11,
       "gate-broken": 0,
-      "not-applicable": 236,
+      "not-applicable": 240,
       "waved-through": 1
      }
     },
@@ -15068,13 +15256,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-247"
+     },
+     {
+      "defect_class": "wrong sign",
+      "gates": {
+       "slow": "not-applicable"
+      },
+      "name": "dropped last negation",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-248"
+     },
+     {
+      "defect_class": "wrong flag",
+      "gates": {
+       "slow": "not-applicable"
+      },
+      "name": "dropped first logical not",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-249"
+     },
+     {
+      "defect_class": "missing input",
+      "gates": {
+       "slow": "not-applicable"
+      },
+      "name": "dropped first keyword argument",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-250"
+     },
+     {
+      "defect_class": "missing wrapper",
+      "gates": {
+       "slow": "not-applicable"
+      },
+      "name": "dropped first decorator",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-251"
      }
     ],
     "summary": {
      "slow": {
       "caught": 0,
       "gate-broken": 40,
-      "not-applicable": 208,
+      "not-applicable": 212,
       "waved-through": 0
      }
     },
@@ -17994,13 +18226,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-247"
+     },
+     {
+      "defect_class": "wrong sign",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last negation",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-248"
+     },
+     {
+      "defect_class": "wrong flag",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first logical not",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-249"
+     },
+     {
+      "defect_class": "missing input",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first keyword argument",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-250"
+     },
+     {
+      "defect_class": "missing wrapper",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first decorator",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-251"
      }
     ],
     "summary": {
      "tests": {
       "caught": 28,
       "gate-broken": 0,
-      "not-applicable": 208,
+      "not-applicable": 212,
       "waved-through": 12
      }
     },
@@ -18183,7 +18459,11 @@
     "seed-245",
     "seed-246",
     "seed-247",
+    "seed-248",
+    "seed-249",
     "seed-25",
+    "seed-250",
+    "seed-251",
     "seed-26",
     "seed-27",
     "seed-28",
@@ -21035,13 +21315,57 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-247"
+     },
+     {
+      "defect_class": "wrong sign",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped last negation",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-248"
+     },
+     {
+      "defect_class": "wrong flag",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first logical not",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-249"
+     },
+     {
+      "defect_class": "missing input",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first keyword argument",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-250"
+     },
+     {
+      "defect_class": "missing wrapper",
+      "gates": {
+       "tests": "not-applicable"
+      },
+      "name": "dropped first decorator",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-251"
      }
     ],
     "summary": {
      "tests": {
       "caught": 6,
       "gate-broken": 0,
-      "not-applicable": 242,
+      "not-applicable": 246,
       "waved-through": 0
      }
     },
