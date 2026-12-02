@@ -83,7 +83,7 @@ fn test_registry_has_two_hundred_and_sixty_unique_seeds() {
     ids.dedup();
     assert_eq!(ids.len(), 260, "every seed id stands once");
     assert_eq!(standing.first(), Some(&"seed-00"));
-    assert_eq!(standing.last(), Some(&"seed-255"));
+    assert_eq!(standing.last(), Some(&"seed-259"));
     for (index, seed) in SEEDS.iter().enumerate() {
         assert_eq!(
             seed.id,
