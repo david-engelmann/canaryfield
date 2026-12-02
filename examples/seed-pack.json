@@ -1,5 +1,5 @@
 {
-  "format": "canaryfield-seeds/62",
+  "format": "canaryfield-seeds/63",
   "seeds": [
     {
       "id": "seed-00",
@@ -1536,6 +1536,30 @@
       "name": "dropped last exception handler of a text",
       "defect_class": "missing recovery",
       "description": "Removes the last exception handler in a text so the exception the code catches last is never caught and every earlier handler stands"
+    },
+    {
+      "id": "seed-256",
+      "name": "dropped first slice bound",
+      "defect_class": "boundary error",
+      "description": "Removes the bound the standing pick rule takes from the first bounded slice in a text, the lower bound where it stands and otherwise the upper bound, so the range the code bounded first starts or ends where the default puts it and every later slice stands"
+    },
+    {
+      "id": "seed-257",
+      "name": "dropped last slice bound",
+      "defect_class": "boundary error",
+      "description": "Removes the bound the standing pick rule takes from the last bounded slice in a text, the lower bound where it stands and otherwise the upper bound, so the range the code bounded last starts or ends where the default puts it and every earlier slice stands"
+    },
+    {
+      "id": "seed-258",
+      "name": "dropped earlier slice bound of a text",
+      "defect_class": "boundary error",
+      "description": "Removes the lower bound of the first slice in a text that carries both bounds so the range the code bounded at both ends first starts at the beginning instead and every other slice stands"
+    },
+    {
+      "id": "seed-259",
+      "name": "dropped later slice bound of a text",
+      "defect_class": "boundary error",
+      "description": "Removes the upper bound of the first slice in a text that carries both bounds so the range the code bounded at both ends first runs to the end instead and every other slice stands"
     }
   ]
 }
