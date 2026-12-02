@@ -96,7 +96,7 @@ fn test_registry_has_two_hundred_and_sixty_four_unique_seeds() {
     ids.dedup();
     assert_eq!(ids.len(), 264, "every seed id stands once");
     assert_eq!(standing.first(), Some(&"seed-00"));
-    assert_eq!(standing.last(), Some(&"seed-259"));
+    assert_eq!(standing.last(), Some(&"seed-263"));
     for (index, seed) in SEEDS.iter().enumerate() {
         assert_eq!(
             seed.id,
@@ -327,7 +327,11 @@ fn test_seed_metadata_is_complete() {
             "dropped first slice bound",
             "dropped last slice bound",
             "dropped earlier slice bound of a text",
-            "dropped later slice bound of a text"
+            "dropped later slice bound of a text",
+            "dropped slice bound pair of a text",
+            "swapped slice bounds of a text",
+            "dropped match pattern element",
+            "swapped match pattern elements"
         ]
     );
 }
