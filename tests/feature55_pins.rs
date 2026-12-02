@@ -85,7 +85,11 @@ fn test_registry_has_two_hundred_and_sixty_four_unique_seeds() {
     assert_eq!(ids.len(), 264, "every seed id stands unique");
     assert_eq!(SEEDS[263].id, "seed-263", "the last seed stands at 263");
     let grown = [
-        ("seed-260", "dropped slice bound pair of a text", "boundary error"),
+        (
+            "seed-260",
+            "dropped slice bound pair of a text",
+            "boundary error",
+        ),
         ("seed-261", "swapped slice bounds of a text", "wrong data"),
         ("seed-262", "dropped match pattern element", "wrong branch"),
         ("seed-263", "swapped match pattern elements", "wrong branch"),
@@ -123,7 +127,10 @@ fn test_seed_260_skips_one_bound_slices_for_a_later_both_bounds_slice() {
     let source = "first = items[1:]\nsecond = items[:8]\nthird = items[2:8]\n";
     let (planted, render) = applied_render(source, "seed-260");
     assert!(planted, "the third slice carries both bounds and plants");
-    assert_eq!(render, "first = items[1:]\nsecond = items[:8]\nthird = items[:]");
+    assert_eq!(
+        render,
+        "first = items[1:]\nsecond = items[:8]\nthird = items[:]"
+    );
 }
 
 #[test]
@@ -206,7 +213,10 @@ const PATTERN_GATE: &str = "#!/bin/sh\ngrep -q '1, x' mod.py\n";
 #[test]
 fn test_seed_262_plants_on_a_text_carrying_a_two_element_sequence_pattern() {
     let (planted, _) = applied_render(MATCH_MODULE, "seed-262");
-    assert!(planted, "a text carrying a two element sequence pattern plants");
+    assert!(
+        planted,
+        "a text carrying a two element sequence pattern plants"
+    );
 }
 
 #[test]
@@ -248,7 +258,10 @@ fn test_seed_262_verdict_is_caught() {
 #[test]
 fn test_seed_263_plants_on_a_text_carrying_a_two_element_sequence_pattern() {
     let (planted, _) = applied_render(MATCH_MODULE, "seed-263");
-    assert!(planted, "a text carrying a two element sequence pattern plants");
+    assert!(
+        planted,
+        "a text carrying a two element sequence pattern plants"
+    );
 }
 
 #[test]
