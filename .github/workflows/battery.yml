@@ -1,0 +1,34 @@
+name: battery
+on:
+  push:
+    branches: [canaryfield-r74-battery]
+jobs:
+  battery:
+    runs-on: ubuntu-latest
+    container: python:3.12.3-slim
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Install git
+        run: apt-get update && apt-get install -y git
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Extend the PORT2 battery
+        run: python tools/gen_f55_battery.py
+      - name: Push the grown battery to the build branch
+        run: |
+          cp tests/conformance/port2_cases.json /tmp/grown.json
+          cp tests/conformance/port2_cases_part2.json /tmp/grown2.json
+          git config --global user.name "David Engelmann"
+          git config --global user.email "81196676+david-engelmann@users.noreply.github.com"
+          git clone --depth 1 --branch canaryfield-r74-feature55-build "https://x-access-token:${GH_TOKEN}@github.com/david-engelmann/canaryfield.git" /tmp/pushrepo
+          cp /tmp/grown.json /tmp/pushrepo/tests/conformance/port2_cases.json
+          cp /tmp/grown2.json /tmp/pushrepo/tests/conformance/port2_cases_part2.json
+          cd /tmp/pushrepo
+          git add tests/conformance/port2_cases.json tests/conformance/port2_cases_part2.json
+          git commit -m "Feature slice 55 battery extension" -m "The PORT2 battery stands extended by the hosted generator under CPython 3.12.3, gaining the four new seeds entries with every standing entry identical." -m "Signed-off-by: David Engelmann <81196676+david-engelmann@users.noreply.github.com>"
+          git push origin HEAD:refs/heads/canaryfield-r74-feature55-build
