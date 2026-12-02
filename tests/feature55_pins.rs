@@ -420,3 +420,23 @@ fn test_seed_pack_via_cli() {
     );
     let _ = fs::remove_dir_all(&dir);
 }
+
+// The amendment the first proving pins. A slice or a pattern standing
+// inside a removed part is removed with it.
+
+#[test]
+fn test_seed_two_sixty_removes_a_slice_standing_inside_a_removed_bound() {
+    let (planted, render) = applied_render("value = outer[inner[1:2]:3]\n", "seed-260");
+    assert!(planted, "the bound pair drop plants on the text");
+    assert_eq!(render, "value = outer[:]");
+}
+
+#[test]
+fn test_seed_two_sixty_two_removes_a_pattern_standing_inside_the_removed_first_element() {
+    let (planted, render) = applied_render(
+        "match value:\n    case [[x], y]:\n        pass\n",
+        "seed-262",
+    );
+    assert!(planted, "the element drop plants on the text");
+    assert_eq!(render, "match value:\n    case [y]:\n        pass");
+}
