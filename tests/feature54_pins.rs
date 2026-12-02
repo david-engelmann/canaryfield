@@ -124,6 +124,12 @@ fn test_seed_256_reads_a_slice_carried_in_a_tuple_subscript() {
 }
 
 #[test]
+fn test_seed_256_removes_a_slice_nested_inside_the_removed_bound() {
+    let (_, render) = applied_render("value = a[len(b[1:2]):3]\n", "seed-256");
+    assert_eq!(render, "value = a[:3]");
+}
+
+#[test]
 fn test_seed_256_verdict_is_caught() {
     let target = target_with(TWO_SLICE_MODULE, FIRST_SLICE_GATE, "caught256");
     let result = run_target(&target);
