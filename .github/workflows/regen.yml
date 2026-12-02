@@ -1,0 +1,42 @@
+name: regen
+on:
+  push:
+    branches:
+      - canaryfield-r74-regen
+jobs:
+  regen:
+    runs-on: ubuntu-latest
+    env:
+      GIT_AUTHOR_NAME: canaryfield regen
+      GIT_AUTHOR_EMAIL: regen@localhost
+      GIT_COMMITTER_NAME: canaryfield regen
+      GIT_COMMITTER_EMAIL: regen@localhost
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: b2843381c75e8518991b021dc8b2f2623930abaa
+          path: pytree
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'pytest==9.1.1'
+      - run: cargo build
+      - name: Regenerate the PORT5 battery
+        run: CANARYFIELD_BINARY=$GITHUB_WORKSPACE/target/debug/canaryfield python3 tools/gen_port5_recordings.py pytree tests/conformance/port5_cases.json
+      - name: Regenerate the PORT6 battery
+        run: python3 tools/gen_port6_binary.py $GITHUB_WORKSPACE/target/debug/canaryfield tests/conformance/port6_cases.json
+      - name: Regenerate the one gate example tables
+        run: target/debug/canaryfield --target examples/demo-project --gate tests="python3 -m pytest -q" --out examples
+      - name: Regenerate the two gates example tables
+        run: target/debug/canaryfield --target examples/demo-project --gate tests="python3 -m pytest -q" --gate compile="python3 -m compileall -q ." --out examples/two-gates
+      - uses: actions/upload-artifact@v4
+        with:
+          name: regenerated-recordings
+          path: |
+            tests/conformance/port5_cases.json
+            tests/conformance/port6_cases.json
+            examples/catch-table.json
+            examples/catch-table.txt
+            examples/two-gates/catch-table.json
+            examples/two-gates/catch-table.txt
