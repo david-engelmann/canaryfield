@@ -267,6 +267,10 @@ seed-256  dropped first slice bound                               none          
 seed-257  dropped last slice bound                                none          not-applicable
 seed-258  dropped earlier slice bound of a text                   none          not-applicable
 seed-259  dropped later slice bound of a text                     none          not-applicable
+seed-260  dropped slice bound pair of a text                      none          not-applicable
+seed-261  swapped slice bounds of a text                          none          not-applicable
+seed-262  dropped match pattern element                           none          not-applicable
+seed-263  swapped match pattern elements                          none          not-applicable
 
 summary per gate
-  tests  caught 28  waved-through 12  not-applicable 220  gate-broken 0
+  tests  caught 28  waved-through 12  not-applicable 224  gate-broken 0

@@ -290,6 +290,10 @@ fn apply_known(tree: &mut Tree, seed_id: &str) -> Result<bool, Refusal> {
         "seed-257" => apply_dropped_last_slice_bound(tree),
         "seed-258" => apply_dropped_earlier_slice_bound_of_a_text(tree),
         "seed-259" => apply_dropped_later_slice_bound_of_a_text(tree),
+        "seed-260" => apply_dropped_slice_bound_pair_of_a_text(tree),
+        "seed-261" => apply_swapped_slice_bounds_of_a_text(tree),
+        "seed-262" => apply_dropped_match_pattern_element(tree),
+        "seed-263" => apply_swapped_match_pattern_elements(tree),
         _ => return Err(refusal("the seed id stands outside the registry")),
     })
 }
@@ -7544,4 +7548,75 @@ fn apply_dropped_later_slice_bound_of_a_text(tree: &mut Tree) -> bool {
     };
     tree.set_one(id, "upper", None);
     true
+}
+
+// seed-260, dropped slice bound pair of a text.
+
+fn apply_dropped_slice_bound_pair_of_a_text(tree: &mut Tree) -> bool {
+    let target = tree.sorted_nodes().into_iter().find(|id| {
+        matches!(&tree.nodes[*id].data, Data::Slice)
+            && tree.one(*id, "lower").is_some()
+            && tree.one(*id, "upper").is_some()
+    });
+    let Some(id) = target else {
+        return false;
+    };
+    tree.set_one(id, "lower", None);
+    tree.set_one(id, "upper", None);
+    true
+}
+
+// seed-261, swapped slice bounds of a text.
+
+fn apply_swapped_slice_bounds_of_a_text(tree: &mut Tree) -> bool {
+    let target = tree.sorted_nodes().into_iter().find(|id| {
+        matches!(&tree.nodes[*id].data, Data::Slice)
+            && tree.one(*id, "lower").is_some()
+            && tree.one(*id, "upper").is_some()
+    });
+    let Some(id) = target else {
+        return false;
+    };
+    let lower = tree.one(id, "lower").expect("a lower bound stands");
+    let upper = tree.one(id, "upper").expect("an upper bound stands");
+    tree.set_one(id, "lower", Some(upper));
+    tree.set_one(id, "upper", Some(lower));
+    true
+}
+
+// seed-262, dropped match pattern element.
+
+fn apply_dropped_match_pattern_element(tree: &mut Tree) -> bool {
+    let targets: Vec<usize> = tree
+        .sorted_nodes()
+        .into_iter()
+        .filter(|id| {
+            matches!(&tree.nodes[*id].data, Data::MatchSequence)
+                && tree.many(*id, "patterns").len() >= 2
+        })
+        .collect();
+    for id in &targets {
+        let rest = tree.many(*id, "patterns")[1..].to_vec();
+        tree.set_many(*id, "patterns", rest);
+    }
+    !targets.is_empty()
+}
+
+// seed-263, swapped match pattern elements.
+
+fn apply_swapped_match_pattern_elements(tree: &mut Tree) -> bool {
+    let targets: Vec<usize> = tree
+        .sorted_nodes()
+        .into_iter()
+        .filter(|id| {
+            matches!(&tree.nodes[*id].data, Data::MatchSequence)
+                && tree.many(*id, "patterns").len() >= 2
+        })
+        .collect();
+    for id in &targets {
+        let mut patterns = tree.many(*id, "patterns").to_vec();
+        patterns.swap(0, 1);
+        tree.set_many(*id, "patterns", patterns);
+    }
+    !targets.is_empty()
 }

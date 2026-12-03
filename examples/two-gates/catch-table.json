@@ -3327,19 +3327,67 @@
       "planted_file": null,
       "planted_files": [],
       "seed": "seed-259"
+    },
+    {
+      "defect_class": "boundary error",
+      "gates": {
+        "compile": "not-applicable",
+        "tests": "not-applicable"
+      },
+      "name": "dropped slice bound pair of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-260"
+    },
+    {
+      "defect_class": "wrong data",
+      "gates": {
+        "compile": "not-applicable",
+        "tests": "not-applicable"
+      },
+      "name": "swapped slice bounds of a text",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-261"
+    },
+    {
+      "defect_class": "wrong branch",
+      "gates": {
+        "compile": "not-applicable",
+        "tests": "not-applicable"
+      },
+      "name": "dropped match pattern element",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-262"
+    },
+    {
+      "defect_class": "wrong branch",
+      "gates": {
+        "compile": "not-applicable",
+        "tests": "not-applicable"
+      },
+      "name": "swapped match pattern elements",
+      "planted_exits": {},
+      "planted_file": null,
+      "planted_files": [],
+      "seed": "seed-263"
     }
   ],
   "summary": {
     "compile": {
       "caught": 0,
       "gate-broken": 0,
-      "not-applicable": 220,
+      "not-applicable": 224,
       "waved-through": 40
     },
     "tests": {
       "caught": 28,
       "gate-broken": 0,
-      "not-applicable": 220,
+      "not-applicable": 224,
       "waved-through": 12
     }
   },

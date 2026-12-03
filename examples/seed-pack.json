@@ -1,5 +1,5 @@
 {
-  "format": "canaryfield-seeds/63",
+  "format": "canaryfield-seeds/64",
   "seeds": [
     {
       "id": "seed-00",
@@ -1560,6 +1560,30 @@
       "name": "dropped later slice bound of a text",
       "defect_class": "boundary error",
       "description": "Removes the upper bound of the first slice in a text that carries both bounds so the range the code bounded at both ends first runs to the end instead and every other slice outside the removed bound stands"
+    },
+    {
+      "id": "seed-260",
+      "name": "dropped slice bound pair of a text",
+      "defect_class": "boundary error",
+      "description": "Removes both bounds of the first slice in a text that carries both bounds so the range the code bounded at both ends first runs from the beginning to the end instead and every other slice outside the removed bounds stands"
+    },
+    {
+      "id": "seed-261",
+      "name": "swapped slice bounds of a text",
+      "defect_class": "wrong data",
+      "description": "Exchanges the bounds of the first slice in a text that carries both bounds so the range the code bounded at both ends first runs between its bounds exchanged and every other slice stands"
+    },
+    {
+      "id": "seed-262",
+      "name": "dropped match pattern element",
+      "defect_class": "wrong branch",
+      "description": "Removes the first element of every sequence pattern carrying at least two elements so the case matches sequences one element shorter at the front than the pattern was written with and every other pattern outside the removed first element stands"
+    },
+    {
+      "id": "seed-263",
+      "name": "swapped match pattern elements",
+      "defect_class": "wrong branch",
+      "description": "Exchanges the first two elements of every sequence pattern carrying at least two elements so the case matches its sequences with their first two elements exchanged and every other pattern stands"
     }
   ]
 }
