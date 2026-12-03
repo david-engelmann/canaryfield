@@ -1592,7 +1592,7 @@ pub const SEEDS: &[SeedMeta] = &[
         id: "seed-260",
         name: "dropped slice bound pair of a text",
         defect_class: "boundary error",
-        description: "Removes both bounds of the first slice in a text that carries both bounds so the range the code bounded at both ends first runs from the beginning to the end instead and every other slice stands",
+        description: "Removes both bounds of the first slice in a text that carries both bounds so the range the code bounded at both ends first runs from the beginning to the end instead and every other slice outside the removed bounds stands",
     },
     SeedMeta {
         id: "seed-261",
@@ -1604,7 +1604,7 @@ pub const SEEDS: &[SeedMeta] = &[
         id: "seed-262",
         name: "dropped match pattern element",
         defect_class: "wrong branch",
-        description: "Removes the first element of every sequence pattern carrying at least two elements so the case matches sequences one element shorter at the front than the pattern was written with and every other pattern stands",
+        description: "Removes the first element of every sequence pattern carrying at least two elements so the case matches sequences one element shorter at the front than the pattern was written with and every other pattern outside the removed first element stands",
     },
     SeedMeta {
         id: "seed-263",
