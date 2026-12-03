@@ -4,7 +4,11 @@ const BASH: &str = r#"_canaryfield() {
     local cur prev opt val opts
     COMPREPLY=()
     cur="${COMP_WORDS[COMP_CWORD]}"
-    prev="${COMP_WORDS[COMP_CWORD-1]}"
+    if [ "${COMP_CWORD}" -gt 0 ]; then
+        prev="${COMP_WORDS[COMP_CWORD-1]}"
+    else
+        prev=""
+    fi
     opts="-h --help -V --version --target --gate --plant --write-seed-pack --out --json --check --timeout --work-root --keep-scratch --seed --defect-class --jobs --completions"
 
     if [[ "${cur}" == --*=* ]]; then

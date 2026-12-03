@@ -356,8 +356,12 @@ struct GateRun {
 fn run_gate(command: &str, cwd: &Path, timeout: f64) -> GateRun {
     #[cfg(windows)]
     let mut proc_cmd = {
+        use std::os::windows::process::CommandExt;
         let mut c = Command::new("cmd");
-        c.arg("/C").arg(command);
+        c.arg("/D")
+            .arg("/S")
+            .arg("/C")
+            .raw_arg(format!(""{command}""));
         c
     };
     #[cfg(not(windows))]
