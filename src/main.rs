@@ -98,8 +98,11 @@ fn main() -> ExitCode {
         let staged = std::fs::read_to_string(&raw[2])
             .map_err(|error| error.to_string())
             .and_then(|text| canaryfield::json::parse(&text).map_err(|error| error.to_string()))
-            .and_then(|document| canaryfield::engine::request_from(&document))
-            .and_then(|request| canaryfield::engine::run(&request));
+            .and_then(|document| {
+                let request = canaryfield::engine::request_from(&document)?;
+                let options = canaryfield::engine::options_from(&document)?;
+                canaryfield::engine::run_with_options(&request, &options)
+            });
         match staged {
             Ok(result) => {
                 println!("{}", dumps_indent2(&result));

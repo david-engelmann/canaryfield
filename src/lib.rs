@@ -5,8 +5,8 @@
 //! target tree, or into a throwaway branch of a local scratch
 //! clone, then run every named gate command and score the seed
 //! as caught, waved-through, timed-out, not-applicable, or
-//! gate-broken. The current registry on main holds 260 seeds
-//! under pack format `canaryfield-seeds/63`. The command line
+//! gate-broken. The current registry on main holds 264 seeds
+//! under pack format `canaryfield-seeds/64`. The command line
 //! writes the catch table as text or JSON, and `--write-seed-pack`
 //! exports the versioned pack. The target tree is not modified
 //! in place.
@@ -26,6 +26,7 @@
 //! public command line into the binary.
 
 pub mod cli;
+pub mod completions;
 pub mod engine;
 pub mod errors;
 pub mod json;
@@ -45,8 +46,12 @@ pub mod seedpack;
 pub mod sha256;
 pub mod xid_tables;
 
+pub use crate::engine::{
+    options_from, request_from, run, run_with_options, RunOptions, RunRequest,
+};
 pub use crate::errors::CanaryfieldError;
 pub use crate::json::JsonValue;
+pub use crate::pyplant::{plant_seed, PlantError, IGNORED_PARTS};
 pub use crate::registry::{SeedMeta, SEEDS};
 pub use crate::report::{render_json, render_report, render_text};
 pub use crate::seedpack::{

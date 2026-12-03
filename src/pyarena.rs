@@ -558,6 +558,12 @@ fn slot_index(data: &Data, field: &str) -> Option<usize> {
     None
 }
 
+impl Default for Tree {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Tree {
     pub fn new() -> Tree {
         Tree {
