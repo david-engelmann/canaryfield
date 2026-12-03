@@ -43,7 +43,23 @@ impl From<std::io::Error> for PlantError {
     }
 }
 
-const IGNORED_PARTS: [&str; 3] = [".git", "__pycache__", ".pytest_cache"];
+pub const IGNORED_PARTS: [&str; 15] = [
+    ".git",
+    "__pycache__",
+    ".pytest_cache",
+    ".venv",
+    "venv",
+    "env",
+    ".tox",
+    ".nox",
+    ".mypy_cache",
+    ".ruff_cache",
+    "node_modules",
+    "build",
+    "dist",
+    "site-packages",
+    ".eggs",
+];
 
 fn is_test_file(relative: &Path) -> bool {
     let name = relative
@@ -174,6 +190,13 @@ fn collect_candidates(dir: &Path, _root: &Path, out: &mut Vec<PathBuf>) {
         .collect();
     paths.sort();
     for path in paths {
+        let name = path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        if IGNORED_PARTS.contains(&name.as_str()) {
+            continue;
+        }
         if path.is_dir() && !path.is_symlink() {
             collect_candidates(&path, _root, out);
         } else if path

@@ -1,6 +1,6 @@
 [package]
 name = "canaryfield"
-version = "0.50.0"
+version = "0.61.0"
 edition = "2021"
 rust-version = "1.80"
 description = "It plants real seeded defects into a codebase on a schedule and keeps score of which gates catch each one and which wave it through."

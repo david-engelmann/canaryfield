@@ -129,10 +129,13 @@ fn scalar_text(data: &Data, field: &str) -> Option<String> {
         )),
         (Data::FormattedValue { conversion }, "conversion") => Some(conversion.to_string()),
         (Data::Constant { value }, "value") => Some(const_text(value)),
-        (Data::Constant { value }, "kind") => match value {
-            ConstVal::Str(_, true) => Some("'u'".to_string()),
-            _ => None,
-        },
+        (
+            Data::Constant {
+                value: ConstVal::Str(_, true),
+            },
+            "kind",
+        ) => Some("'u'".to_string()),
+        (Data::Constant { .. }, "kind") => None,
         (Data::Attribute { attr, .. }, "attr") => Some(str_text(attr)),
         (Data::Attribute { ctx, .. }, "ctx")
         | (Data::Subscript { ctx }, "ctx")

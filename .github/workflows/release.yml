@@ -4,9 +4,6 @@ on:
   push:
     tags:
       - "v*"
-  release:
-    types:
-      - published
   workflow_dispatch:
     inputs:
       release_tag:
@@ -19,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.event.release.tag_name || inputs.release_tag || github.ref_name }}
+  group: release-${{ inputs.release_tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -35,15 +32,12 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
-          REL_TAG: ${{ github.event.release.tag_name }}
           INPUT_TAG: ${{ inputs.release_tag }}
         run: |
           set -eu
           TAG=""
           if [ "$EVENT_NAME" = "push" ] && [ "$REF_TYPE" = "tag" ]; then
             TAG="$REF_NAME"
-          elif [ "$EVENT_NAME" = "release" ] && [ -n "$REL_TAG" ]; then
-            TAG="$REL_TAG"
           elif [ -n "$INPUT_TAG" ]; then
             TAG="$INPUT_TAG"
           elif [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$REF_TYPE" = "tag" ]; then
@@ -89,7 +83,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
+      - name: Install pytest for demo gates
+        run: python -m pip install pytest
       - name: Check Cargo manifest presence and version alignment
         env:
           EFFECTIVE_TAG: ${{ needs.resolve.outputs.tag }}
@@ -108,8 +103,8 @@ jobs:
         run: cargo test --locked
       - name: Check formatting
         run: cargo fmt --check
-      - name: Run linter
-        run: cargo clippy --offline --all-targets
+      - name: Enforce warning-free library and binary lints
+        run: cargo clippy --offline --lib --bins -- -D warnings
       - name: Verify crate packaging when manifest carries full crates.io metadata and excludes
         run: |
           python - <<'PY'
@@ -155,7 +150,7 @@ jobs:
       - name: Install target
         shell: bash
         run: rustup target add ${{ matrix.target }}
-      - name: Build release binary and package archive
+      - name: Build release binary and package deterministic archive
         env:
           TARGET_TRIPLE: ${{ matrix.target }}
           ARCHIVE_KIND: ${{ matrix.archive }}
@@ -187,7 +182,7 @@ jobs:
           PY
           cargo build --release --locked --bin canaryfield --target "$TARGET_TRIPLE"
           python - <<'PY'
-          import hashlib, os, pathlib, tarfile, tomllib, zipfile
+          import gzip, hashlib, os, pathlib, tarfile, tomllib, zipfile
           ver = tomllib.loads(pathlib.Path("Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
           tag = os.environ.get("EFFECTIVE_TAG", "").strip() or f"v{ver}"
           target = os.environ["TARGET_TRIPLE"]
@@ -202,19 +197,24 @@ jobs:
               ti.gid = 0
               ti.uname = ""
               ti.gname = ""
+              ti.mtime = 0
               return ti
           if kind == "zip":
               archive_path = out_dir / f"{stem}.zip"
               with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-                  zf.write(bin_path, arcname=exe)
-                  zf.write("LICENSE", arcname="LICENSE")
-                  zf.write("README.md", arcname="README.md")
+                  for src_p, arc_n, mode in ((bin_path, exe, 0o755), (pathlib.Path("LICENSE"), "LICENSE", 0o644), (pathlib.Path("README.md"), "README.md", 0o644)):
+                      zi = zipfile.ZipInfo(arc_n, date_time=(2026, 1, 1, 0, 0, 0))
+                      zi.compress_type = zipfile.ZIP_DEFLATED
+                      zi.external_attr = (mode & 0xFFFF) << 16
+                      zf.writestr(zi, src_p.read_bytes())
           else:
               archive_path = out_dir / f"{stem}.tar.gz"
-              with tarfile.open(archive_path, "w:gz") as tf:
-                  tf.add(bin_path, arcname=exe, filter=clean_tarinfo)
-                  tf.add("LICENSE", arcname="LICENSE", filter=clean_tarinfo)
-                  tf.add("README.md", arcname="README.md", filter=clean_tarinfo)
+              with open(archive_path, "wb") as raw_f:
+                  with gzip.GzipFile(filename="", mode="wb", fileobj=raw_f, mtime=0) as gz_f:
+                      with tarfile.open(mode="w", fileobj=gz_f, format=tarfile.PAX_FORMAT) as tf:
+                          tf.add(bin_path, arcname=exe, filter=clean_tarinfo)
+                          tf.add("LICENSE", arcname="LICENSE", filter=clean_tarinfo)
+                          tf.add("README.md", arcname="README.md", filter=clean_tarinfo)
           digest = hashlib.sha256(archive_path.read_bytes()).hexdigest()
           (out_dir / f"{archive_path.name}.sha256").write_text(f"{digest}  {archive_path.name}\n", encoding="utf-8")
           PY
@@ -290,12 +290,14 @@ jobs:
       - name: Verify published release archive installs cleanly via install.sh
         env:
           PUBLISHED_TAG: ${{ needs.resolve.outputs.tag }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -eu
           TMP_SH="$(mktemp)"
           trap 'rm -f "$TMP_SH"' EXIT INT TERM
           curl -fsSL "https://raw.githubusercontent.com/david-engelmann/canaryfield/main/install.sh" -o "$TMP_SH"
           CANARYFIELD_VERSION="$PUBLISHED_TAG" sh "$TMP_SH"
+          "$HOME/.local/bin/canaryfield" --version
           "$HOME/.local/bin/canaryfield" --help >/dev/null
 
   publish-crates:

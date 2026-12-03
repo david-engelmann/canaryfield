@@ -342,11 +342,11 @@ fn apply_dropped_elif_branch(tree: &mut Tree) -> bool {
             .sorted_nodes()
             .into_iter()
             .filter(|id| {
-                if !matches!(&tree.nodes[*id].data, Data::If { .. }) {
+                if !matches!(&tree.nodes[*id].data, Data::If) {
                     return false;
                 }
                 let orelse = tree.many(*id, "orelse");
-                orelse.len() == 1 && matches!(&tree.nodes[orelse[0]].data, Data::If { .. })
+                orelse.len() == 1 && matches!(&tree.nodes[orelse[0]].data, Data::If)
             })
             .collect();
         if targets.is_empty() {
@@ -891,7 +891,7 @@ fn collect_with_parents(
     }
     let mut found = Vec::new();
     visit(tree, tree.root, 1, matches, &mut found)?;
-    found.sort_by(|a, b| b.depth.cmp(&a.depth));
+    found.sort_by_key(|b| std::cmp::Reverse(b.depth));
     Ok(found)
 }
 
@@ -1735,6 +1735,7 @@ fn apply_dropped_numeric_negation(tree: &mut Tree) -> Result<bool, Refusal> {
 /// reading stands for a loop body, falls for its else
 /// clause, and never crosses a function or class or lambda.
 fn collect_loop_control(tree: &Tree, breaks: bool) -> Result<Vec<Hit>, Refusal> {
+    #[allow(clippy::too_many_arguments)]
     fn visit(
         tree: &Tree,
         node: usize,
@@ -1992,11 +1993,14 @@ fn apply_shifted_numeric_default(tree: &mut Tree) -> bool {
                 targets.push(default);
             }
         }
-        for default in tree.maybe(args_node, "kw_defaults").iter().copied() {
-            if let Some(default) = default {
-                if is_int_constant(tree, default) {
-                    targets.push(default);
-                }
+        for default in tree
+            .maybe(args_node, "kw_defaults")
+            .iter()
+            .copied()
+            .flatten()
+        {
+            if is_int_constant(tree, default) {
+                targets.push(default);
             }
         }
     }
@@ -2032,8 +2036,7 @@ fn collect_sibling_attribute_swaps(tree: &Tree) -> Result<Vec<(usize, String)>, 
             // enclosing record, its body in a new one.
             let (headers, body): (Vec<usize>, Vec<usize>) = match &tree.nodes[node].data {
                 Data::FuncDef { .. } => {
-                    let mut headers: Vec<usize> =
-                        tree.many(node, "decorator_list").iter().copied().collect();
+                    let mut headers: Vec<usize> = tree.many(node, "decorator_list").to_vec();
                     if let Some(args) = tree.one(node, "args") {
                         headers.push(args);
                     }
@@ -2043,8 +2046,7 @@ fn collect_sibling_attribute_swaps(tree: &Tree) -> Result<Vec<(usize, String)>, 
                     (headers, tree.many(node, "body").to_vec())
                 }
                 Data::ClassDef { .. } => {
-                    let mut headers: Vec<usize> =
-                        tree.many(node, "decorator_list").iter().copied().collect();
+                    let mut headers: Vec<usize> = tree.many(node, "decorator_list").to_vec();
                     headers.extend(tree.many(node, "bases").iter().copied());
                     headers.extend(tree.many(node, "keywords").iter().copied());
                     (headers, tree.many(node, "body").to_vec())
@@ -2259,7 +2261,8 @@ fn apply_swapped_parameter_defaults(tree: &mut Tree) -> bool {
         Defaults,
         KwDefaults,
     }
-    let mut targets: Vec<((usize, HolderList, usize), (usize, HolderList, usize))> = Vec::new();
+    type DefaultSlot = (usize, HolderList, usize);
+    let mut targets: Vec<(DefaultSlot, DefaultSlot)> = Vec::new();
     for id in tree.sorted_nodes() {
         if !matches!(&tree.nodes[id].data, Data::FuncDef { .. } | Data::Lambda) {
             continue;
@@ -2728,7 +2731,7 @@ fn collect_outer_negations(tree: &Tree) -> Result<Vec<Hit>, Refusal> {
     }
     let mut found = Vec::new();
     visit(tree, tree.root, 1, false, &mut found)?;
-    found.sort_by(|a, b| b.depth.cmp(&a.depth));
+    found.sort_by_key(|b| std::cmp::Reverse(b.depth));
     Ok(found)
 }
 
@@ -3892,7 +3895,7 @@ fn apply_dropped_starred_argument(tree: &mut Tree) -> bool {
 
 fn apply_dropped_raise_statement(tree: &mut Tree) -> bool {
     let hits = match collect_with_parents(tree, &|tree, id| {
-        matches!(&tree.nodes[id].data, Data::Raise { .. })
+        matches!(&tree.nodes[id].data, Data::Raise)
     }) {
         Ok(hits) => hits,
         Err(_) => return false,
@@ -6061,7 +6064,7 @@ fn apply_dropped_last_nested_list_element(tree: &mut Tree) -> bool {
         .filter(|id| {
             matches!(
                 &tree.nodes[*id].data,
-                Data::List { .. } | Data::Tuple { .. } | Data::Set { .. }
+                Data::List { .. } | Data::Tuple { .. } | Data::Set
             )
         })
         .flat_map(|id| tree.many(id, "elts").to_vec())
@@ -6087,7 +6090,7 @@ fn apply_dropped_first_nested_list_element(tree: &mut Tree) -> bool {
         .filter(|id| {
             matches!(
                 &tree.nodes[*id].data,
-                Data::List { .. } | Data::Tuple { .. } | Data::Set { .. }
+                Data::List { .. } | Data::Tuple { .. } | Data::Set
             )
         })
         .flat_map(|id| tree.many(id, "elts").to_vec())
@@ -6628,10 +6631,7 @@ fn apply_flipped_last_comparison_operator(tree: &mut Tree) -> bool {
     let targets: Vec<usize> = tree
         .sorted_nodes()
         .into_iter()
-        .filter_map(|id| match &tree.nodes[id].data {
-            Data::Compare { ops } if !ops.is_empty() => Some(id),
-            _ => None,
-        })
+        .filter(|id| matches!(&tree.nodes[*id].data, Data::Compare { ops } if !ops.is_empty()))
         .collect();
     let planted = !targets.is_empty();
     for id in targets {
@@ -6814,9 +6814,7 @@ fn apply_dropped_call_attribute(tree: &mut Tree) -> Result<bool, Refusal> {
     })?;
     let hits: Vec<Hit> = hits
         .into_iter()
-        .filter(|hit| {
-            hit.field == "func" && matches!(&tree.nodes[hit.parent].data, Data::Call { .. })
-        })
+        .filter(|hit| hit.field == "func" && matches!(&tree.nodes[hit.parent].data, Data::Call))
         .collect();
     Ok(replace_hits_with_child(tree, hits, "value"))
 }
