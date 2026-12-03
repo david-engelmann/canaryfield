@@ -5,8 +5,8 @@ abstract: "It plants real seeded defects into a codebase on a schedule and keeps
 authors:
   - family-names: "Engelmann"
     given-names: "David"
-version: "0.50.0"
-date-released: "2026-11-28"
+version: "0.61.0"
+date-released: "2026-12-03"
 license: "MIT"
 repository-code: "https://github.com/david-engelmann/canaryfield"
 url: "https://david-engelmann.github.io/canaryfield/"

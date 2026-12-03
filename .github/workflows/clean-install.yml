@@ -39,6 +39,7 @@ jobs:
       - name: Resolve target release tag and smoke-check install.sh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           EVENT_NAME: ${{ github.event_name }}
           REQUESTED_VERSION: ${{ inputs.version }}
           UPSTREAM_RUN_ID: ${{ github.event.workflow_run.id }}
@@ -60,4 +61,5 @@ jobs:
           trap 'rm -f "$TMP_SH"' EXIT INT TERM
           curl -fsSL "https://raw.githubusercontent.com/david-engelmann/canaryfield/main/install.sh" -o "$TMP_SH"
           CANARYFIELD_VERSION="$TARGET_VER" sh "$TMP_SH"
+          "$HOME/.local/bin/canaryfield" --version
           "$HOME/.local/bin/canaryfield" --help >/dev/null

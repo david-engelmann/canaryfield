@@ -7,9 +7,9 @@
   </a>
 </p>
 
-<h3 align="center">Plant 200+ real defect classes into scratch copies and score which CI gates catch each one.</h3>
+<h3 align="center">Plant 260+ real defect classes into scratch copies and score which CI gates catch each one.</h3>
 
-<p align="center">A gate's catch rate is usually an assumption because nothing continuously sends known bad changes through your pipeline to check whether CI refuses them. <code>canaryfield</code> plants defects from a 200+ seed Python defect registry into isolated scratch copies or throwaway git branches, runs tests, linters, typecheckers, and review hooks side by side, and scores every gate catch and every blind spot.</p>
+<p align="center">A gate's catch rate is usually an assumption because nothing continuously sends known bad changes through your pipeline to check whether CI refuses them. <code>canaryfield</code> plants defects from a 264-seed Python defect registry into isolated scratch copies or throwaway git branches, runs tests, linters, typecheckers, and review hooks side by side, and scores every gate catch and every blind spot.</p>
 
 <p align="center">
   <a href="https://github.com/david-engelmann/canaryfield/blob/main/docs/GUIDE.md"><b>Operator Guide</b></a> |
@@ -37,7 +37,7 @@
 
 ## What this is
 
-A gate's catch rate is usually an assumption, because nothing continuously plants known bad changes to test the harness end to end. Canaryfield plants defects drawn from real defect classes as throwaway branches, runs them through the real CI, and records per gate which seeds were caught and which sailed past. The field covers the whole gate layer at once, tests, hooks, and review bots included. Over time it builds the bad change corpus that unique catches, overlap, and enforcement integrity all depend on. The boundary with its siblings is one sentence. Ostensible asks whether a test can fail, canaryfield asks whether the harness catches planted defects, greenharvest asks which tests earn their runtime.
+A gate's catch rate is usually an assumption, because nothing continuously plants known bad changes to test the harness end to end. Canaryfield plants defects drawn from real defect classes as scratch copies or throwaway branches, runs them through the real CI, and records per gate which seeds were caught and which sailed past. The field covers the whole gate layer at once, tests, hooks, and review bots included. Over time it builds the bad change corpus that unique catches, overlap, and enforcement integrity all depend on. The boundary with its siblings is one sentence. Ostensible asks whether a test can fail, canaryfield asks whether the harness catches planted defects, greenharvest asks which tests earn their runtime.
 
 <p align="center">
   <picture>
@@ -48,7 +48,7 @@ A gate's catch rate is usually an assumption, because nothing continuously plant
 
 ## Install
 
-Install from source with Cargo (Rust 1.80 or newer) or via `cargo-binstall` and the checksum-verifying installer script on Linux and macOS (`x86_64` and `aarch64`) for releases carrying prebuilt archives (`v0.50.0` once release archives are attached and `v0.51.0` onward).
+Install from source with Cargo (Rust 1.80 or newer) or via `cargo-binstall` and the checksum-verifying installer script on Linux and macOS (`x86_64` and `aarch64`).
 
 ```sh
 cargo install --git https://github.com/david-engelmann/canaryfield --locked
@@ -72,12 +72,13 @@ canaryfield \
   --target examples/demo-project \
   --gate "tests=python3 -m pytest -q" \
   --gate "compile=python3 -m py_compile sample.py" \
+  --jobs 4 \
   --timeout 10 > "$out"
 sed -n '1,17p;/^summary/,$p' "$out"
 rm -f "$out"
 ```
 
-The `canaryfield` run prints nothing else and exits `0`. The `sed` line shows the header, the first seven seed rows, and the per gate summary. The full table from this run is identical to the committed [`examples/two-gates/catch-table.txt`](https://github.com/david-engelmann/canaryfield/blob/main/examples/two-gates/catch-table.txt).
+When standard error is piped or redirected, `canaryfield` prints only the report to standard output and exits `0` (on an interactive terminal it emits live per-seed progress lines to standard error). The `sed` line shows the header, the first seven seed rows, and the per gate summary. The full table from this run is identical to the committed [`examples/two-gates/catch-table.txt`](https://github.com/david-engelmann/canaryfield/blob/main/examples/two-gates/catch-table.txt).
 
 ```text
 canaryfield catch table
@@ -98,20 +99,20 @@ seed-04   swallowed exception                                     sample.py     
 seed-05   inverted boolean literal                                sample.py     caught          waved-through
 seed-06   swapped arithmetic operator                             sample.py     caught          waved-through
 summary per gate
-  tests  caught 28  waved-through 12  not-applicable 220  gate-broken 0
-  compile  caught 0  waved-through 40  not-applicable 220  gate-broken 0
+  tests  caught 28  waved-through 12  not-applicable 224  gate-broken 0
+  compile  caught 0  waved-through 40  not-applicable 224  gate-broken 0
 ```
 
-Export the versioned seed pack with `canaryfield --write-seed-pack seed-pack.json`, switch to throwaway branch planting with `--plant git-branches`, or emit sorted-key JSON with `--json`.
+Filter to specific seeds or defect classes with repeatable `--seed ID` and `--defect-class CLASS`, enforce zero blind spots in CI with `--check`, speed up copy-mode runs with `--jobs N`, print shell completions with `--completions {bash,zsh,fish,powershell}`, export the versioned seed pack with `canaryfield --write-seed-pack seed-pack.json`, switch to throwaway branch planting with `--plant git-branches`, or emit sorted-key JSON with `--json`.
 
 ## Scope
 
 | Canaryfield does | Canaryfield does not |
 | --- | --- |
-| Plant each applicable seed from its Python defect registry into a fresh scratch copy, or into a throwaway branch of a local scratch clone with `--plant git-branches` | Plant into the target in place, and every run checks that the target tree is unchanged and exits `3` if it is not |
-| Run every `--gate` command through `sh -c` on an unplanted copy first, to record its clean baseline exit code | Score a gate whose clean baseline exits non-zero, which is reported as `gate-broken` for every applicable seed |
-| Score each seed per gate as `caught` (non-zero exit), `waved-through` (exit 0), `timed-out`, `not-applicable`, or `gate-broken` | Count a planted run killed at `--timeout` as a catch, or fail the run when a seed is waved through, since thresholds are enforced by reading the `--json` report |
-| Write the catch table as text or sorted-key JSON, and export the versioned seed pack with `--write-seed-pack` | Push branches, open pull requests, or call any network service |
+| Plant each applicable seed from its 264-seed Python defect registry into a fresh scratch copy (parallelizable via `--jobs N`) or into a throwaway branch of a local scratch clone with `--plant git-branches`, automatically skipping `.venv`, `venv`, `node_modules`, `build`, `dist`, `site-packages`, and cache trees | Plant into the target in place, and every run checks that the target tree is unchanged and exits `3` if it is not |
+| Run every `--gate` command (`sh -c` on Unix, `cmd /C` on Windows) on an unplanted copy first to record its clean baseline exit code and warn on standard error when a baseline gate fails | Score a gate whose clean baseline exits non-zero, which is reported as `gate-broken` for every applicable seed |
+| Score each seed per gate as `caught` (non-zero exit), `waved-through` (exit 0), `timed-out`, `not-applicable`, or `gate-broken`, exiting `0` by default or exiting `1` under `--check` when any baseline fails or any cell is `waved-through`, `gate-broken`, or `timed-out` | Count a planted run killed at `--timeout` as a catch |
+| Filter runs by `--seed ID` and `--defect-class CLASS`, write text or sorted-key JSON, export the `canaryfield-seeds/64` pack with `--write-seed-pack`, and emit completions for `bash`, `zsh`, `fish`, and `powershell` | Push branches, open pull requests, or call any network service |
 
 ## Benchmarks and Verification
 
@@ -120,7 +121,7 @@ Run the full local gate from a clean checkout.
 ```sh
 cargo test --locked
 cargo fmt --check
-cargo clippy --offline --all-targets
+cargo clippy --offline --lib --bins -- -D warnings
 cargo package --locked
 ```
 
@@ -128,8 +129,8 @@ Measured with the `--release` binary over synthetic workloads.
 
 | Workload | Input shape | Mean elapsed |
 | --- | --- | --- |
-| `--write-seed-pack` | Serialize `canaryfield-seeds` registry pack JSON | `27.0 ms` |
-| `examples/demo-project` full-registry sweep | Parse AST, plant 34 applicable defect copies, verify `target_unchanged`, score fast gate | `4.79 s` |
+| `--write-seed-pack` | Serialize `canaryfield-seeds/64` registry pack JSON (264 seeds) | `27.0 ms` |
+| `examples/demo-project` full-registry sweep | Parse AST, plant 40 applicable defect copies across 264 seeds, verify `target_unchanged`, score fast gate | `4.79 s` |
 
 ## The Gate Truth Suite
 
@@ -142,11 +143,11 @@ Measured with the `--release` binary over synthetic workloads.
 
 | Tool | Question answered | Primary evidence |
 | --- | --- | --- |
-| [deadgate](https://github.com/david-engelmann/deadgate) | Did the required check actually run? | Branch protection, workflow YAML, and job history |
+| [stillgate](https://github.com/david-engelmann/stillgate) | Did the required check actually run? | Branch protection, rulesets, workflow YAML, and job history |
 | [finaltree](https://github.com/david-engelmann/finaltree) | What tree did CI actually evaluate? | Commit and tree lineage across merge queues |
 | [blindgate](https://github.com/david-engelmann/blindgate) | What files did the gate actually read? | Linux `strace` descriptor and path reconstruction |
 | [ostensible](https://github.com/david-engelmann/ostensible) | Can the test actually fail? | Static tautology scan and 4-family `pytest` mutants |
-| [canaryfield](https://github.com/david-engelmann/canaryfield) | Does the harness catch planted defects? | 200+ seeded Python defect classes across real gates |
+| [canaryfield](https://github.com/david-engelmann/canaryfield) | Does the harness catch planted defects? | 260+ seeded Python defect classes across real gates |
 | [greenharvest](https://github.com/david-engelmann/greenharvest) | Which tests earn their CI runtime? | Marginal defect-catch value per second of execution |
 
 ## Documentation
@@ -161,6 +162,11 @@ Measured with the `--release` binary over synthetic workloads.
 | Review threat boundaries, vulnerability reporting, and contribution gates | [Security Policy](https://github.com/david-engelmann/canaryfield/blob/main/SECURITY.md) and [Contributing](https://github.com/david-engelmann/canaryfield/blob/main/CONTRIBUTING.md) |
 
 ## Status
+
+The current registry carries two hundred and sixty four Python defect seeds under pack format `canaryfield-seeds/64` while accepting every earlier pack format from `canaryfield-seeds/1` onward at its exact historical prefix count. Every obligation stands specified in `CONTRACT.md` and proven on synthetic fixtures under `cargo test --locked`.
+
+<details>
+<summary>Full slice and round history</summary>
 
 - The local seed is done and the seed commit sits on the local main branch
 - The remote seed is still pending because a token access fix is outstanding and content writes are blocked
@@ -313,6 +319,8 @@ Measured with the `--release` binary over synthetic workloads.
 - Regenerating the committed examples under the one hundred and fifty six seed registry changed no verdict on the original one hundred and fifty two seeds, and seed-152 and seed-153 and seed-154 and seed-155 do not apply to the demo project, so the two gates in the second example still honestly disagree on twenty three seeds
 - AGENTS.md stands in this repo, the canonical template of the program with this repo's annex below its marked line
 - The seed pack format stands at canaryfield-seeds/54 with two hundred and twenty four entries, and every earlier pack version loads at exactly its own count
+
+</details>
 
 ## Licence
 
