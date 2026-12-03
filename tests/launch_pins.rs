@@ -501,7 +501,11 @@ fn test_broken_baseline_without_check_warns_and_exits_zero_and_completions_refus
         ])
         .output()
         .unwrap();
-    assert_eq!(out.status.code(), Some(0), "without --check, broken gate still exits 0");
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "without --check, broken gate still exits 0"
+    );
     let err = String::from_utf8_lossy(&out.stderr);
     assert!(
         err.contains("warning: baseline run for gate broken exited 7"),
@@ -512,7 +516,11 @@ fn test_broken_baseline_without_check_warns_and_exits_zero_and_completions_refus
         .args(["--completions", "bash", "--jobs", "2"])
         .output()
         .unwrap();
-    assert_eq!(bad_comp.status.code(), Some(2), "--completions with --jobs must refuse");
+    assert_eq!(
+        bad_comp.status.code(),
+        Some(2),
+        "--completions with --jobs must refuse"
+    );
     let _ = fs::remove_dir_all(&dir);
 }
 
