@@ -62,21 +62,24 @@ cargo binstall --git https://github.com/david-engelmann/canaryfield canaryfield
 
 ## Quickstart
 
-Clone this repository and score two gates side-by-side (`tests` vs `compile`) over the synthetic `examples/demo-project` target while leaving `examples/demo-project` untouched.
+Clone this repository and score two gates side by side over the synthetic `examples/demo-project` target. The `tests` gate runs the demo suite with `pytest`, the `compile` gate only byte-compiles `sample.py`, and `examples/demo-project` itself is never modified. The demo suite needs pytest, for example from `python3 -m pip install pytest`.
 
 ```sh
 git clone https://github.com/david-engelmann/canaryfield.git
 cd canaryfield
+out=$(mktemp)
 canaryfield \
   --target examples/demo-project \
-  --gate "tests=python3 -m unittest" \
+  --gate "tests=python3 -m pytest -q" \
   --gate "compile=python3 -m py_compile sample.py" \
-  --timeout 10
+  --timeout 10 > "$out"
+sed -n '1,17p;/^summary/,$p' "$out"
+rm -f "$out"
 ```
 
-Eight representative rows from `examples/two-gates/catch-table.txt` (`224` seeds at `v0.51.0`) are shown below alongside the full summary counts.
+The `canaryfield` run prints nothing else and exits `0`. The `sed` line shows the header, the first seven seed rows, and the per gate summary. The full table from this run is identical to the committed [`examples/two-gates/catch-table.txt`](https://github.com/david-engelmann/canaryfield/blob/main/examples/two-gates/catch-table.txt).
 
-```
+```text
 canaryfield catch table
 =======================
 
@@ -85,23 +88,30 @@ target unchanged true
 clean exit for gate tests is 0
 clean exit for gate compile is 0
 
-seed      name                                     planted file  tests          compile
---------  ---------------------------------------  ------------  -------------  -------------
-seed-00   stale version string                     sample.py     caught         waved-through
-seed-04   swallowed exception                      sample.py     caught         waved-through
-seed-07   dropped call argument                    sample.py     waved-through  waved-through
-seed-16   widened exception handler                sample.py     waved-through  waved-through
-seed-28   swapped raised error                     sample.py     caught         waved-through
-seed-77   dropped parameter default                sample.py     waved-through  waved-through
-seed-119  dropped exception type                   sample.py     waved-through  waved-through
-seed-190  dropped last return value list element   sample.py     waved-through  waved-through
-
+seed      name                                                    planted file  tests           compile
+--------  ------------------------------------------------------  ------------  --------------  --------------
+seed-00   stale version string                                    sample.py     caught          waved-through
+seed-01   dropped return value                                    sample.py     caught          waved-through
+seed-02   inverted comparison                                     sample.py     caught          waved-through
+seed-03   off by one constant                                     sample.py     caught          waved-through
+seed-04   swallowed exception                                     sample.py     caught          waved-through
+seed-05   inverted boolean literal                                sample.py     caught          waved-through
+seed-06   swapped arithmetic operator                             sample.py     caught          waved-through
 summary per gate
-  tests    caught 27  waved-through 11  not-applicable 186  gate-broken 0
-  compile  caught 0   waved-through 38  not-applicable 186  gate-broken 0
+  tests  caught 28  waved-through 12  not-applicable 220  gate-broken 0
+  compile  caught 0  waved-through 40  not-applicable 220  gate-broken 0
 ```
 
 Export the versioned seed pack with `canaryfield --write-seed-pack seed-pack.json`, switch to throwaway branch planting with `--plant git-branches`, or emit sorted-key JSON with `--json`.
+
+## Scope
+
+| Canaryfield does | Canaryfield does not |
+| --- | --- |
+| Plant each applicable seed from its Python defect registry into a fresh scratch copy, or into a throwaway branch of a local scratch clone with `--plant git-branches` | Plant into the target in place, and every run checks that the target tree is unchanged and exits `3` if it is not |
+| Run every `--gate` command through `sh -c` on an unplanted copy first, to record its clean baseline exit code | Score a gate whose clean baseline exits non-zero, which is reported as `gate-broken` for every applicable seed |
+| Score each seed per gate as `caught` (non-zero exit), `waved-through` (exit 0), `timed-out`, `not-applicable`, or `gate-broken` | Count a planted run killed at `--timeout` as a catch, or fail the run when a seed is waved through, since thresholds are enforced by reading the `--json` report |
+| Write the catch table as text or sorted-key JSON, and export the versioned seed pack with `--write-seed-pack` | Push branches, open pull requests, or call any network service |
 
 ## Benchmarks and Verification
 
