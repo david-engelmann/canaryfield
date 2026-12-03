@@ -132,7 +132,7 @@ Measured with the `--release` binary over synthetic workloads.
 
 | Tool | Question answered | Primary evidence |
 | --- | --- | --- |
-| [deadgate](https://github.com/david-engelmann/deadgate) | Did the required check actually run? | Branch protection, workflow YAML, and job history |
+| [stillgate](https://github.com/david-engelmann/stillgate) | Did the required check actually run? | Branch protection, workflow YAML, and job history |
 | [finaltree](https://github.com/david-engelmann/finaltree) | What tree did CI actually evaluate? | Commit and tree lineage across merge queues |
 | [blindgate](https://github.com/david-engelmann/blindgate) | What files did the gate actually read? | Linux `strace` descriptor and path reconstruction |
 | [ostensible](https://github.com/david-engelmann/ostensible) | Can the test actually fail? | Static tautology scan and 4-family `pytest` mutants |
