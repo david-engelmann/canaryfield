@@ -483,6 +483,40 @@ fn test_tty_progress_stands_on_terminal_and_pipes_stay_silent() {
 }
 
 #[test]
+fn test_broken_baseline_without_check_warns_and_exits_zero_and_completions_refuses_jobs() {
+    let dir = scratch("warn-no-check");
+    let target = dir.join("proj");
+    fs::create_dir_all(&target).unwrap();
+    fs::write(target.join("mod.py"), "VERSION = '1.0.0'\n").unwrap();
+
+    let broken_gate = format!("broken={} -c \"raise SystemExit(7)\"", py());
+    let out = Command::new(bin())
+        .args([
+            "--target",
+            target.to_str().unwrap(),
+            "--gate",
+            &broken_gate,
+            "--seed",
+            "seed-00",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(0), "without --check, broken gate still exits 0");
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        err.contains("warning: baseline run for gate broken exited 7"),
+        "expected stderr warning, got: {err}"
+    );
+
+    let bad_comp = Command::new(bin())
+        .args(["--completions", "bash", "--jobs", "2"])
+        .output()
+        .unwrap();
+    assert_eq!(bad_comp.status.code(), Some(2), "--completions with --jobs must refuse");
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn test_examples_and_seed_pack_stand_byte_identical_at_264_seeds() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let dir = scratch("pack-check");
@@ -496,5 +530,32 @@ fn test_examples_and_seed_pack_stand_byte_identical_at_264_seeds() {
         fs::read(&pack).unwrap(),
         fs::read(root.join("examples/seed-pack.json")).unwrap()
     );
+
+    for (json_rel, txt_rel) in [
+        ("examples/catch-table.json", "examples/catch-table.txt"),
+        (
+            "examples/two-gates/catch-table.json",
+            "examples/two-gates/catch-table.txt",
+        ),
+    ] {
+        let json_text = fs::read_to_string(root.join(json_rel)).unwrap();
+        let txt_text = fs::read_to_string(root.join(txt_rel)).unwrap();
+        let doc = parse(&json_text).unwrap();
+        let rows = match doc.get("rows").unwrap() {
+            JsonValue::Array(r) => r,
+            _ => panic!("{json_rel} rows array"),
+        };
+        assert_eq!(rows.len(), 264, "{json_rel} carries 264 seed rows");
+        assert_eq!(
+            canaryfield::render_report(&doc, "json").unwrap(),
+            json_text,
+            "{json_rel} re-renders byte-identical"
+        );
+        assert_eq!(
+            canaryfield::render_report(&doc, "text").unwrap(),
+            txt_text,
+            "{txt_rel} re-renders byte-identical"
+        );
+    }
     let _ = fs::remove_dir_all(&dir);
 }
