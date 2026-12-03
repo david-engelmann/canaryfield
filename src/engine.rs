@@ -314,11 +314,16 @@ fn copy_dir(source: &Path, destination: &Path) -> Result<(), String> {
         let target = destination.join(&name);
         let link = std::fs::symlink_metadata(&path).map_err(|error| error.to_string())?;
         if link.file_type().is_symlink() {
-            let points = std::fs::read_link(&path).map_err(|error| error.to_string())?;
             #[cfg(unix)]
-            std::os::unix::fs::symlink(&points, &target).map_err(|error| error.to_string())?;
+            {
+                let points = std::fs::read_link(&path).map_err(|error| error.to_string())?;
+                std::os::unix::fs::symlink(&points, &target).map_err(|error| error.to_string())?;
+            }
             #[cfg(not(unix))]
-            return Err("a symbolic link stands where the port cannot copy it".into());
+            {
+                let _ = std::fs::read_link(&path).map_err(|error| error.to_string())?;
+                return Err("a symbolic link stands where the port cannot copy it".into());
+            }
         } else if link.is_dir() {
             std::fs::create_dir_all(&target).map_err(|error| error.to_string())?;
             copy_dir(&path, &target)?;
@@ -361,7 +366,7 @@ fn run_gate(command: &str, cwd: &Path, timeout: f64) -> GateRun {
         c.arg("/D")
             .arg("/S")
             .arg("/C")
-            .raw_arg(format!(""{command}""));
+            .raw_arg(format!("\"{command}\""));
         c
     };
     #[cfg(not(windows))]
