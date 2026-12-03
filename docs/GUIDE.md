@@ -62,12 +62,12 @@ git clone https://github.com/david-engelmann/canaryfield.git
 cd canaryfield
 canaryfield \
   --target examples/demo-project \
-  --gate "tests=python3 -m unittest" \
+  --gate "tests=python3 -m pytest -q" \
   --gate "compile=python3 -m py_compile sample.py" \
   --timeout 10
 ```
 
-At `v0.50.0` (`220` registered seeds under `canaryfield-seeds/53`), `38` seeds plant into `examples/demo-project/sample.py`, `tests` catches `27` and waves through `11` (`dropped call argument`, `removed collection element`, `widened exception handler`, `swapped sequence literal elements`, `dropped parameter default`, `dropped raised error message`, `dropped exception type`, `dropped last list element`, `dropped last call argument`, `dropped last return value list element`, `dropped first return value list element`), while `compile` catches `0` and waves through all `38`.
+The demo suite is written for pytest, for example from `python3 -m pip install pytest`. On the current main registry (`260` seeds under `canaryfield-seeds/63`), `40` seeds plant into `examples/demo-project/sample.py`. The `tests` gate catches `28` and waves through `12` (`dropped call argument`, `removed collection element`, `widened exception handler`, `swapped sequence literal elements`, `dropped parameter default`, `dropped raised error message`, `dropped exception type`, `dropped last list element`, `dropped last call argument`, `dropped last return value list element`, `dropped first return value list element`, `dropped last return value`), while `compile` catches `0` and waves through all `40`.
 
 ## Scheduled GitHub Actions Harness Audit
 
