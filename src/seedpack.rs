@@ -17,10 +17,10 @@ use crate::json::{self, JsonValue};
 use crate::registry::{SeedMeta, SEEDS};
 
 /// The format a pack written now carries.
-pub const SEED_PACK_FORMAT: &str = "canaryfield-seeds/62";
+pub const SEED_PACK_FORMAT: &str = "canaryfield-seeds/63";
 
 /// The thirty one pack formats and the entry count each one carries.
-pub const PACK_ENTRY_COUNTS: [(&str, usize); 62] = [
+pub const PACK_ENTRY_COUNTS: [(&str, usize); 63] = [
     ("canaryfield-seeds/1", 12),
     ("canaryfield-seeds/2", 16),
     ("canaryfield-seeds/3", 20),
@@ -83,6 +83,7 @@ pub const PACK_ENTRY_COUNTS: [(&str, usize); 62] = [
     ("canaryfield-seeds/60", 248),
     ("canaryfield-seeds/61", 252),
     ("canaryfield-seeds/62", 256),
+    ("canaryfield-seeds/63", 260),
 ];
 
 /// The entry count a format carries, and nothing for a format
@@ -377,7 +378,7 @@ mod tests {
         );
         match data.get("seeds") {
             Some(JsonValue::Array(items)) => {
-                assert_eq!(items.len(), 256);
+                assert_eq!(items.len(), 260);
                 assert_eq!(
                     items[0].get("id"),
                     Some(&JsonValue::Str("seed-00".to_string()))

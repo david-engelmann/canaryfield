@@ -286,6 +286,10 @@ fn apply_known(tree: &mut Tree, seed_id: &str) -> Result<bool, Refusal> {
         "seed-253" => apply_dropped_last_decorator_of_a_text(tree),
         "seed-254" => apply_dropped_first_exception_handler(tree),
         "seed-255" => apply_dropped_last_exception_handler_of_a_text(tree),
+        "seed-256" => apply_dropped_first_slice_bound(tree),
+        "seed-257" => apply_dropped_last_slice_bound(tree),
+        "seed-258" => apply_dropped_earlier_slice_bound_of_a_text(tree),
+        "seed-259" => apply_dropped_later_slice_bound_of_a_text(tree),
         _ => return Err(refusal("the seed id stands outside the registry")),
     })
 }
@@ -7463,5 +7467,81 @@ fn apply_dropped_last_exception_handler_of_a_text(tree: &mut Tree) -> bool {
     let mut handlers = tree.many(id, "handlers").to_vec();
     handlers.pop();
     tree.set_many(id, "handlers", handlers);
+    true
+}
+
+// seed-256, dropped first slice bound.
+
+fn apply_dropped_first_slice_bound(tree: &mut Tree) -> bool {
+    let target = tree.sorted_nodes().into_iter().find_map(|id| {
+        if matches!(&tree.nodes[id].data, Data::Slice) {
+            if tree.one(id, "lower").is_some() {
+                return Some((id, "lower"));
+            }
+            if tree.one(id, "upper").is_some() {
+                return Some((id, "upper"));
+            }
+        }
+        None
+    });
+    match target {
+        Some((id, field)) => {
+            tree.set_one(id, field, None);
+            true
+        }
+        None => false,
+    }
+}
+
+// seed-257, dropped last slice bound.
+
+fn apply_dropped_last_slice_bound(tree: &mut Tree) -> bool {
+    let target = tree.sorted_nodes().into_iter().rev().find_map(|id| {
+        if matches!(&tree.nodes[id].data, Data::Slice) {
+            if tree.one(id, "lower").is_some() {
+                return Some((id, "lower"));
+            }
+            if tree.one(id, "upper").is_some() {
+                return Some((id, "upper"));
+            }
+        }
+        None
+    });
+    match target {
+        Some((id, field)) => {
+            tree.set_one(id, field, None);
+            true
+        }
+        None => false,
+    }
+}
+
+// seed-258, dropped earlier slice bound of a text.
+
+fn apply_dropped_earlier_slice_bound_of_a_text(tree: &mut Tree) -> bool {
+    let target = tree.sorted_nodes().into_iter().find(|id| {
+        matches!(&tree.nodes[*id].data, Data::Slice)
+            && tree.one(*id, "lower").is_some()
+            && tree.one(*id, "upper").is_some()
+    });
+    let Some(id) = target else {
+        return false;
+    };
+    tree.set_one(id, "lower", None);
+    true
+}
+
+// seed-259, dropped later slice bound of a text.
+
+fn apply_dropped_later_slice_bound_of_a_text(tree: &mut Tree) -> bool {
+    let target = tree.sorted_nodes().into_iter().find(|id| {
+        matches!(&tree.nodes[*id].data, Data::Slice)
+            && tree.one(*id, "lower").is_some()
+            && tree.one(*id, "upper").is_some()
+    });
+    let Some(id) = target else {
+        return false;
+    };
+    tree.set_one(id, "upper", None);
     true
 }
