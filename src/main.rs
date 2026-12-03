@@ -1,23 +1,19 @@
 //! The canaryfield binary is a thin shell over the crate.
 //!
-//! Handed the write seed pack flag and a path, it writes the
-//! current seed pack to that path and prints the line the
-//! Python command line prints. Handed the plant seed flag, a
-//! root, and a seed id, it plants that seed over the root
-//! through the crate planting and prints the planted and
-//! skipped names as one JSON document, the door the Python
-//! engine drives under the bridge. Handed the render report
-//! flag, the path of a result document written as JSON, and
-//! the name of a form, the word text or the word json, it
-//! prints that rendering's bytes as they stand, the door the
-//! Python command line drives under the report bridge, and it
-//! answers a refusal with the refusal's words on the error
-//! stream and a nonzero exit. Handed the run field flag and
-//! the path of a request document written as JSON, it
-//! performs the run of PORT5 and prints the result document,
-//! the door the Python engine drives under its bridge,
-//! answering a refusal the same way. Any other argument shape
-//! is answered with a usage line and a nonzero exit.
+//! The usual invocation is the public command line in `cli`,
+//! which plants the registry into scratch copies of `--target`
+//! and scores each `--gate`. The earlier slice doors still
+//! stand for the port recordings. Handed `--write-seed-pack`
+//! and a path only, it writes the current seed pack and prints
+//! the pack format and path. Handed `--plant-seed`, a root,
+//! and a seed id, it plants that seed over the root and prints
+//! the planted and skipped names as one JSON document. Handed
+//! `--render-report`, a result document, and the word text or
+//! the word json, it prints that rendering. Handed `--run-field`
+//! and a request document, it performs the field run and prints
+//! the result document. Any other argument shape is handed to
+//! `cli`. A refusal prints its words on the error stream and
+//! exits 2.
 
 use std::io::Write;
 use std::path::Path;

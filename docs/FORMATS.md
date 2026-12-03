@@ -4,9 +4,9 @@ Canaryfield produces and consumes two structured JSON formats alongside its huma
 
 ## 1. Versioned Seed Pack (`--write-seed-pack`)
 
-- `format` Versioned string `"canaryfield-seeds/1"` through `"canaryfield-seeds/53"` (and subsequent slices). Each version `N` pins an exact prefix length of the canonical seed registry (`12` entries at v1, `220` entries at v53).
+- `format` Versioned string `"canaryfield-seeds/1"` through `"canaryfield-seeds/63"` (and subsequent slices). Each version `N` pins an exact prefix length of the canonical seed registry (`12` entries at v1, `220` entries at v53, `260` entries at v63).
 - `seeds` Ordered array of seed objects carrying
-  - `id` Canonical identifier (`"seed-00"`, `"seed-01"`, ..., `"seed-219"`).
+  - `id` Canonical identifier (`"seed-00"`, `"seed-01"`, ..., `"seed-259"`).
   - `name` Canonical defect name (such as `"widened exception handler"` or `"dropped call argument"`).
   - `defect_class` Defect taxonomy label (such as `"hidden failure"`, `"missing input"`, `"wrong predicate"`).
   - `description` Human-readable description of the AST transformation.
@@ -26,7 +26,7 @@ Sorted-key, 2-space-indented JSON object carrying
   - `planted_exits` Object mapping each evaluated clean gate (`clean_exits[gate] == 0`) to its integer exit code on the planted tree (`-1` when `"timed-out"`), omitting gates skipped under `"not-applicable"` or `"gate-broken"`.
   - `planted_file` First relative file path planted into, or `null` when `"not-applicable"`.
   - `planted_files` Array of all relative file paths planted into for that seed.
-  - `seed` Seed identifier (`"seed-00"` .. `"seed-219"`).
+  - `seed` Seed identifier (`"seed-00"` .. `"seed-259"`).
 - `summary` Object mapping each gate name to `{ "caught", "gate-broken", "not-applicable", "waved-through" }` integer totals (`"timed-out"` cells are intentionally excluded from `"caught"`).
 - `target` Target path string as passed to `--target`.
 - `target_unchanged` Boolean proving the live `--target` tree did not change by a single byte during the run.
