@@ -6,4 +6,4 @@ The catch table carries one column per gate and the gates honestly disagree. The
 
 Regenerate the tables from the repo root with one command, the canaryfield binary standing built by cargo and on the path.
 
-canaryfield --target examples/demo-project --gate tests="python3 -m pytest -q" --gate compile="python3 -m compileall -q ." --out examples/two-gates
+canaryfield --target examples/demo-project --gate "tests=python3 -m pytest -q" --gate "compile=python3 -m py_compile sample.py" --timeout 10 --out examples/two-gates
