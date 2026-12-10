@@ -399,6 +399,7 @@ fn run_gate(command: &str, cwd: &Path, timeout: f64, capture_stderr: bool) -> Ga
     };
     let spawned = proc_cmd
         .current_dir(cwd)
+        .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(stderr_mode)
         .spawn();
