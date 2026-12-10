@@ -138,8 +138,8 @@ Releases carry prebuilt `.tar.gz` archives for Linux and macOS (`x86_64` and `aa
 # Linux & macOS (SHA-256 verified)
 curl -fsSL https://raw.githubusercontent.com/david-engelmann/canaryfield/main/install.sh | sh
 
-# Homebrew formula (macOS & Linux)
-brew install --formula packaging/homebrew/canaryfield.rb
+# Homebrew tap (macOS & Linux, SHA-256 verified)
+brew install david-engelmann/tap/canaryfield
 
 # From crates.io or cargo-binstall (Rust 1.80+)
 cargo install canaryfield --locked
