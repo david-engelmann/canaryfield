@@ -26,6 +26,8 @@
   <a href="https://github.com/david-engelmann/canaryfield/actions/workflows/ci.yml"><img src="https://github.com/david-engelmann/canaryfield/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://david-engelmann.github.io/canaryfield/"><img src="https://img.shields.io/badge/handbook-12%20chapters-d97706" alt="Published Handbook"></a>
   <a href="https://david-engelmann.github.io/canaryfield/playground/"><img src="https://img.shields.io/badge/playground-WASM-f59e0b" alt="WASM Playground"></a>
+  <a href="https://crates.io/crates/canaryfield"><img src="https://img.shields.io/crates/v/canaryfield.svg" alt="crates.io"></a>
+  <a href="https://docs.rs/canaryfield"><img src="https://docs.rs/canaryfield/badge.svg" alt="docs.rs"></a>
   <a href="https://github.com/david-engelmann/canaryfield/releases/tag/v0.62.0"><img src="https://img.shields.io/badge/release-v0.62.0-b45309" alt="Release v0.62.0"></a>
   <a href="https://github.com/david-engelmann/canaryfield/blob/main/Cargo.toml"><img src="https://img.shields.io/badge/MSRV-1.80-informational" alt="MSRV 1.80"></a>
   <a href="https://github.com/david-engelmann/canaryfield/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
@@ -139,9 +141,9 @@ curl -fsSL https://raw.githubusercontent.com/david-engelmann/canaryfield/main/in
 # Homebrew formula (macOS & Linux)
 brew install --formula packaging/homebrew/canaryfield.rb
 
-# From git source or cargo-binstall (Rust 1.80+)
-cargo install --git https://github.com/david-engelmann/canaryfield --locked
-cargo binstall --git https://github.com/david-engelmann/canaryfield canaryfield
+# From crates.io or cargo-binstall (Rust 1.80+)
+cargo install canaryfield --locked
+cargo binstall canaryfield
 ```
 
 On Windows PowerShell, use `install.ps1` to verify and install the `x86_64-pc-windows-msvc` `.zip` release and add its bin directory to `PATH`.

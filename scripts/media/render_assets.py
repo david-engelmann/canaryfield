@@ -128,52 +128,52 @@ def render_hero_svg(mode: str) -> str:
   <text x="30" y="40" fill="{p['accent']}" font-family="{FONT_MONO}" font-size="11.5" font-weight="700" letter-spacing="1.2">SEEDED DEFECT PLANTING  /  CANARYFIELD {VERSION_TAG}</text>
   <text x="30" y="70" fill="{p['title']}" font-family="{FONT_SANS}" font-size="22" font-weight="750">A green gate is an assumption. <tspan fill="{p['muted']}" font-size="15.5" font-weight="450">Plant 264 Python defect seeds and score every catch.</tspan></text>
 
-  <rect x="28" y="96" width="318" height="232" rx="14" fill="{p['surface']}" stroke="{p['stroke']}" stroke-width="1.4"/>
+  <rect x="28" y="96" width="298" height="232" rx="14" fill="{p['surface']}" stroke="{p['stroke']}" stroke-width="1.4"/>
   <text x="46" y="122" fill="{p['amber_ink']}" font-family="{FONT_MONO}" font-size="11" font-weight="700">01  AST DEFECT INJECTION</text>
-  <line x1="46" y1="134" x2="328" y2="134" stroke="{p['stroke']}" stroke-width="1"/>
+  <line x1="46" y1="134" x2="308" y2="134" stroke="{p['stroke']}" stroke-width="1"/>
   <text x="46" y="158" fill="{p['muted']}" font-family="{FONT_MONO}" font-size="10.5">def safe_div(a, b):</text>
   <text x="46" y="176" fill="{p['muted']}" font-family="{FONT_MONO}" font-size="10.5">  try: return a / b</text>
-  <rect x="44" y="186" width="284" height="22" rx="5" fill="{p['red_bg']}"/>
+  <rect x="44" y="186" width="266" height="22" rx="5" fill="{p['red_bg']}"/>
   <text x="50" y="201" fill="{p['red_ink']}" font-family="{FONT_MONO}" font-size="10.5">- except ZeroDivisionError:</text>
-  <rect x="44" y="212" width="284" height="22" rx="5" fill="{p['green_bg']}"/>
+  <rect x="44" y="212" width="266" height="22" rx="5" fill="{p['green_bg']}"/>
   <text x="50" y="227" fill="{p['green_ink']}" font-family="{FONT_MONO}" font-size="10.5">+ except Exception:  # seed-16</text>
   <text x="46" y="256" fill="{p['muted']}" font-family="{FONT_MONO}" font-size="10.5">  raise ValueError("bad div")</text>
-  <rect x="46" y="282" width="280" height="30" rx="8" fill="{p['amber_bg']}" stroke="{p['accent']}" stroke-width="1"/>
-  <text x="186" y="301" text-anchor="middle" fill="{p['amber_ink']}" font-family="{FONT_MONO}" font-size="10.5" font-weight="700">264 seeds  |  target unchanged: true</text>
+  <rect x="46" y="282" width="262" height="30" rx="8" fill="{p['amber_bg']}" stroke="{p['accent']}" stroke-width="1"/>
+  <text x="177" y="301" text-anchor="middle" fill="{p['amber_ink']}" font-family="{FONT_MONO}" font-size="10.5" font-weight="700">264 seeds  |  target unchanged: true</text>
 
-  <path d="M352 212 H368 M363 207 L368 212 L363 217" stroke="{p['accent']}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M332 212 H346 M341 207 L346 212 L341 217" stroke="{p['accent']}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 
-  <rect x="374" y="96" width="232" height="232" rx="14" fill="{p['surface']}" stroke="{p['accent']}" stroke-width="1.8"/>
-  <text x="392" y="122" fill="{p['accent']}" font-family="{FONT_MONO}" font-size="11" font-weight="700">02  CANARYFIELD ENGINE</text>
-  <line x1="392" y1="134" x2="588" y2="134" stroke="{p['stroke']}" stroke-width="1"/>
-  <rect x="392" y="148" width="196" height="36" rx="8" fill="{p['surface2']}" stroke="{p['stroke']}" stroke-width="1"/>
-  <text x="404" y="170" fill="{p['head']}" font-family="{FONT_MONO}" font-size="11">CPython 3.12 AST Parser</text>
-  <rect x="392" y="194" width="196" height="36" rx="8" fill="{p['surface2']}" stroke="{p['stroke']}" stroke-width="1"/>
-  <text x="404" y="216" fill="{p['head']}" font-family="{FONT_MONO}" font-size="11">Scratch Copies / Branches</text>
-  <rect x="392" y="240" width="196" height="36" rx="8" fill="{p['surface2']}" stroke="{p['stroke']}" stroke-width="1"/>
-  <text x="404" y="262" fill="{p['head']}" font-family="{FONT_MONO}" font-size="11">Process-Group Timeout</text>
-  <rect x="392" y="286" width="196" height="28" rx="8" fill="{p['blue_bg']}" stroke="{p['accent2']}" stroke-width="1"/>
-  <text x="490" y="304" text-anchor="middle" fill="{p['blue_ink']}" font-family="{FONT_MONO}" font-size="10.5" font-weight="700">0.93s full sweep (--jobs 4)</text>
+  <rect x="352" y="96" width="218" height="232" rx="14" fill="{p['surface']}" stroke="{p['accent']}" stroke-width="1.8"/>
+  <text x="368" y="122" fill="{p['accent']}" font-family="{FONT_MONO}" font-size="11" font-weight="700">02  CANARYFIELD ENGINE</text>
+  <line x1="368" y1="134" x2="554" y2="134" stroke="{p['stroke']}" stroke-width="1"/>
+  <rect x="368" y="148" width="186" height="36" rx="8" fill="{p['surface2']}" stroke="{p['stroke']}" stroke-width="1"/>
+  <text x="380" y="170" fill="{p['head']}" font-family="{FONT_MONO}" font-size="10.5">CPython 3.12 AST Parser</text>
+  <rect x="368" y="194" width="186" height="36" rx="8" fill="{p['surface2']}" stroke="{p['stroke']}" stroke-width="1"/>
+  <text x="380" y="216" fill="{p['head']}" font-family="{FONT_MONO}" font-size="10.5">Scratch Copies / Branches</text>
+  <rect x="368" y="240" width="186" height="36" rx="8" fill="{p['surface2']}" stroke="{p['stroke']}" stroke-width="1"/>
+  <text x="380" y="262" fill="{p['head']}" font-family="{FONT_MONO}" font-size="10.5">Process-Group Timeout</text>
+  <rect x="368" y="286" width="186" height="28" rx="8" fill="{p['blue_bg']}" stroke="{p['accent2']}" stroke-width="1"/>
+  <text x="461" y="304" text-anchor="middle" fill="{p['blue_ink']}" font-family="{FONT_MONO}" font-size="10" font-weight="700">1.38s full sweep (--jobs 4)</text>
 
-  <path d="M612 212 H628 M623 207 L628 212 L623 217" stroke="{p['accent']}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M576 212 H590 M585 207 L590 212 L585 217" stroke="{p['accent']}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 
-  <rect x="634" y="96" width="298" height="232" rx="14" fill="{p['surface']}" stroke="{p['stroke']}" stroke-width="1.4"/>
-  <text x="652" y="122" fill="{p['amber_ink']}" font-family="{FONT_MONO}" font-size="11" font-weight="700">03  MULTI-GATE CATCH MATRIX</text>
-  <line x1="652" y1="134" x2="914" y2="134" stroke="{p['stroke']}" stroke-width="1"/>
+  <rect x="596" y="96" width="336" height="232" rx="14" fill="{p['surface']}" stroke="{p['stroke']}" stroke-width="1.4"/>
+  <text x="614" y="122" fill="{p['amber_ink']}" font-family="{FONT_MONO}" font-size="11" font-weight="700">03  MULTI-GATE CATCH MATRIX</text>
+  <line x1="614" y1="134" x2="914" y2="134" stroke="{p['stroke']}" stroke-width="1"/>
 
-  <rect x="652" y="148" width="262" height="44" rx="9" fill="{p['green_bg']}" stroke="{p['green_ink']}" stroke-width="1.2"/>
-  <text x="664" y="166" fill="{p['title']}" font-family="{FONT_MONO}" font-size="11" font-weight="700">tests (pytest)</text>
-  <text x="902" y="166" text-anchor="end" fill="{p['green_ink']}" font-family="{FONT_MONO}" font-size="11" font-weight="750">28 CAUGHT · 12 WAVED</text>
-  <text x="664" y="183" fill="{p['muted']}" font-family="{FONT_MONO}" font-size="10">missed: seed-07, seed-16, seed-77</text>
+  <rect x="614" y="148" width="300" height="44" rx="9" fill="{p['green_bg']}" stroke="{p['green_ink']}" stroke-width="1.2"/>
+  <text x="626" y="166" fill="{p['title']}" font-family="{FONT_MONO}" font-size="10.5" font-weight="700">tests (pytest)</text>
+  <text x="902" y="166" text-anchor="end" fill="{p['green_ink']}" font-family="{FONT_MONO}" font-size="10.5" font-weight="750">28 CAUGHT · 12 WAVED</text>
+  <text x="626" y="183" fill="{p['muted']}" font-family="{FONT_MONO}" font-size="10">missed: seed-07, seed-16, seed-77</text>
 
-  <rect x="652" y="202" width="262" height="44" rx="9" fill="{p['red_bg']}" stroke="{p['red_ink']}" stroke-width="1.2"/>
-  <text x="664" y="220" fill="{p['title']}" font-family="{FONT_MONO}" font-size="11" font-weight="700">compile (py_compile)</text>
-  <text x="902" y="220" text-anchor="end" fill="{p['red_ink']}" font-family="{FONT_MONO}" font-size="11" font-weight="750">0 CAUGHT · 40 WAVED</text>
-  <text x="664" y="237" fill="{p['muted']}" font-family="{FONT_MONO}" font-size="10">224 not-applicable  |  0 broken</text>
+  <rect x="614" y="202" width="300" height="44" rx="9" fill="{p['red_bg']}" stroke="{p['red_ink']}" stroke-width="1.2"/>
+  <text x="626" y="220" fill="{p['title']}" font-family="{FONT_MONO}" font-size="10.5" font-weight="700">compile (py_compile)</text>
+  <text x="902" y="220" text-anchor="end" fill="{p['red_ink']}" font-family="{FONT_MONO}" font-size="10.5" font-weight="750">0 CAUGHT · 40 WAVED</text>
+  <text x="626" y="237" fill="{p['muted']}" font-family="{FONT_MONO}" font-size="10">224 not-applicable  |  0 broken</text>
 
-  <rect x="652" y="256" width="262" height="56" rx="9" fill="{p['amber_bg']}" stroke="{p['amber_ink']}" stroke-width="1.2"/>
-  <text x="664" y="278" fill="{p['amber_ink']}" font-family="{FONT_MONO}" font-size="11" font-weight="750">--check -&gt; EXIT 1</text>
-  <text x="664" y="298" fill="{p['body']}" font-family="{FONT_MONO}" font-size="10">pack: canaryfield-seeds/64</text>
+  <rect x="614" y="256" width="300" height="56" rx="9" fill="{p['amber_bg']}" stroke="{p['amber_ink']}" stroke-width="1.2"/>
+  <text x="626" y="278" fill="{p['amber_ink']}" font-family="{FONT_MONO}" font-size="11" font-weight="750">--check -&gt; EXIT 1</text>
+  <text x="626" y="298" fill="{p['body']}" font-family="{FONT_MONO}" font-size="10">pack: canaryfield-seeds/64</text>
 
   <rect x="28" y="342" width="904" height="32" rx="9" fill="{p['surface2']}" stroke="{p['stroke']}" stroke-width="1"/>
   <text x="46" y="362" fill="{p['muted']}" font-family="{FONT_MONO}" font-size="11">Zero-dep Rust  |  Linux, macOS, Windows + Browser WASM Defect Lab  |  Reusable GitHub Action</text>
