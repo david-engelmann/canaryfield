@@ -7,7 +7,7 @@ BOOK_SRC="$ROOT_DIR/book/src"
 mkdir -p "$BOOK_SRC/media"
 cp "$ROOT_DIR/docs/media/"* "$BOOK_SRC/media/"
 
-python3 - "$ROOT_DIR" "$BOOK_SRC" "docs/STOREFRONT_README_DRAFT.md" "canaryfield" <<'PY'
+python3 - "$ROOT_DIR" "$BOOK_SRC" "README.md" "canaryfield" <<'PY'
 import pathlib, re, sys
 
 root = pathlib.Path(sys.argv[1])

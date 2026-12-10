@@ -18,8 +18,8 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use crate::json::JsonValue;
-use crate::pyplant::{plant_seed, PlantError};
-use crate::registry::SEEDS;
+use crate::pyplant::{plant_seed, PlantError, IGNORED_PARTS};
+use crate::registry::{SeedMeta, SEEDS};
 use crate::sha256::sha256_hex;
 
 pub const CAUGHT: &str = "caught";
@@ -27,8 +27,6 @@ pub const WAVED: &str = "waved-through";
 pub const NOT_APPLICABLE: &str = "not-applicable";
 pub const GATE_BROKEN: &str = "gate-broken";
 pub const TIMED_OUT: &str = "timed-out";
-
-const IGNORED_PARTS: [&str; 3] = [".git", "__pycache__", ".pytest_cache"];
 
 /// One run request, the document the run door reads.
 pub struct RunRequest {
@@ -38,6 +36,66 @@ pub struct RunRequest {
     pub work_root: Option<String>,
     pub keep_scratch: bool,
     pub plant_mode: String,
+}
+
+/// Optional PORT7 filters, worker pool size, and terminal progress switches.
+pub struct RunOptions {
+    pub seeds: Vec<String>,
+    pub defect_classes: Vec<String>,
+    pub jobs: usize,
+    pub show_progress: bool,
+}
+
+impl Default for RunOptions {
+    fn default() -> Self {
+        Self {
+            seeds: Vec::new(),
+            defect_classes: Vec::new(),
+            jobs: 1,
+            show_progress: false,
+        }
+    }
+}
+
+/// Read optional PORT7 switches out of a parsed JSON document.
+pub fn options_from(document: &JsonValue) -> Result<RunOptions, String> {
+    let mut seeds = Vec::new();
+    if let Some(JsonValue::Array(items)) = document.get("seeds") {
+        for item in items {
+            let s = item
+                .as_str()
+                .ok_or("a seed filter of the run request is no text")?;
+            seeds.push(s.to_string());
+        }
+    }
+    let mut defect_classes = Vec::new();
+    if let Some(JsonValue::Array(items)) = document.get("defect_classes") {
+        for item in items {
+            let c = item
+                .as_str()
+                .ok_or("a defect class filter of the run request is no text")?;
+            defect_classes.push(c.to_string());
+        }
+    }
+    let jobs = match document.get("jobs") {
+        None | Some(JsonValue::Null) => 1usize,
+        Some(JsonValue::Int(text)) => text
+            .parse::<usize>()
+            .ok()
+            .filter(|v| *v > 0)
+            .ok_or_else(|| "the run request jobs count is no positive integer".to_string())?,
+        _ => return Err("the run request jobs count is no integer".into()),
+    };
+    let show_progress = match document.get("show_progress") {
+        Some(JsonValue::Bool(flag)) => *flag,
+        _ => false,
+    };
+    Ok(RunOptions {
+        seeds,
+        defect_classes,
+        jobs,
+        show_progress,
+    })
 }
 
 /// Read a run request out of a parsed JSON document. A document
@@ -204,6 +262,13 @@ fn collect_files(
         .collect();
     paths.sort();
     for path in paths {
+        let name = path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        if IGNORED_PARTS.contains(&name.as_str()) {
+            continue;
+        }
         let metadata = std::fs::metadata(&path).map_err(|error| error.to_string())?;
         if metadata.is_dir() {
             collect_files(root, &path, found)?;
@@ -249,11 +314,16 @@ fn copy_dir(source: &Path, destination: &Path) -> Result<(), String> {
         let target = destination.join(&name);
         let link = std::fs::symlink_metadata(&path).map_err(|error| error.to_string())?;
         if link.file_type().is_symlink() {
-            let points = std::fs::read_link(&path).map_err(|error| error.to_string())?;
             #[cfg(unix)]
-            std::os::unix::fs::symlink(&points, &target).map_err(|error| error.to_string())?;
+            {
+                let points = std::fs::read_link(&path).map_err(|error| error.to_string())?;
+                std::os::unix::fs::symlink(&points, &target).map_err(|error| error.to_string())?;
+            }
             #[cfg(not(unix))]
-            return Err("a symbolic link stands where the port cannot copy it".into());
+            {
+                let _ = std::fs::read_link(&path).map_err(|error| error.to_string())?;
+                return Err("a symbolic link stands where the port cannot copy it".into());
+            }
         } else if link.is_dir() {
             std::fs::create_dir_all(&target).map_err(|error| error.to_string())?;
             copy_dir(&path, &target)?;
@@ -289,9 +359,23 @@ struct GateRun {
 /// Run one gate through the shell in the named directory with
 /// its output discarded, answering its outcome.
 fn run_gate(command: &str, cwd: &Path, timeout: f64) -> GateRun {
-    let spawned = Command::new("sh")
-        .arg("-c")
-        .arg(command)
+    #[cfg(windows)]
+    let mut proc_cmd = {
+        use std::os::windows::process::CommandExt;
+        let mut c = Command::new("cmd");
+        c.arg("/D")
+            .arg("/S")
+            .arg("/C")
+            .raw_arg(format!("\"{command}\""));
+        c
+    };
+    #[cfg(not(windows))]
+    let mut proc_cmd = {
+        let mut c = Command::new("sh");
+        c.arg("-c").arg(command);
+        c
+    };
+    let spawned = proc_cmd
         .current_dir(cwd)
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -593,6 +677,10 @@ fn collect_dirs(dir: &Path, found: &mut Vec<PathBuf>) {
     if let Ok(entries) = std::fs::read_dir(dir) {
         for entry in entries.flatten() {
             let path = entry.path();
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if name != "__pycache__" && IGNORED_PARTS.contains(&name.as_str()) {
+                continue;
+            }
             if path.is_dir() {
                 found.push(path.clone());
                 collect_dirs(&path, found);
@@ -616,32 +704,161 @@ struct RunOutcome {
     git_mode: bool,
 }
 
-fn run_copy(request: &RunRequest, target: &Path, scratch: &Path) -> Result<RunOutcome, String> {
+fn selected_seeds(options: &RunOptions) -> Result<Vec<&'static SeedMeta>, String> {
+    for wanted in &options.seeds {
+        if !SEEDS.iter().any(|seed| seed.id == wanted) {
+            return Err(format!("unknown seed id: {wanted}"));
+        }
+    }
+    for wanted_class in &options.defect_classes {
+        if !SEEDS.iter().any(|seed| seed.defect_class == wanted_class) {
+            return Err(format!("unknown defect class: {wanted_class}"));
+        }
+    }
+    if options.seeds.is_empty() && options.defect_classes.is_empty() {
+        return Ok(SEEDS.iter().collect());
+    }
+    Ok(SEEDS
+        .iter()
+        .filter(|seed| {
+            let id_ok = options.seeds.is_empty() || options.seeds.iter().any(|id| id == seed.id);
+            let class_ok = options.defect_classes.is_empty()
+                || options
+                    .defect_classes
+                    .iter()
+                    .any(|cls| cls == seed.defect_class);
+            id_ok && class_ok
+        })
+        .collect())
+}
+
+fn run_copy(
+    request: &RunRequest,
+    options: &RunOptions,
+    target: &Path,
+    scratch: &Path,
+    seeds: &[&'static SeedMeta],
+) -> Result<RunOutcome, String> {
+    use std::io::Write;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Mutex;
+
     let clean = scratch.join("clean");
     copy_tree(target, &clean)?;
-    let clean_exits = clean_exits_for(&request.gates, &clean, request.timeout);
-    let mut rows = Vec::new();
-    let mut skipped: Vec<String> = Vec::new();
-    for seed in SEEDS {
-        let planted_dir = scratch.join(seed.id);
-        copy_tree(target, &planted_dir)?;
-        let planted_files = plant(&planted_dir, seed.id, &mut skipped)?;
-        let (planted_exits, cells) = run_gates_for_rows(
-            &request.gates,
-            &clean_exits,
-            &planted_files,
-            &planted_dir,
-            request.timeout,
+    if options.show_progress {
+        let mut err = std::io::stderr().lock();
+        let _ = writeln!(
+            err,
+            "canaryfield: baseline across {} gate(s)",
+            request.gates.len()
         );
-        rows.push(row_object(
-            seed.id,
-            seed.name,
-            seed.defect_class,
-            &planted_files,
-            None,
-            &planted_exits,
-            &cells,
-        ));
+    }
+    let clean_exits = clean_exits_for(&request.gates, &clean, request.timeout);
+    if !request.keep_scratch {
+        let _ = std::fs::remove_dir_all(&clean);
+    }
+    let total = seeds.len();
+    let workers = options.jobs.max(1).min(total.max(1));
+    if workers <= 1 {
+        let mut rows = Vec::with_capacity(total);
+        let mut skipped: Vec<String> = Vec::new();
+        for (idx, seed) in seeds.iter().enumerate() {
+            if options.show_progress {
+                let mut err = std::io::stderr().lock();
+                let _ = writeln!(err, "canaryfield: [{} of {}] {}", idx + 1, total, seed.id);
+            }
+            let planted_dir = scratch.join(seed.id);
+            copy_tree(target, &planted_dir)?;
+            let planted_files = plant(&planted_dir, seed.id, &mut skipped)?;
+            let (planted_exits, cells) = run_gates_for_rows(
+                &request.gates,
+                &clean_exits,
+                &planted_files,
+                &planted_dir,
+                request.timeout,
+            );
+            if !request.keep_scratch {
+                let _ = std::fs::remove_dir_all(&planted_dir);
+            }
+            rows.push(row_object(
+                seed.id,
+                seed.name,
+                seed.defect_class,
+                &planted_files,
+                None,
+                &planted_exits,
+                &cells,
+            ));
+        }
+        return Ok(RunOutcome {
+            clean_exits,
+            rows,
+            skipped,
+            git_mode: false,
+        });
+    }
+
+    type SeedSlotResult = Result<(JsonValue, Vec<String>), String>;
+    let next_index = AtomicUsize::new(0);
+    let completed = AtomicUsize::new(0);
+    let slots: Mutex<Vec<Option<SeedSlotResult>>> = Mutex::new((0..total).map(|_| None).collect());
+
+    std::thread::scope(|scope| {
+        for _ in 0..workers {
+            scope.spawn(|| loop {
+                let idx = next_index.fetch_add(1, Ordering::SeqCst);
+                if idx >= total {
+                    break;
+                }
+                let seed = seeds[idx];
+                let step = completed.fetch_add(1, Ordering::SeqCst) + 1;
+                if options.show_progress {
+                    let mut err = std::io::stderr().lock();
+                    let _ = writeln!(err, "canaryfield: [{step} of {total}] {}", seed.id);
+                }
+                let outcome: SeedSlotResult = (|| {
+                    let planted_dir = scratch.join(seed.id);
+                    copy_tree(target, &planted_dir)?;
+                    let mut local_skipped = Vec::new();
+                    let planted_files = plant(&planted_dir, seed.id, &mut local_skipped)?;
+                    let (planted_exits, cells) = run_gates_for_rows(
+                        &request.gates,
+                        &clean_exits,
+                        &planted_files,
+                        &planted_dir,
+                        request.timeout,
+                    );
+                    if !request.keep_scratch {
+                        let _ = std::fs::remove_dir_all(&planted_dir);
+                    }
+                    let row = row_object(
+                        seed.id,
+                        seed.name,
+                        seed.defect_class,
+                        &planted_files,
+                        None,
+                        &planted_exits,
+                        &cells,
+                    );
+                    Ok((row, local_skipped))
+                })();
+                let mut guard = slots.lock().expect("worker slots");
+                guard[idx] = Some(outcome);
+            });
+        }
+    });
+
+    let collected = slots.into_inner().expect("worker slots");
+    let mut rows = Vec::with_capacity(total);
+    let mut skipped: Vec<String> = Vec::new();
+    for slot in collected {
+        let (row, local_skipped) = slot.expect("every seed slot populated")?;
+        for item in local_skipped {
+            if !skipped.contains(&item) {
+                skipped.push(item);
+            }
+        }
+        rows.push(row);
     }
     Ok(RunOutcome {
         clean_exits,
@@ -653,9 +870,11 @@ fn run_copy(request: &RunRequest, target: &Path, scratch: &Path) -> Result<RunOu
 
 fn run_git(
     request: &RunRequest,
+    options: &RunOptions,
     target: &Path,
     target_text: &str,
     scratch: &Path,
+    seeds: &[&'static SeedMeta],
 ) -> Result<RunOutcome, String> {
     let probe = git_raw(
         target,
@@ -710,7 +929,18 @@ fn run_git(
     let clean_exits = clean_exits_for(&request.gates, &clone, request.timeout);
     let mut rows = Vec::new();
     let mut skipped: Vec<String> = Vec::new();
-    for seed in SEEDS {
+    for (idx, seed) in seeds.iter().enumerate() {
+        if options.show_progress {
+            use std::io::Write;
+            let mut err = std::io::stderr().lock();
+            let _ = writeln!(
+                err,
+                "canaryfield: [{} of {}] {}",
+                idx + 1,
+                seeds.len(),
+                seed.id
+            );
+        }
         restore_checkout(&clone, &base)?;
         clean_caches(&clone);
         let planted_files = plant(&clone, seed.id, &mut skipped)?;
@@ -788,9 +1018,15 @@ fn fresh_temp_root() -> Result<PathBuf, String> {
     Err("no fresh temporary directory could be created".into())
 }
 
-/// Perform one run, the door's whole work, answering the result
-/// document or the refusal's wording.
+/// Perform one run with default PORT7 options, answering the
+/// result document or the refusal's wording.
 pub fn run(request: &RunRequest) -> Result<JsonValue, String> {
+    run_with_options(request, &RunOptions::default())
+}
+
+/// Perform one run with explicit PORT7 filters, worker pool size,
+/// and terminal progress switches.
+pub fn run_with_options(request: &RunRequest, options: &RunOptions) -> Result<JsonValue, String> {
     let target_text = normalize_path(&request.target);
     let target = PathBuf::from(&target_text);
     if !target.is_dir() {
@@ -799,6 +1035,7 @@ pub fn run(request: &RunRequest) -> Result<JsonValue, String> {
     if request.plant_mode != "copy" && request.plant_mode != "git-branches" {
         return Err(format!("unknown plant mode: {}", request.plant_mode));
     }
+    let seeds = selected_seeds(options)?;
     let before = hash_tree(&target)?;
     let (scratch, created_root, preexisting) = match &request.work_root {
         None => (fresh_temp_root()?, true, BTreeSet::new()),
@@ -833,9 +1070,9 @@ pub fn run(request: &RunRequest) -> Result<JsonValue, String> {
         }
     };
     let outcome = if request.plant_mode == "git-branches" {
-        run_git(request, &target, &target_text, &scratch)
+        run_git(request, options, &target, &target_text, &scratch, &seeds)
     } else {
-        run_copy(request, &target, &scratch)
+        run_copy(request, options, &target, &scratch, &seeds)
     };
     let assembled = outcome.and_then(|outcome| {
         let after = hash_tree(&target)?;

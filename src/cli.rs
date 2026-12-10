@@ -1,31 +1,19 @@
-//! The command line shell of PORT6.
-//!
-//! The binary handed arguments that name no door of the
-//! earlier slices performs the work the Python command line
-//! performed, composing the run and the renderings in
-//! process. The scan reproduces the CPython 3.12 argparse
-//! model for this parser under PORT6-1 and PORT6-2, the
-//! value readings are the Python's own, and the run
-//! composition follows PORT6-3 and PORT6-4. Arguments are
-//! read as bytes end to end, and a value the scan must
-//! carry as text that is not text is refused in the
-//! shell's own wording, as PORT6-1 states.
+//! The command line shell of PORT6 and PORT7.
 
 use std::ffi::OsString;
-use std::io::Write;
+use std::io::{IsTerminal, Write};
 use std::path::Path;
 
-use crate::engine::{request_from, run};
+use crate::engine::{options_from, request_from, run_with_options, GATE_BROKEN, TIMED_OUT, WAVED};
 use crate::json::JsonValue;
 use crate::pyunparse::str_repr;
 use crate::report::render_report;
 use crate::{write_seed_pack, SEED_PACK_FORMAT};
 
-pub const USAGE: &str = "usage: canaryfield [-h] [--target TARGET] [--gate NAME=COMMAND]\n                   [--plant {copy,git-branches}] [--write-seed-pack PATH]\n                   [--out OUT] [--json] [--timeout TIMEOUT]\n                   [--work-root WORK_ROOT] [--keep-scratch]\n";
+pub const USAGE: &str = "usage: canaryfield [-h] [-V] [--target TARGET] [--gate NAME=COMMAND]\n                   [--plant {copy,git-branches}] [--write-seed-pack PATH]\n                   [--out OUT] [--json] [--check] [--timeout TIMEOUT]\n                   [--work-root WORK_ROOT] [--keep-scratch] [--seed ID]\n                   [--defect-class CLASS] [--jobs N] [--completions SHELL]\n";
 
-pub const HELP: &str = "usage: canaryfield [-h] [--target TARGET] [--gate NAME=COMMAND]\n                   [--plant {copy,git-branches}] [--write-seed-pack PATH]\n                   [--out OUT] [--json] [--timeout TIMEOUT]\n                   [--work-root WORK_ROOT] [--keep-scratch]\n\nPlant seeded defects into scratch copies of a target tree and score which\ngates catch each one.\n\noptions:\n  -h, --help            show this help message and exit\n  --target TARGET       target tree to copy and plant into\n  --gate NAME=COMMAND   a named gate command, repeatable\n  --plant {copy,git-branches}\n                        planting mode, copy for scratch copies or git-branches\n                        for a scratch clone\n  --write-seed-pack PATH\n                        write the canaryfield-seeds/64 seed pack to PATH and\n                        exit\n  --out OUT             directory to write catch-table.txt and catch-\n                        table.json into\n  --json                print the JSON report to stdout\n  --timeout TIMEOUT     per gate run timeout in seconds\n  --work-root WORK_ROOT\n                        scratch directory root, defaults to a temp directory\n  --keep-scratch        keep the scratch copies after the run\n";
+pub const HELP: &str = "usage: canaryfield [-h] [-V] [--target TARGET] [--gate NAME=COMMAND]\n                   [--plant {copy,git-branches}] [--write-seed-pack PATH]\n                   [--out OUT] [--json] [--check] [--timeout TIMEOUT]\n                   [--work-root WORK_ROOT] [--keep-scratch] [--seed ID]\n                   [--defect-class CLASS] [--jobs N] [--completions SHELL]\n\nPlant seeded defects into scratch copies of a target tree and score which\ngates catch each one.\n\noptions:\n  -h, --help            show this help message and exit\n  -V, --version         show program's version number and exit\n  --target TARGET       target tree to copy and plant into\n  --gate NAME=COMMAND   a named gate command, repeatable\n  --plant {copy,git-branches}\n                        planting mode, copy for scratch copies or git-branches\n                        for a scratch clone\n  --write-seed-pack PATH\n                        write the canaryfield-seeds/64 seed pack to PATH and\n                        exit\n  --out OUT             directory to write catch-table.txt and catch-\n                        table.json into\n  --json                print the JSON report to stdout\n  --check               exit 1 when any gate fails baseline or any seed cell is\n                        waved-through, gate-broken, or timed-out\n  --timeout TIMEOUT     per gate run timeout in seconds\n  --work-root WORK_ROOT\n                        scratch directory root, defaults to a temp directory\n  --keep-scratch        keep the scratch copies after the run\n  --seed ID             restrict evaluation to a seed id, repeatable\n  --defect-class CLASS  restrict evaluation to a defect class, repeatable\n  --jobs N              parallel worker count in copy mode\n  --completions SHELL   print shell completion script for bash, zsh, fish, or\n                        powershell and exit\n";
 
-/// One valued flag of the parser, in declaration order.
 struct Valued {
     name: &'static str,
     field: Field,
@@ -40,6 +28,10 @@ enum Field {
     Out,
     Timeout,
     WorkRoot,
+    Seed,
+    DefectClass,
+    Jobs,
+    Completions,
 }
 
 const VALUED: &[Valued] = &[
@@ -71,22 +63,40 @@ const VALUED: &[Valued] = &[
         name: "--work-root",
         field: Field::WorkRoot,
     },
+    Valued {
+        name: "--seed",
+        field: Field::Seed,
+    },
+    Valued {
+        name: "--defect-class",
+        field: Field::DefectClass,
+    },
+    Valued {
+        name: "--jobs",
+        field: Field::Jobs,
+    },
+    Valued {
+        name: "--completions",
+        field: Field::Completions,
+    },
 ];
 
 const STORE_TRUE: &[(&str, Field2)] = &[
     ("--json", Field2::Json),
+    ("--check", Field2::Check),
     ("--keep-scratch", Field2::KeepScratch),
 ];
 
 #[derive(Clone, Copy, PartialEq)]
 enum Field2 {
     Json,
+    Check,
     KeepScratch,
 }
 
-/// The scan's outcome, or the exit the scan already owes.
 enum Scan {
     Help,
+    Version,
     Refusal(String),
     Parsed(Box<Args>),
 }
@@ -96,12 +106,20 @@ struct Args {
     target: Option<String>,
     gates: Vec<(String, String)>,
     plant: String,
+    plant_set: bool,
     write_seed_pack: Option<String>,
     out: Option<String>,
     json: bool,
+    check: bool,
     timeout: String,
+    timeout_set: bool,
     work_root: Option<String>,
     keep_scratch: bool,
+    seeds: Vec<String>,
+    defect_classes: Vec<String>,
+    jobs: usize,
+    jobs_set: bool,
+    completions: Option<&'static str>,
 }
 
 fn repr_of(text: &str) -> String {
@@ -120,8 +138,6 @@ fn error_exit(message: &str) -> i32 {
     2
 }
 
-/// Read a value's bytes as text, refusing in the shell's
-/// own wording where the bytes are not text.
 fn as_text(bytes: &[u8]) -> Result<String, Scan> {
     match std::str::from_utf8(bytes) {
         Ok(text) => Ok(text.to_string()),
@@ -131,13 +147,6 @@ fn as_text(bytes: &[u8]) -> Result<String, Scan> {
     }
 }
 
-/// The Python int reading of PORT6-2: a leading sign
-/// standing, surrounding whitespace stripped, underscores
-/// between digits standing, and Unicode decimal digits
-/// standing as Python's own reading takes them. The value
-/// is carried as its normalized decimal text, the spelling
-/// the bridge's document carries, so a value beyond this
-/// machine's integer stands as Python accepts it.
 fn py_int_text(text: &str) -> Option<String> {
     let trimmed = text.trim_matches(|ch: char| ch.is_whitespace());
     if trimmed.is_empty() {
@@ -186,12 +195,6 @@ fn py_int_text(text: &str) -> Option<String> {
     }
 }
 
-/// The decimal digit blocks of the Unicode data
-/// CPython 3.12 carries, each block ten codepoints wide
-/// except the mathematical block at 0x1d7ce, which carries
-/// five styles of ten. A codepoint in a block reads as
-/// its offset in the block, by tens where the block runs
-/// long, which is the value Python's int reading gives it.
 const DECIMAL_DIGIT_BLOCKS: &[u32] = &[
     0x30, 0x660, 0x6f0, 0x7c0, 0x966, 0x9e6, 0xa66, 0xae6, 0xb66, 0xbe6, 0xc66, 0xce6, 0xd66,
     0xde6, 0xe50, 0xed0, 0xf20, 0x1040, 0x1090, 0x17e0, 0x1810, 0x1946, 0x19d0, 0x1a80, 0x1a90,
@@ -218,7 +221,13 @@ fn decimal_digit(ch: char) -> Option<u32> {
     }
 }
 
-/// The gate type's partition of PORT6-2.
+fn parse_positive_usize(text: &str) -> Option<usize> {
+    if text.is_empty() || !text.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    text.parse::<usize>().ok().filter(|v| *v > 0)
+}
+
 fn parse_gate(text: &str) -> Result<(String, String), Scan> {
     let sentence = || {
         refusal(format!(
@@ -241,6 +250,7 @@ fn scan(tokens: &[Vec<u8>]) -> Scan {
     let mut args = Args {
         plant: "copy".to_string(),
         timeout: "120".to_string(),
+        jobs: 1,
         ..Args::default()
     };
     let mut extras: Vec<Vec<u8>> = Vec::new();
@@ -267,12 +277,10 @@ fn scan(tokens: &[Vec<u8>]) -> Scan {
                 Some(at) => (text[..at].to_string(), Some(text[at + 1..].to_string())),
                 None => (text.clone(), None),
             };
-            // The candidate long names, in declaration order:
-            // help first, then the valued flags, then the
-            // store true flags, as the parser declares them.
             let mut candidates: Vec<&str> = Vec::new();
             let mut exact: Option<&str> = None;
-            for name in std::iter::once("--help")
+            for name in ["--help", "--version"]
+                .into_iter()
                 .chain(VALUED.iter().map(|flag| flag.name))
                 .chain(STORE_TRUE.iter().map(|(name, _)| *name))
             {
@@ -307,6 +315,15 @@ fn scan(tokens: &[Vec<u8>]) -> Scan {
                 }
                 return Scan::Help;
             }
+            if chosen == "--version" {
+                if let Some(value) = &equals {
+                    return refusal(format!(
+                        "argument --version: ignored explicit argument {}",
+                        repr_of(value)
+                    ));
+                }
+                return Scan::Version;
+            }
             if let Some((_, field2)) = STORE_TRUE.iter().find(|(name, _)| *name == chosen) {
                 if let Some(value) = &equals {
                     return refusal(format!(
@@ -317,6 +334,7 @@ fn scan(tokens: &[Vec<u8>]) -> Scan {
                 }
                 match field2 {
                     Field2::Json => args.json = true,
+                    Field2::Check => args.check = true,
                     Field2::KeepScratch => args.keep_scratch = true,
                 }
                 continue;
@@ -328,9 +346,6 @@ fn scan(tokens: &[Vec<u8>]) -> Scan {
             let value = if let Some(value) = equals {
                 value
             } else {
-                // The value is the next token, and a token
-                // that opens like a flag or the separator
-                // leaves the flag missing its value.
                 let Some(next) = tokens.get(index) else {
                     return refusal(format!("argument {}: expected one argument", chosen));
                 };
@@ -362,11 +377,15 @@ fn scan(tokens: &[Vec<u8>]) -> Scan {
                         ));
                     }
                     args.plant = value;
+                    args.plant_set = true;
                 }
                 Field::WriteSeedPack => args.write_seed_pack = Some(value),
                 Field::Out => args.out = Some(value),
                 Field::Timeout => match py_int_text(&value) {
-                    Some(number) => args.timeout = number,
+                    Some(number) => {
+                        args.timeout = number;
+                        args.timeout_set = true;
+                    }
                     None => {
                         return refusal(format!(
                             "argument --timeout: invalid int value: {}",
@@ -375,15 +394,44 @@ fn scan(tokens: &[Vec<u8>]) -> Scan {
                     }
                 },
                 Field::WorkRoot => args.work_root = Some(value),
+                Field::Seed => args.seeds.push(value),
+                Field::DefectClass => args.defect_classes.push(value),
+                Field::Jobs => match parse_positive_usize(&value) {
+                    Some(count) => {
+                        args.jobs = count;
+                        args.jobs_set = true;
+                    }
+                    None => {
+                        return refusal(format!(
+                            "argument --jobs: invalid positive int value: {}",
+                            repr_of(&value)
+                        ));
+                    }
+                },
+                Field::Completions => {
+                    let shell = match value.as_str() {
+                        "bash" => "bash",
+                        "zsh" => "zsh",
+                        "fish" => "fish",
+                        "powershell" => "powershell",
+                        _ => {
+                            return refusal(format!(
+                                "argument --completions: invalid choice: {} (choose from 'bash', 'zsh', 'fish', 'powershell')",
+                                repr_of(&value)
+                            ));
+                        }
+                    };
+                    args.completions = Some(shell);
+                }
             }
             continue;
         }
         if token.len() > 1 && token.starts_with(b"-") && token != b"-" && !token.contains(&b' ') {
-            // A short cluster: help fires where its first
-            // letter is h, and any other cluster is an
-            // unknown token whole.
             if token[1] == b'h' {
                 return Scan::Help;
+            }
+            if token == b"-V" {
+                return Scan::Version;
             }
             extras.push(token.clone());
             continue;
@@ -403,9 +451,6 @@ fn scan(tokens: &[Vec<u8>]) -> Scan {
     Scan::Parsed(Box::new(args))
 }
 
-/// The parser's negative number matcher whole, a minus
-/// and digits, or a minus and a decimal fraction, the two
-/// shapes CPython's matcher carries.
 fn looks_like_negative(token: &[u8]) -> bool {
     let Ok(text) = std::str::from_utf8(token) else {
         return false;
@@ -424,8 +469,30 @@ fn looks_like_negative(token: &[u8]) -> bool {
         && tail.bytes().all(|byte| byte.is_ascii_digit())
 }
 
-/// Perform the command line's work and return its exit
-/// code, under PORT6-1 to PORT6-4.
+fn check_failed(result: &JsonValue) -> bool {
+    if let Some(JsonValue::Object(exits)) = result.get("clean_exits") {
+        for (_, val) in exits {
+            if !matches!(val, JsonValue::Int(code) if code == "0") {
+                return true;
+            }
+        }
+    }
+    if let Some(JsonValue::Array(rows)) = result.get("rows") {
+        for row in rows {
+            if let Some(JsonValue::Object(cells)) = row.get("gates") {
+                for (_, cell) in cells {
+                    if let JsonValue::Str(status) = cell {
+                        if status == WAVED || status == GATE_BROKEN || status == TIMED_OUT {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    false
+}
+
 pub fn shell(arguments: &[OsString]) -> i32 {
     let tokens: Vec<Vec<u8>> = arguments
         .iter()
@@ -449,9 +516,41 @@ pub fn shell(arguments: &[OsString]) -> i32 {
             }
             return 0;
         }
+        Scan::Version => {
+            let mut out = std::io::stdout().lock();
+            let line = format!("canaryfield {}\n", env!("CARGO_PKG_VERSION"));
+            if out.write_all(line.as_bytes()).is_err() {
+                return 1;
+            }
+            return 0;
+        }
         Scan::Refusal(message) => return error_exit(&message),
         Scan::Parsed(args) => *args,
     };
+    if let Some(shell_name) = args.completions {
+        if args.target.is_some()
+            || !args.gates.is_empty()
+            || args.write_seed_pack.is_some()
+            || args.out.is_some()
+            || args.json
+            || args.check
+            || args.work_root.is_some()
+            || args.keep_scratch
+            || args.plant_set
+            || args.timeout_set
+            || args.jobs_set
+            || !args.seeds.is_empty()
+            || !args.defect_classes.is_empty()
+        {
+            return error_exit("--completions cannot be combined with run or pack options");
+        }
+        let script = crate::completions::script(shell_name).expect("known shell");
+        let mut out = std::io::stdout().lock();
+        if out.write_all(script.as_bytes()).is_err() {
+            return 1;
+        }
+        return 0;
+    }
     if let Some(path) = &args.write_seed_pack {
         return match write_seed_pack(Path::new(path)) {
             Ok(_) => {
@@ -480,6 +579,14 @@ pub fn shell(arguments: &[OsString]) -> i32 {
             ])
         })
         .collect();
+    let seeds: Vec<JsonValue> = args.seeds.iter().cloned().map(JsonValue::Str).collect();
+    let defect_classes: Vec<JsonValue> = args
+        .defect_classes
+        .iter()
+        .cloned()
+        .map(JsonValue::Str)
+        .collect();
+    let show_progress = std::io::stderr().is_terminal();
     let document = JsonValue::Object(vec![
         ("target".to_string(), JsonValue::Str(target)),
         ("gates".to_string(), JsonValue::Array(gates)),
@@ -496,8 +603,18 @@ pub fn shell(arguments: &[OsString]) -> i32 {
             JsonValue::Bool(args.keep_scratch),
         ),
         ("plant_mode".to_string(), JsonValue::Str(args.plant.clone())),
+        ("seeds".to_string(), JsonValue::Array(seeds)),
+        (
+            "defect_classes".to_string(),
+            JsonValue::Array(defect_classes),
+        ),
+        ("jobs".to_string(), JsonValue::Int(args.jobs.to_string())),
+        ("show_progress".to_string(), JsonValue::Bool(show_progress)),
     ]);
-    let result = match request_from(&document).and_then(|request| run(&request)) {
+    let result = match request_from(&document).and_then(|request| {
+        let options = options_from(&document)?;
+        run_with_options(&request, &options)
+    }) {
         Ok(result) => result,
         Err(wording) => {
             eprintln!("error, {wording}");
@@ -508,6 +625,17 @@ pub fn shell(arguments: &[OsString]) -> i32 {
     if !unchanged {
         eprintln!("error, the target tree changed during the run");
         return 3;
+    }
+    if let Some(JsonValue::Object(exits)) = result.get("clean_exits") {
+        for (gate_name, code_val) in exits {
+            if let JsonValue::Int(code) = code_val {
+                if code != "0" {
+                    eprintln!(
+                        "canaryfield: warning: baseline run for gate {gate_name} exited {code}, applicable plantings marked gate-broken"
+                    );
+                }
+            }
+        }
     }
     if let Some(out) = &args.out {
         let dir = Path::new(out);
@@ -537,7 +665,11 @@ pub fn shell(arguments: &[OsString]) -> i32 {
             if out.write_all(rendering.as_bytes()).is_err() {
                 return 1;
             }
-            0
+            if args.check && check_failed(&result) {
+                1
+            } else {
+                0
+            }
         }
         Err(exc) => {
             eprintln!("error, {exc}");

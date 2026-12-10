@@ -1,48 +1,32 @@
 //! canaryfield asks whether the harness catches planted defects.
 //!
-//! This crate is the Rust port of the canaryfield Python
-//! package, and the landed Python is the behavioral spec it is
-//! judged against. Port slice 1 covers the seed registry as data
-//! and the versioned seed pack file, the pack document and its
-//! writer and its loader with every refusal the Python loader
-//! promises. The registry module holds the fifty six seeds as
-//! a data table, the JSON module carries the document reading
-//! and writing the pack file needs, and the seed pack module
-//! holds the pack surface over both.
+//! The crate and its binary plant each applicable seed from a
+//! versioned Python defect registry into a scratch copy of a
+//! target tree, or into a throwaway branch of a local scratch
+//! clone, then run every named gate command and score the seed
+//! as caught, waved-through, timed-out, not-applicable, or
+//! gate-broken. The current registry on main holds 264 seeds
+//! under pack format `canaryfield-seeds/64`. The command line
+//! writes the catch table as text or JSON, and `--write-seed-pack`
+//! exports the versioned pack. The target tree is not modified
+//! in place.
 //!
-//! Everything the port section of the contract does not name
-//! stays with the Python in this slice, including the engine
-//! machinery beyond the planting, the report module, and the
-//! command line beyond the pack writing path the binary
-//! carries.
+//! The library was ported slice by slice from a Python package
+//! that stood as the behavioral spec during the port. The
+//! command line now performs that work in process. The
+//! `registry` and `seedpack` modules carry the versioned pack,
+//! the `py*` modules carry the tree and the seed applies, and
+//! `engine` and `report` run the field and render the table.
 //!
-//! Port slice 2 adds the tree layer and the seed surface of
-//! PORT2. The pyast, pytoken, pyparse, pyunparse, pywalk, and
-//! pydata modules carry the CPython 3.12 tree the readings run
-//! over, the shapes first built and proven for the ostensible
-//! port and adapted here under this repo's own contract. The
-//! pyarena module lowers that tree into the mutable arena the
-//! applies plant into, pydump spells the tree the way
-//! ast.dump spells it for the change test, pyapply carries
-//! the fifty six seed applies, and pyplant carries
-//! plant_seed over a directory.
-//!
-//! Port slice 4 adds the report module of PORT4. The report
-//! module renders the engine's result as the text catch table
-//! and as the JSON document, the two renderings
-//! canaryfield/report.py carried before it retired, and the
-//! binary's render report door prints the one rendering the
-//! caller names for the command line's bridge.
-
-//! Port slice 5 adds the engine module of PORT5. The engine
-//! module carries the field run whole, the copy mode and the
-//! git branch mode with their gates and the hash walk over
-//! the SHA-256 module, and the binary's run field door takes
-//! a request document and prints the run's result document
-//! for the engine bridge in canaryfield/engine.py, which
-//! stands as the run's Python surface from this slice on.
+//! Port history, kept as a record of the slices. Port slice 1
+//! landed the seed registry as data and the versioned seed pack
+//! file. Port slice 2 added the CPython 3.12 tree layer and the
+//! seed applies. Port slice 4 added the report renderings.
+//! Port slice 5 added the field engine. Port slice 6 moved the
+//! public command line into the binary.
 
 pub mod cli;
+pub mod completions;
 pub mod engine;
 pub mod errors;
 pub mod json;
@@ -62,8 +46,12 @@ pub mod seedpack;
 pub mod sha256;
 pub mod xid_tables;
 
+pub use crate::engine::{
+    options_from, request_from, run, run_with_options, RunOptions, RunRequest,
+};
 pub use crate::errors::CanaryfieldError;
 pub use crate::json::JsonValue;
+pub use crate::pyplant::{plant_seed, PlantError, IGNORED_PARTS};
 pub use crate::registry::{SeedMeta, SEEDS};
 pub use crate::report::{render_json, render_report, render_text};
 pub use crate::seedpack::{

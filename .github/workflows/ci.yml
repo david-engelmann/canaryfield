@@ -5,16 +5,52 @@ on:
   pull_request:
   merge_group:
 
+permissions:
+  contents: read
+
 jobs:
   cargo:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pytest for demo gates
+        run: python -m pip install pytest
       - name: Build the Rust port
-        run: cargo build
+        run: cargo build --locked
       - name: Run the Rust port tests
-        run: cargo test
+        run: cargo test --locked
       - name: Check the formatting
         run: cargo fmt --check
-      - name: Run the linter
+      - name: Enforce warning-free library, binary, and launch suites
+        run: cargo clippy --offline --lib --bins --test launch_pins --test port6_pins --test port6_conformance --test setup -- -D warnings
+      - name: Run the linter across all targets
         run: cargo clippy --offline --all-targets
+
+  deny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run cross-platform macOS verification pins
+        run: cargo test --locked --lib --bins --test launch_pins --test port6_pins --test setup
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run cross-platform Windows verification pins
+        run: cargo test --locked --lib --bins --test launch_pins --test port6_pins --test setup
