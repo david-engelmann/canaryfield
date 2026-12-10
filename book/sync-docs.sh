@@ -18,6 +18,8 @@ repo_name = sys.argv[4]
 raw_media_prefix = f"https://raw.githubusercontent.com/david-engelmann/{repo_name}/main/docs/media/"
 blob_docs_prefix = f"https://github.com/david-engelmann/{repo_name}/blob/main/docs/"
 blob_root_prefix = f"https://github.com/david-engelmann/{repo_name}/blob/main/"
+tree_examples_url = f"https://github.com/david-engelmann/{repo_name}/tree/main/examples"
+blob_examples_url = f"https://github.com/david-engelmann/{repo_name}/blob/main/examples/README.md"
 
 def rewrite_media(text: str) -> str:
     text = text.replace(raw_media_prefix, "media/")
@@ -29,19 +31,36 @@ if "\n## Status\n" in intro:
     intro = intro.split("\n## Status\n", 1)[0].rstrip() + "\n"
 intro = rewrite_media(intro)
 intro = intro.replace(blob_docs_prefix, "")
+intro = intro.replace(blob_examples_url, "EXAMPLES.md")
+intro = intro.replace(tree_examples_url, "EXAMPLES.md")
 for rdoc in ("SECURITY.md", "CONTRIBUTING.md", "CHANGELOG.md"):
     intro = intro.replace(blob_root_prefix + rdoc, rdoc)
 intro = intro.replace("(docs/", "(")
+intro = intro.replace("(examples/README.md)", "(EXAMPLES.md)")
 (book_src / "introduction.md").write_text(intro, encoding="utf-8")
 
-for doc_name in ("GUIDE.md", "ARCHITECTURE.md", "FORMATS.md", "COMPARISON.md", "FAQ.md"):
+for doc_name in (
+    "GUIDE.md",
+    "CLI.md",
+    "CI.md",
+    "PLAYGROUND.md",
+    "ARCHITECTURE.md",
+    "BENCHMARKS.md",
+    "FORMATS.md",
+    "COMPARISON.md",
+    "FAQ.md",
+):
     txt = (root / "docs" / doc_name).read_text(encoding="utf-8")
     txt = rewrite_media(txt)
     txt = txt.replace(blob_docs_prefix, "")
+    txt = txt.replace("../examples/README.md", "EXAMPLES.md")
     txt = txt.replace("../SECURITY.md", "SECURITY.md")
     txt = txt.replace("../CONTRIBUTING.md", "CONTRIBUTING.md")
     txt = txt.replace("../CHANGELOG.md", "CHANGELOG.md")
     (book_src / doc_name).write_text(txt, encoding="utf-8")
+
+ex_txt = (root / "examples" / "README.md").read_text(encoding="utf-8")
+(book_src / "EXAMPLES.md").write_text(ex_txt, encoding="utf-8")
 
 for root_doc in ("CHANGELOG.md", "SECURITY.md", "CONTRIBUTING.md"):
     txt = (root / root_doc).read_text(encoding="utf-8")

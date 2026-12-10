@@ -24,8 +24,8 @@ jobs:
         run: cargo test --locked
       - name: Check the formatting
         run: cargo fmt --check
-      - name: Enforce warning-free library, binary, and launch suites
-        run: cargo clippy --offline --lib --bins --test launch_pins --test port6_pins --test port6_conformance --test setup -- -D warnings
+      - name: Enforce warning-free library, binary, examples, and launch suites
+        run: cargo clippy --offline --lib --bins --examples --test launch_pins --test port8_pins --test port6_pins --test port6_conformance --test setup -- -D warnings
       - name: Run the linter across all targets
         run: cargo clippy --offline --all-targets
 
@@ -36,14 +36,14 @@ jobs:
       - uses: EmbarkStudios/cargo-deny-action@v2
 
   macos:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Run cross-platform macOS verification pins
-        run: cargo test --locked --lib --bins --test launch_pins --test port6_pins --test setup
+        run: cargo test --locked --lib --bins --test launch_pins --test port8_pins --test port6_pins --test setup
 
   windows:
     runs-on: windows-latest
@@ -53,4 +53,17 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run cross-platform Windows verification pins
-        run: cargo test --locked --lib --bins --test launch_pins --test port6_pins --test setup
+        run: cargo test --locked --lib --bins --test launch_pins --test port8_pins --test port6_pins --test setup
+
+  wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add wasm32 target
+        run: rustup target add wasm32-unknown-unknown
+      - name: Check core library for wasm32
+        run: cargo check --locked --target wasm32-unknown-unknown --lib
+      - name: Test playground crate
+        run: cargo test --manifest-path playground/Cargo.toml --locked
+      - name: Check playground crate for wasm32
+        run: cargo check --manifest-path playground/Cargo.toml --locked --target wasm32-unknown-unknown

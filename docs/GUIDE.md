@@ -13,7 +13,7 @@ curl -fsSL https://raw.githubusercontent.com/david-engelmann/canaryfield/main/in
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-Pin a specific release tag by setting `CANARYFIELD_VERSION` (for example `CANARYFIELD_VERSION=v0.61.0`). Because `install.sh` does not edit shell profile files, ensure `$HOME/.local/bin` (or `$CANARYFIELD_INSTALL_DIR`) stands on `PATH`. On Windows (`x86_64-pc-windows-msvc`), download the `.zip` archive and `.sha256` checksum from the [Releases](https://github.com/david-engelmann/canaryfield/releases) page.
+Pin a specific release tag by setting `CANARYFIELD_VERSION` (for example `CANARYFIELD_VERSION=v0.62.0`). Because `install.sh` does not edit shell profile files, ensure `$HOME/.local/bin` (or `$CANARYFIELD_INSTALL_DIR`) stands on `PATH`. On Windows (`x86_64-pc-windows-msvc`), run `install.ps1` to verify the `.zip` checksum and install `canaryfield.exe`, or use Homebrew (`brew install --formula packaging/homebrew/canaryfield.rb`) on macOS and Linux.
 
 ### Building from Source or `cargo-binstall`
 
@@ -31,7 +31,7 @@ canaryfield [-h | --help] [-V | --version] [--target TARGET] [--gate NAME=COMMAN
             [--plant {copy,git-branches}] [--write-seed-pack PATH] [--out OUT]
             [--json] [--check] [--timeout TIMEOUT] [--work-root WORK_ROOT]
             [--keep-scratch] [--seed ID] [--defect-class CLASS] [--jobs N]
-            [--completions {bash,zsh,fish,powershell}]
+            [--list-seeds] [--list-classes] [--completions {bash,zsh,fish,powershell}]
 ```
 
 Options
@@ -39,7 +39,7 @@ Options
 - `-h`, `--help` Print the help summary to standard output and exit `0`.
 - `-V`, `--version` Print `canaryfield <version>` to standard output and exit `0`.
 - `--target TARGET` Path to the Python repository or directory to copy and plant defects into. Never modified in place (`target_unchanged` is verified on every run). Tree hashing, scratch copying, and AST discovery automatically skip `.git`, `__pycache__`, `.pytest_cache`, `.venv`, `venv`, `env`, `.tox`, `.nox`, `.mypy_cache`, `.ruff_cache`, `node_modules`, `build`, `dist`, `site-packages`, and `.eggs`.
-- `--gate NAME=COMMAND` Repeatable named gate command executed inside each planted scratch copy (`sh -c COMMAND` on Unix, `cmd /C COMMAND` on Windows). First runs against the unplanted copy to record the gate's clean baseline exit code and prints a warning to standard error when a baseline gate exits non-zero.
+- `--gate NAME=COMMAND` Repeatable named gate command executed inside each planted scratch copy (`sh -c COMMAND` on Unix inside its own process group with null standard input, `cmd /D /S /C` on Windows). First runs against the unplanted copy to record the gate's clean baseline exit code and prints a warning with a concise stderr excerpt when a baseline gate exits non-zero.
 - `--plant {copy,git-branches}` Planting strategy, defaulting to `copy` (fresh scratch directories) or `git-branches` (one throwaway git branch per applicable seed inside a local scratch clone).
 - `--write-seed-pack PATH` Write the current `canaryfield-seeds/64` registry pack JSON to `PATH` and exit `0`.
 - `--out OUT` Directory into which `catch-table.txt` and `catch-table.json` are written.
@@ -51,7 +51,9 @@ Options
 - `--seed ID` Repeatable seed identifier filter (such as `--seed seed-00 --seed seed-28`). Unknown seed identifiers exit `2`.
 - `--defect-class CLASS` Repeatable defect taxonomy filter (such as `--defect-class "hidden failure"`). When combined with `--seed`, evaluates the intersection in canonical registry order. Unknown defect classes exit `2`.
 - `--jobs N` Parallel worker count for `--plant copy` (positive integer, defaulting to `1`). Results reassemble in canonical `SEEDS` order so text and JSON outputs stay byte-identical to `--jobs 1`.
-- `--completions SHELL` Print a shell completion script for `bash`, `zsh`, `fish`, or `powershell` and exit `0`. Cannot be combined with run or pack options.
+- `--list-seeds` Print all 264 registered seeds (`id`, `defect_class`, `name`, or sorted-key JSON with `--json`) and exit `0`.
+- `--list-classes` Print sorted unique defect classes with exact seed counts (`text` or `--json`) and exit `0`.
+- `--completions SHELL` Print a shell completion script for `bash`, `zsh`, `fish`, or `powershell` and exit `0`. Cannot be combined with run, discovery, or pack options.
 
 Exit codes
 

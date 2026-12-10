@@ -2,7 +2,12 @@
 
 - [Overview](introduction.md)
 - [Operator Guide](GUIDE.md)
+- [CLI Reference](CLI.md)
+- [GitHub Actions and CI](CI.md)
+- [WASM Playground](PLAYGROUND.md)
+- [Examples](EXAMPLES.md)
 - [Architecture](ARCHITECTURE.md)
+- [Benchmarks](BENCHMARKS.md)
 - [Wire Formats](FORMATS.md)
 - [Comparison](COMPARISON.md)
 - [FAQ](FAQ.md)
