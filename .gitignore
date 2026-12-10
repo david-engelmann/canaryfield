@@ -9,6 +9,8 @@ build/
 *.egg-info/
 .env
 target/
+playground/target/
+book/build/
 .idea/
 .vscode/
 *.log

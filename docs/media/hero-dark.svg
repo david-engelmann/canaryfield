@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" width="960" height="390" role="img" aria-label="canaryfield seeded defect planting to gate matrix overview">
+  <title>canaryfield v0.62.0 seeded Python defect planting and multi-gate catch matrix</title>
+  <defs>
+    <pattern id="grid-dark" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#33394a" opacity="0.45"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="390" rx="20" fill="#0c0d10" stroke="#2a2f3d" stroke-width="1.5"/>
+  <rect width="960" height="390" rx="20" fill="url(#grid-dark)"/>
+  <text x="30" y="40" fill="#f59e0b" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.2">SEEDED DEFECT PLANTING  /  CANARYFIELD v0.62.0</text>
+  <text x="30" y="70" fill="#f8fafc" font-family="'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="750">A green gate is an assumption. <tspan fill="#9ca3af" font-size="15.5" font-weight="450">Plant 264 Python defect seeds and score every catch.</tspan></text>
+
+  <rect x="28" y="96" width="318" height="232" rx="14" fill="#14161c" stroke="#33394a" stroke-width="1.4"/>
+  <text x="46" y="122" fill="#fbbf24" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700">01  AST DEFECT INJECTION</text>
+  <line x1="46" y1="134" x2="328" y2="134" stroke="#33394a" stroke-width="1"/>
+  <text x="46" y="158" fill="#9ca3af" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="10.5">def safe_div(a, b):</text>
+  <text x="46" y="176" fill="#9ca3af" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="10.5">  try: return a / b</text>
+  <rect x="44" y="186" width="284" height="22" rx="5" fill="#321318"/>
+  <text x="50" y="201" fill="#f87171" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="10.5">- except ZeroDivisionError:</text>
+  <rect x="44" y="212" width="284" height="22" rx="5" fill="#0b291d"/>
+  <text x="50" y="227" fill="#34d399" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="10.5">+ except Exception:  # seed-16</text>
+  <text x="46" y="256" fill="#9ca3af" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="10.5">  raise ValueError("bad div")</text>
+  <rect x="46" y="282" width="280" height="30" rx="8" fill="#2a1f08" stroke="#f59e0b" stroke-width="1"/>
+  <text x="186" y="301" text-anchor="middle" fill="#fbbf24" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">264 seeds  |  target unchanged: true</text>
+
+  <path d="M352 212 H368 M363 207 L368 212 L363 217" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <rect x="374" y="96" width="232" height="232" rx="14" fill="#14161c" stroke="#f59e0b" stroke-width="1.8"/>
+  <text x="392" y="122" fill="#f59e0b" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700">02  CANARYFIELD ENGINE</text>
+  <line x1="392" y1="134" x2="588" y2="134" stroke="#33394a" stroke-width="1"/>
+  <rect x="392" y="148" width="196" height="36" rx="8" fill="#1b1e27" stroke="#33394a" stroke-width="1"/>
+  <text x="404" y="170" fill="#e5e7eb" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="11">CPython 3.12 AST Parser</text>
+  <rect x="392" y="194" width="196" height="36" rx="8" fill="#1b1e27" stroke="#33394a" stroke-width="1"/>
+  <text x="404" y="216" fill="#e5e7eb" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="11">Scratch Copies / Branches</text>
+  <rect x="392" y="240" width="196" height="36" rx="8" fill="#1b1e27" stroke="#33394a" stroke-width="1"/>
+  <text x="404" y="262" fill="#e5e7eb" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="11">Process-Group Timeout</text>
+  <rect x="392" y="286" width="196" height="28" rx="8" fill="#0d2538" stroke="#38bdf8" stroke-width="1"/>
+  <text x="490" y="304" text-anchor="middle" fill="#7dd3fc" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">0.93s full sweep (--jobs 4)</text>
+
+  <path d="M612 212 H628 M623 207 L628 212 L623 217" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <rect x="634" y="96" width="298" height="232" rx="14" fill="#14161c" stroke="#33394a" stroke-width="1.4"/>
+  <text x="652" y="122" fill="#fbbf24" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700">03  MULTI-GATE CATCH MATRIX</text>
+  <line x1="652" y1="134" x2="914" y2="134" stroke="#33394a" stroke-width="1"/>
+
+  <rect x="652" y="148" width="262" height="44" rx="9" fill="#0b291d" stroke="#34d399" stroke-width="1.2"/>
+  <text x="664" y="166" fill="#f8fafc" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700">tests (pytest)</text>
+  <text x="902" y="166" text-anchor="end" fill="#34d399" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="750">28 CAUGHT · 12 WAVED</text>
+  <text x="664" y="183" fill="#9ca3af" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="10">missed: seed-07, seed-16, seed-77</text>
+
+  <rect x="652" y="202" width="262" height="44" rx="9" fill="#321318" stroke="#f87171" stroke-width="1.2"/>
+  <text x="664" y="220" fill="#f8fafc" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700">compile (py_compile)</text>
+  <text x="902" y="220" text-anchor="end" fill="#f87171" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="750">0 CAUGHT · 40 WAVED</text>
+  <text x="664" y="237" fill="#9ca3af" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="10">224 not-applicable  |  0 broken</text>
+
+  <rect x="652" y="256" width="262" height="56" rx="9" fill="#2a1f08" stroke="#fbbf24" stroke-width="1.2"/>
+  <text x="664" y="278" fill="#fbbf24" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="750">--check -&gt; EXIT 1</text>
+  <text x="664" y="298" fill="#cbd5e1" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="10">pack: canaryfield-seeds/64</text>
+
+  <rect x="28" y="342" width="904" height="32" rx="9" fill="#1b1e27" stroke="#33394a" stroke-width="1"/>
+  <text x="46" y="362" fill="#9ca3af" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="11">Zero-dep Rust  |  Linux, macOS, Windows + Browser WASM Defect Lab  |  Reusable GitHub Action</text>
+</svg>

@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>canaryfield Python Defect Lab (WASM)</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f7f6f2;
+      --surface: #ffffff;
+      --surface-2: #f1efe8;
+      --border: #ddd8cc;
+      --text: #111827;
+      --muted: #5b6472;
+      --accent: #b45309;
+      --accent-bright: #d97706;
+      --accent-soft: rgba(217, 119, 6, 0.12);
+      --caught: #047857;
+      --caught-bg: rgba(4, 120, 87, 0.12);
+      --waved: #b91c1c;
+      --waved-bg: rgba(185, 28, 28, 0.11);
+      --info: #0369a1;
+      --info-bg: rgba(3, 105, 161, 0.11);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html[data-theme="auto"] {
+        --bg: #0c0d10;
+        --surface: #14161c;
+        --surface-2: #1b1e27;
+        --border: #2a2f3d;
+        --text: #f3f4f6;
+        --muted: #9ca3af;
+        --accent: #f59e0b;
+        --accent-bright: #fbbf24;
+        --accent-soft: rgba(245, 158, 11, 0.14);
+        --caught: #34d399;
+        --caught-bg: rgba(52, 211, 153, 0.14);
+        --waved: #f87171;
+        --waved-bg: rgba(248, 113, 113, 0.14);
+        --info: #38bdf8;
+        --info-bg: rgba(56, 189, 248, 0.14);
+      }
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c0d10;
+      --surface: #14161c;
+      --surface-2: #1b1e27;
+      --border: #2a2f3d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f59e0b;
+      --accent-bright: #fbbf24;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --caught: #34d399;
+      --caught-bg: rgba(52, 211, 153, 0.14);
+      --waved: #f87171;
+      --waved-bg: rgba(248, 113, 113, 0.14);
+      --info: #38bdf8;
+      --info-bg: rgba(56, 189, 248, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-weight: 750;
+      font-size: 1.08rem;
+      letter-spacing: -0.015em;
+    }
+
+    .brand-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 650;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .pill.accent {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-bright);
+    }
+
+    button {
+      font-family: var(--sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.08s;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    main {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .preset-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .preset-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-bright);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .kpi-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-top: 2px;
+      font-family: var(--mono);
+    }
+
+    .kpi-val.accent { color: var(--accent-bright); }
+    .kpi-val.caught { color: var(--caught); }
+    .kpi-val.info { color: var(--info); }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(340px, 1fr) minmax(420px, 1.35fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-2);
+    }
+
+    .card-title {
+      font-weight: 750;
+      font-size: 0.92rem;
+    }
+
+    .editor-wrap {
+      padding: 12px;
+    }
+
+    textarea#source {
+      width: 100%;
+      min-height: 410px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--text);
+      tab-size: 4;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+
+    input#search {
+      flex: 1 1 200px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      max-height: 112px;
+      overflow-y: auto;
+    }
+
+    .chip {
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-bright);
+    }
+
+    .seed-list {
+      max-height: 220px;
+      overflow-y: auto;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .seed-row {
+      width: 100%;
+      text-align: left;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      display: grid;
+      grid-template-columns: 82px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .seed-row:hover {
+      background: var(--surface-2);
+    }
+
+    .seed-row.active {
+      background: var(--accent-soft);
+    }
+
+    .seed-id {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--accent-bright);
+    }
+
+    .class-badge {
+      font-size: 0.72rem;
+      font-family: var(--mono);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .diff-panel {
+      padding: 14px;
+    }
+
+    .seed-meta-box {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .seed-meta-title {
+      font-weight: 750;
+      font-size: 0.96rem;
+    }
+
+    .seed-meta-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .gate-matrix {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .gate-card {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.79rem;
+    }
+
+    .gate-name {
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+
+    .gate-verdict {
+      margin-top: 3px;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+
+    .verdict-waved { color: var(--waved); }
+    .verdict-caught { color: var(--caught); }
+    .verdict-maybe { color: var(--accent-bright); }
+
+    pre.diff {
+      margin: 0;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.48;
+      overflow-x: auto;
+      max-height: 310px;
+    }
+
+    .diff-del {
+      display: block;
+      background: var(--waved-bg);
+      color: var(--waved);
+      padding: 0 6px;
+      border-radius: 4px;
+    }
+
+    .diff-add {
+      display: block;
+      background: var(--caught-bg);
+      color: var(--caught);
+      padding: 0 6px;
+      border-radius: 4px;
+    }
+
+    .diff-ctx {
+      display: block;
+      color: var(--muted);
+      padding: 0 6px;
+    }
+
+    .copy-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .cli-preview {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text);
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg class="brand-icon" width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="2" y="2" width="60" height="60" rx="14" fill="#14161c" stroke="#f59e0b" stroke-width="3"/>
+        <path d="M18 33 L29 44 L47 21" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="46" cy="46" r="6" fill="#f59e0b"/>
+      </svg>
+      <div>
+        <div class="brand-title">canaryfield Python Defect Lab</div>
+        <div class="brand-sub">Zero-server WebAssembly AST defect planter &middot; 264 registered seeds (`canaryfield-seeds/64`)</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="wasm-status" class="pill accent">Loading WASM...</span>
+      <button id="theme-btn" type="button">Theme: Auto</button>
+      <a class="pill" href="../">Handbook</a>
+      <a class="pill" href="https://github.com/david-engelmann/canaryfield">GitHub</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="preset-bar">
+      <span class="preset-label">Presets</span>
+      <div id="presets" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Registered Seeds</div>
+        <div class="kpi-val accent" id="kpi-total">264</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Applicable Plantings</div>
+        <div class="kpi-val caught" id="kpi-applicable">-</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Defect Classes Hit</div>
+        <div class="kpi-val info" id="kpi-classes">-</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Browser WASM Latency</div>
+        <div class="kpi-val" id="kpi-time">-</div>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">Target Python Module (In-Memory Only)</span>
+          <button id="scan-btn" class="primary" type="button">Scan 264 Seeds</button>
+        </div>
+        <div class="editor-wrap">
+          <textarea id="source" spellcheck="false"></textarea>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">Planted Defect Inspector &amp; Gate Blind-Spot Preview</span>
+          <span id="visible-count" class="class-badge">0 seeds</span>
+        </div>
+        <div class="controls-row">
+          <input id="search" type="search" placeholder="Filter by seed id, name, or defect class...">
+        </div>
+        <div id="class-chips" class="chips"></div>
+        <div id="seed-list" class="seed-list"></div>
+        <div class="diff-panel">
+          <div id="seed-meta" class="seed-meta-box">
+            <div class="seed-meta-title">Select a seed above to inspect its AST mutation</div>
+            <div class="seed-meta-desc">Every planting is parsed, AST-mutated, unparsed, and compile-checked directly in WebAssembly memory.</div>
+          </div>
+          <div id="gate-disclaimer" style="font-size:0.75rem;color:var(--muted);margin-bottom:8px;"><strong>Illustrative Gate Preview</strong> (static heuristic by seed class and name; no linters, typecheckers, or test suites execute in the browser).</div>
+          <div id="gate-matrix" class="gate-matrix"></div>
+          <pre id="diff-view" class="diff"></pre>
+          <div class="copy-bar">
+            <button id="copy-planted" type="button">Copy Planted Python</button>
+            <button id="copy-diff" type="button">Copy Unified Diff</button>
+            <button id="copy-cli" type="button">Copy CLI Command</button>
+          </div>
+          <div id="cli-preview" class="cli-preview">canaryfield --target . --gate "tests=pytest -q" --jobs 4 --check</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import init, { registry_info_json, scan_python_json } from "./canaryfield_playground.js";
+
+    const PRESETS = [
+      {
+        id: "demo",
+        label: "Demo Project (sample.py)",
+        code: `# Synthetic example target written for canaryfield.
+VERSION = "1.4.2"
+
+
+def add(a, b):
+    return a + b
+
+
+def pick(first, second):
+    return first
+
+
+def is_positive(n):
+    return n > 0
+
+
+def ready():
+    return True
+
+
+def countdown(n):
+    return list(range(n))
+
+
+def describe(flag):
+    if flag:
+        return "on"
+    return "off"
+
+
+def safe_div(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError:
+        raise ValueError("bad division")
+
+
+def greet(name, punct="!"):
+    return name + punct
+
+
+def banner():
+    return greet("hi", "!")
+
+
+def toppings():
+    return ["soup", "salad", "cake"]
+`
+      },
+      {
+        id: "auth",
+        label: "Auth Token Guard",
+        code: `def verify_session(token, now, max_age=3600):
+    if not token or token.get("revoked"):
+        return False
+    age = now - token.get("issued_at", 0)
+    if age >= max_age:
+        raise PermissionError("session expired")
+    try:
+        return token["subject"] == "service" and token["scope"] in ("read", "admin")
+    except KeyError:
+        return False
+`
+      },
+      {
+        id: "async-retry",
+        label: "Async Payment Retry",
+        code: `async def charge_with_retry(client, order_id, amount_cents, retries=3):
+    assert amount_cents > 0, "amount must be positive"
+    for attempt in range(retries):
+        try:
+            receipt = await client.post("/charges", order_id=order_id, amount=amount_cents)
+            if receipt["status"] == "ok":
+                return receipt
+        except TimeoutError as err:
+            if attempt + 1 == retries:
+                raise RuntimeError("gateway timed out") from err
+            continue
+    return None
+`
+      },
+      {
+        id: "pricing",
+        label: "Pricing & Slice Rules",
+        code: `def compute_invoice(items, discount_pct=10, cap=500):
+    subtotal = sum(item["price"] * item["qty"] for item in items if item["qty"] > 0)
+    reduced = subtotal - (subtotal * discount_pct) / 100
+    top_tags = [item["tag"] for item in items[:5]]
+    tier = "enterprise" if reduced >= cap else "standard"
+    return {"total": reduced, "tier": tier, "tags": top_tags}
+`
+      },
+      {
+        id: "policy",
+        label: "Match Policy Router",
+        code: `def classify_event(event):
+    match event:
+        case ["shell", command, *rest] if command != "echo":
+            return {"action": "inspect", "target": command, "extra": len(rest)}
+        case ["file", path]:
+            return {"action": "allow", "target": path}
+        case _:
+            return {"action": "deny", "target": "unknown"}
+`
+      },
+      {
+        id: "pipeline",
+        label: "Data Window Filter",
+        code: `def window_summary(records, start=1, stop=10):
+    selected = records[start:stop]
+    seen = []
+    for key, value in selected:
+        if value is not None and value != 0:
+            seen.append(f"{key}:{value}")
+    return seen[1:] if len(seen) > 1 else seen
+`
+      }
+    ];
+
+    let lastScan = null;
+    let selectedClass = "all";
+    let selectedSeedId = null;
+
+    const sourceEl = document.getElementById("source");
+    const statusEl = document.getElementById("wasm-status");
+    const presetsEl = document.getElementById("presets");
+    const searchEl = document.getElementById("search");
+    const chipsEl = document.getElementById("class-chips");
+    const listEl = document.getElementById("seed-list");
+    const diffEl = document.getElementById("diff-view");
+    const metaEl = document.getElementById("seed-meta");
+    const gateMatrixEl = document.getElementById("gate-matrix");
+    const cliPreviewEl = document.getElementById("cli-preview");
+
+    function buildUnifiedDiff(beforeText, afterText) {
+      const a = beforeText.replace(/\r\n/g, "\n").split("\n");
+      const b = afterText.replace(/\r\n/g, "\n").split("\n");
+      if (a.length && a[a.length - 1] === "") a.pop();
+      if (b.length && b[b.length - 1] === "") b.pop();
+      let head = 0;
+      while (head < a.length && head < b.length && a[head] === b[head]) head++;
+      let tail = 0;
+      while (
+        tail < a.length - head &&
+        tail < b.length - head &&
+        a[a.length - 1 - tail] === b[b.length - 1 - tail]
+      ) {
+        tail++;
+      }
+      const ctxStart = Math.max(0, head - 2);
+      const oldEnd = Math.min(a.length, a.length - tail + 2);
+      const newEnd = Math.min(b.length, b.length - tail + 2);
+      const oldCount = oldEnd - ctxStart;
+      const newCount = newEnd - ctxStart;
+      const oldStart = oldCount === 0 ? ctxStart : ctxStart + 1;
+      const newStart = newCount === 0 ? ctxStart : ctxStart + 1;
+      const out = [
+        "--- a/module.py",
+        "+++ b/module.py",
+        `@@ -${oldStart},${oldCount} +${newStart},${newCount} @@`
+      ];
+      for (let i = ctxStart; i < head; i++) out.push(" " + a[i]);
+      for (let i = head; i < a.length - tail; i++) out.push("-" + a[i]);
+      for (let i = head; i < b.length - tail; i++) out.push("+" + b[i]);
+      for (let i = a.length - tail; i < oldEnd; i++) out.push(" " + a[i]);
+      return out.join("\n") + "\n";
+    }
+
+    function computeLineDiff(beforeText, afterText) {
+      const a = beforeText.replace(/\r\n/g, "\n").split("\n");
+      const b = afterText.replace(/\r\n/g, "\n").split("\n");
+      let head = 0;
+      while (head < a.length && head < b.length && a[head] === b[head]) head++;
+      let tail = 0;
+      while (
+        tail < a.length - head &&
+        tail < b.length - head &&
+        a[a.length - 1 - tail] === b[b.length - 1 - tail]
+      ) {
+        tail++;
+      }
+      const ctxStart = Math.max(0, head - 2);
+      const ctxEndA = Math.min(a.length, a.length - tail + 2);
+      const out = [];
+      for (let i = ctxStart; i < head; i++) {
+        out.push({ kind: "ctx", text: `  ${a[i]}` });
+      }
+      for (let i = head; i < a.length - tail; i++) {
+        out.push({ kind: "del", text: `- ${a[i]}` });
+      }
+      for (let i = head; i < b.length - tail; i++) {
+        out.push({ kind: "add", text: `+ ${b[i]}` });
+      }
+      for (let i = a.length - tail; i < ctxEndA; i++) {
+        out.push({ kind: "ctx", text: `  ${a[i]}` });
+      }
+      return out;
+    }
+
+    function simulateGates(seed) {
+      const cls = seed.defect_class;
+      const staticMiss = cls !== "missing input" || !seed.name.includes("import");
+      return [
+        {
+          name: "py_compile",
+          verdict: "waved-through",
+          css: "verdict-waved",
+          note: "Valid Python 3.12 syntax"
+        },
+        {
+          name: "ruff / flake8",
+          verdict: seed.name.includes("import") || seed.name.includes("scope") ? "caught" : "waved-through",
+          css: seed.name.includes("import") || seed.name.includes("scope") ? "verdict-caught" : "verdict-waved",
+          note: seed.name.includes("import") ? "Unused/missing name lint" : "Clean AST lint rules"
+        },
+        {
+          name: "mypy / pyright",
+          verdict: cls === "wrong error" || cls === "wrong return" || cls === "missing data" && seed.name.includes("annotation") ? "depends" : "waved-through",
+          css: cls === "wrong error" ? "verdict-maybe" : "verdict-waved",
+          note: "Preserves call structure"
+        },
+        {
+          name: "unit tests",
+          verdict: staticMiss ? "needs assertion" : "caught",
+          css: "verdict-maybe",
+          note: "Caught only if tests pin this path"
+        }
+      ];
+    }
+
+    const copyPlantedBtn = document.getElementById("copy-planted");
+    const copyDiffBtn = document.getElementById("copy-diff");
+    const copyCliBtn = document.getElementById("copy-cli");
+
+    function renderSelectedSeed() {
+      if (!lastScan || !lastScan.results.length) {
+        metaEl.innerHTML = `<div class="seed-meta-title">No applicable plantings found</div><div class="seed-meta-desc">Check Python syntax or try another preset.</div>`;
+        gateMatrixEl.innerHTML = "";
+        diffEl.textContent = "";
+        copyPlantedBtn.disabled = true;
+        copyDiffBtn.disabled = true;
+        return;
+      }
+      if (lastScan.stale) {
+        metaEl.innerHTML = `<div class="seed-meta-title">Source edited since last scan</div><div class="seed-meta-desc">Click <strong>Scan 264 Seeds</strong> to refresh plantings, unified diffs, and copy exports for the updated module.</div>`;
+        gateMatrixEl.innerHTML = "";
+        diffEl.textContent = "";
+        copyPlantedBtn.disabled = true;
+        copyDiffBtn.disabled = true;
+        return;
+      }
+      copyPlantedBtn.disabled = false;
+      copyDiffBtn.disabled = false;
+      const item = lastScan.results.find((r) => r.id === selectedSeedId) || lastScan.results[0];
+      selectedSeedId = item.id;
+      metaEl.innerHTML = `
+        <div class="seed-meta-title">${item.id} &middot; ${item.name} <span class="class-badge">${item.defect_class}</span></div>
+        <div class="seed-meta-desc">${item.description}</div>
+      `;
+      const gates = simulateGates(item);
+      gateMatrixEl.innerHTML = gates.map((g) => `
+        <div class="gate-card">
+          <div class="gate-name">${g.name}</div>
+          <div class="gate-verdict ${g.css}">${g.verdict} (illustrative)</div>
+          <div style="color:var(--muted);font-size:0.73rem;">${g.note}</div>
+        </div>
+      `).join("");
+
+      const hunks = computeLineDiff(lastScan.scannedSource, item.planted_source);
+      diffEl.innerHTML = "";
+      for (const h of hunks) {
+        const span = document.createElement("span");
+        span.className = h.kind === "del" ? "diff-del" : h.kind === "add" ? "diff-add" : "diff-ctx";
+        span.textContent = h.text;
+        diffEl.appendChild(span);
+      }
+      cliPreviewEl.textContent = `canaryfield --target . --gate "tests=pytest -q" --seed ${item.id} --jobs 4 --check`;
+    }
+
+    function renderList() {
+      if (!lastScan) return;
+      const q = searchEl.value.trim().toLowerCase();
+      const filtered = lastScan.results.filter((r) => {
+        if (selectedClass !== "all" && r.defect_class !== selectedClass) return false;
+        if (!q) return true;
+        return r.id.includes(q) || r.name.toLowerCase().includes(q) || r.defect_class.toLowerCase().includes(q);
+      });
+      document.getElementById("visible-count").textContent = `${filtered.length} shown`;
+      listEl.innerHTML = "";
+      for (const item of filtered) {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "seed-row" + (item.id === selectedSeedId ? " active" : "");
+        row.innerHTML = `
+          <span class="seed-id">${item.id}</span>
+          <span>${item.name}</span>
+          <span class="class-badge">${item.defect_class}</span>
+        `;
+        row.addEventListener("click", () => {
+          selectedSeedId = item.id;
+          renderList();
+          renderSelectedSeed();
+        });
+        listEl.appendChild(row);
+      }
+      if (!filtered.some((r) => r.id === selectedSeedId) && filtered.length > 0) {
+        selectedSeedId = filtered[0].id;
+      }
+      renderSelectedSeed();
+    }
+
+    function renderChips() {
+      if (!lastScan) return;
+      chipsEl.innerHTML = "";
+      const allChip = document.createElement("button");
+      allChip.type = "button";
+      allChip.className = "chip" + (selectedClass === "all" ? " active" : "");
+      allChip.textContent = `all (${lastScan.applicable_count})`;
+      allChip.addEventListener("click", () => {
+        selectedClass = "all";
+        renderChips();
+        renderList();
+      });
+      chipsEl.appendChild(allChip);
+      for (const c of lastScan.classes) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip" + (selectedClass === c.defect_class ? " active" : "");
+        chip.textContent = `${c.defect_class} (${c.count})`;
+        chip.addEventListener("click", () => {
+          selectedClass = c.defect_class;
+          renderChips();
+          renderList();
+        });
+        chipsEl.appendChild(chip);
+      }
+    }
+
+    function runScan() {
+      const scannedSource = sourceEl.value;
+      const t0 = performance.now();
+      const raw = scan_python_json(scannedSource);
+      const dt = (performance.now() - t0).toFixed(1);
+      const parsed = JSON.parse(raw);
+      if (!parsed.ok) {
+        statusEl.textContent = "Scan error: " + parsed.error;
+        return;
+      }
+      parsed.scannedSource = scannedSource;
+      parsed.stale = false;
+      lastScan = parsed;
+      document.getElementById("kpi-total").textContent = String(parsed.total_seeds);
+      document.getElementById("kpi-applicable").textContent = String(parsed.applicable_count);
+      document.getElementById("kpi-classes").textContent = String(parsed.classes.length);
+      document.getElementById("kpi-time").textContent = `${dt} ms`;
+      selectedClass = "all";
+      if (!parsed.results.some((r) => r.id === selectedSeedId)) {
+        selectedSeedId = parsed.results[0]?.id ?? null;
+      }
+      renderChips();
+      renderList();
+    }
+
+    sourceEl.addEventListener("input", () => {
+      if (lastScan) {
+        lastScan.stale = sourceEl.value !== lastScan.scannedSource;
+        renderSelectedSeed();
+      }
+    });
+
+    for (const preset of PRESETS) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "preset-btn" + (preset.id === "demo" ? " active" : "");
+      btn.textContent = preset.label;
+      btn.addEventListener("click", () => {
+        for (const child of presetsEl.children) child.classList.remove("active");
+        btn.classList.add("active");
+        sourceEl.value = preset.code;
+        runScan();
+      });
+      presetsEl.appendChild(btn);
+    }
+
+    document.getElementById("scan-btn").addEventListener("click", runScan);
+    searchEl.addEventListener("input", renderList);
+
+    copyPlantedBtn.addEventListener("click", () => {
+      if (!lastScan || lastScan.stale) return;
+      const item = lastScan.results.find((r) => r.id === selectedSeedId);
+      if (item) navigator.clipboard.writeText(item.planted_source);
+    });
+    copyDiffBtn.addEventListener("click", () => {
+      if (!lastScan || lastScan.stale) return;
+      const item = lastScan.results.find((r) => r.id === selectedSeedId);
+      if (item) navigator.clipboard.writeText(buildUnifiedDiff(lastScan.scannedSource, item.planted_source));
+    });
+    copyCliBtn.addEventListener("click", () => {
+      navigator.clipboard.writeText(cliPreviewEl.textContent);
+    });
+
+    const themeBtn = document.getElementById("theme-btn");
+    const modes = ["auto", "dark", "light"];
+    let modeIdx = 0;
+    themeBtn.addEventListener("click", () => {
+      modeIdx = (modeIdx + 1) % modes.length;
+      const mode = modes[modeIdx];
+      document.documentElement.setAttribute("data-theme", mode);
+      themeBtn.textContent = "Theme: " + mode[0].toUpperCase() + mode.slice(1);
+    });
+
+    (async () => {
+      try {
+        await init();
+        const info = JSON.parse(registry_info_json());
+        statusEl.textContent = `WASM ready (${info.total_seeds} seeds)`;
+        sourceEl.value = PRESETS[0].code;
+        runScan();
+      } catch (err) {
+        statusEl.textContent = "WASM failed to load";
+        console.error(err);
+      }
+    })();
+  </script>
+</body>
+</html>

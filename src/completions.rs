@@ -9,7 +9,7 @@ const BASH: &str = r#"_canaryfield() {
     else
         prev=""
     fi
-    opts="-h --help -V --version --target --gate --plant --write-seed-pack --out --json --check --timeout --work-root --keep-scratch --seed --defect-class --jobs --completions"
+    opts="-h --help -V --version --target --gate --plant --write-seed-pack --out --json --check --timeout --work-root --keep-scratch --seed --defect-class --jobs --list-seeds --list-classes --completions"
 
     if [[ "${cur}" == --*=* ]]; then
         opt="${cur%%=*}"
@@ -113,6 +113,8 @@ _canaryfield() {
         '*--seed=[Restrict evaluation to specific seed ID]:seed:' \
         '*--defect-class=[Restrict evaluation to specific defect class]:class:' \
         '--jobs=[Parallel worker count in copy mode]:jobs:' \
+        '--list-seeds[Print all registered seeds and exit]' \
+        '--list-classes[Print defect classes with seed counts and exit]' \
         '--completions=[Print shell completion script]:shell:(bash zsh fish powershell)'
 }
 
@@ -134,6 +136,8 @@ complete -c canaryfield -l keep-scratch -d 'Keep scratch copies after the run'
 complete -c canaryfield -l seed -r -d 'Restrict evaluation to specific seed ID'
 complete -c canaryfield -l defect-class -r -d 'Restrict evaluation to specific defect class'
 complete -c canaryfield -l jobs -r -d 'Parallel worker count in copy mode'
+complete -c canaryfield -l list-seeds -d 'Print all registered seeds and exit'
+complete -c canaryfield -l list-classes -d 'Print defect classes with seed counts and exit'
 complete -c canaryfield -l completions -x -a 'bash zsh fish powershell' -d 'Print shell completion script'
 "#;
 
@@ -175,7 +179,7 @@ const POWERSHELL: &str = r#"Register-ArgumentCompleter -Native -CommandName cana
         '-h', '--help', '-V', '--version', '--target', '--gate', '--plant',
         '--write-seed-pack', '--out', '--json', '--check', '--timeout',
         '--work-root', '--keep-scratch', '--seed', '--defect-class',
-        '--jobs', '--completions'
+        '--jobs', '--list-seeds', '--list-classes', '--completions'
     )
     foreach ($flag in $flags) {
         if ($flag -like "$wordToComplete*") {

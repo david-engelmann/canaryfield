@@ -78,6 +78,80 @@ fn is_test_file(relative: &Path) -> bool {
     })
 }
 
+/// Preview of a single seed applied in memory to Python source text.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SeedPlantPreview {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub defect_class: &'static str,
+    pub description: &'static str,
+    pub planted_source: String,
+}
+
+fn validate_seed_id(seed_id: &str) -> Result<(), PlantError> {
+    if !crate::registry::SEEDS.iter().any(|seed| seed.id == seed_id) {
+        return Err(PlantError::Refusal(crate::pyarena::refusal(
+            "the seed id stands outside the registry",
+        )));
+    }
+    Ok(())
+}
+
+fn plant_parsed_tree(
+    mut tree: Tree,
+    before: &str,
+    seed_id: &str,
+) -> Result<Option<String>, PlantError> {
+    if apply_seed(&mut tree, seed_id)? && dump_tree(&tree)? != before {
+        let rendered = render_tree(&tree)?;
+        if compile_accepts(&rendered) {
+            return Ok(Some(format!("{rendered}\n")));
+        }
+    }
+    Ok(None)
+}
+
+/// Plant one seed into in-memory Python source text using zero filesystem calls.
+///
+/// Returns `Ok(Some(planted_source))` when `source` parses, the seed produces a
+/// genuine AST change, and the resulting module passes compile checks; returns
+/// `Ok(None)` when `source` is unparseable, unchanged, or rejected by
+/// `compile_accepts`.
+pub fn plant_source_str(source: &str, seed_id: &str) -> Result<Option<String>, PlantError> {
+    validate_seed_id(seed_id)?;
+    let normalized = source.replace("\r\n", "\n").replace('\r', "\n");
+    let tree = match parse_tree(&normalized) {
+        Ok(tree) => tree,
+        Err(_) => return Ok(None),
+    };
+    let before = dump_tree(&tree)?;
+    plant_parsed_tree(tree, &before, seed_id)
+}
+
+/// Scan in-memory Python source text against every seed in canonical registry
+/// order and return previews for all seeds that produce a valid AST change.
+pub fn scan_source_str(source: &str) -> Result<Vec<SeedPlantPreview>, PlantError> {
+    let normalized = source.replace("\r\n", "\n").replace('\r', "\n");
+    let tree = match parse_tree(&normalized) {
+        Ok(tree) => tree,
+        Err(_) => return Ok(Vec::new()),
+    };
+    let before = dump_tree(&tree)?;
+    let mut previews = Vec::new();
+    for seed in crate::registry::SEEDS {
+        if let Ok(Some(planted_source)) = plant_parsed_tree(tree.clone(), &before, seed.id) {
+            previews.push(SeedPlantPreview {
+                id: seed.id,
+                name: seed.name,
+                defect_class: seed.defect_class,
+                description: seed.description,
+                planted_source,
+            });
+        }
+    }
+    Ok(previews)
+}
+
 /// Plant one seed over a directory. Returns the planted
 /// files as relative path strings in order. When a skipped
 /// list is handed over, each unreadable or unparseable
@@ -87,11 +161,7 @@ pub fn plant_seed(
     seed_id: &str,
     mut skipped: Option<&mut Vec<String>>,
 ) -> Result<Vec<String>, PlantError> {
-    if !crate::registry::SEEDS.iter().any(|seed| seed.id == seed_id) {
-        return Err(PlantError::Refusal(crate::pyarena::refusal(
-            "the seed id stands outside the registry",
-        )));
-    }
+    validate_seed_id(seed_id)?;
     let resolved_root = match root.canonicalize() {
         Ok(resolved) => resolved,
         Err(_) => std::path::absolute(root).unwrap_or_else(|_| root.to_path_buf()),
@@ -142,7 +212,7 @@ pub fn plant_seed(
         // The text reading of the Python translates the
         // universal newlines, as Path.read_text does.
         let text = text.replace("\r\n", "\n").replace('\r', "\n");
-        let mut tree = match parse_tree(&text) {
+        let tree = match parse_tree(&text) {
             Ok(tree) => tree,
             Err(_) => {
                 note_skipped(&mut skipped, relative);
@@ -150,12 +220,8 @@ pub fn plant_seed(
             }
         };
         let before = dump_tree(&tree)?;
-        if apply_seed(&mut tree, seed_id)? && dump_tree(&tree)? != before {
-            let rendered = render_tree(&tree)?;
-            if !compile_accepts(&rendered) {
-                continue;
-            }
-            std::fs::write(path, format!("{rendered}\n"))?;
+        if let Some(planted_text) = plant_parsed_tree(tree, &before, seed_id)? {
+            std::fs::write(path, planted_text)?;
             planted.push(relative.clone());
         }
     }

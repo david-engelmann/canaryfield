@@ -1,0 +1,209 @@
+name: canaryfield
+description: Plant real Python defect classes into isolated scratch copies or branches and score which CI gates catch each one.
+branding:
+  icon: shield
+  color: yellow
+
+inputs:
+  target:
+    description: Target Python repository or directory to copy and plant into.
+    required: false
+    default: "."
+  gates:
+    description: Newline-separated list of NAME=COMMAND gate definitions to score side by side.
+    required: true
+  plant:
+    description: Planting mode (copy or git-branches).
+    required: false
+    default: "copy"
+  seeds:
+    description: Optional newline- or comma-separated list of seed IDs (e.g. seed-00).
+    required: false
+    default: ""
+  defect-classes:
+    description: Optional newline-separated list of defect classes to restrict evaluation.
+    required: false
+    default: ""
+  jobs:
+    description: Parallel worker count in copy mode.
+    required: false
+    default: "4"
+  timeout:
+    description: Per-gate execution timeout in seconds.
+    required: false
+    default: "30"
+  check:
+    description: Fail with exit code 1 when any gate fails baseline or any seed cell is waved-through, gate-broken, or timed-out.
+    required: false
+    default: "true"
+  version:
+    description: Release tag of canaryfield to install (or latest).
+    required: false
+    default: "v0.62.0"
+  summary:
+    description: Write a Markdown catch matrix summary to GITHUB_STEP_SUMMARY when true.
+    required: false
+    default: "true"
+  json-out:
+    description: Optional file path to write the JSON catch-table report.
+    required: false
+    default: ""
+
+outputs:
+  exit-code:
+    description: Exit code returned by canaryfield (0 clean, 1 check failed, 2 error, 3 target changed).
+    value: ${{ steps.run.outputs.exit_code }}
+  catch-summary:
+    description: Compact per-gate summary string of caught and waved-through counts.
+    value: ${{ steps.run.outputs.catch_summary }}
+  json-report:
+    description: Path to the generated JSON catch-table report file.
+    value: ${{ steps.run.outputs.json_report }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install canaryfield binary
+      shell: bash
+      env:
+        CANARYFIELD_VERSION: ${{ inputs.version }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -eu
+        REQ_VER="${CANARYFIELD_VERSION#v}"
+        NEED_INSTALL=1
+        if command -v canaryfield >/dev/null 2>&1; then
+          HAVE_VER="$(canaryfield --version 2>/dev/null | awk '{print $2}' || true)"
+          if [ "$CANARYFIELD_VERSION" != "latest" ] && [ "$HAVE_VER" = "$REQ_VER" ]; then
+            NEED_INSTALL=0
+          fi
+        fi
+        if [ "$NEED_INSTALL" -eq 1 ]; then
+          INSTALL_DIR="${RUNNER_TEMP:-/tmp}/canaryfield-bin-${CANARYFIELD_VERSION}"
+          mkdir -p "$INSTALL_DIR"
+          CANARYFIELD_INSTALL_DIR="$INSTALL_DIR" sh "$ACTION_PATH/install.sh"
+          echo "$INSTALL_DIR" >> "$GITHUB_PATH"
+          export PATH="$INSTALL_DIR:$PATH"
+        fi
+        canaryfield --version
+
+    - name: Run canaryfield gate sweep
+      id: run
+      shell: bash
+      env:
+        INPUT_TARGET: ${{ inputs.target }}
+        INPUT_GATES: ${{ inputs.gates }}
+        INPUT_PLANT: ${{ inputs.plant }}
+        INPUT_SEEDS: ${{ inputs.seeds }}
+        INPUT_CLASSES: ${{ inputs.defect-classes }}
+        INPUT_JOBS: ${{ inputs.jobs }}
+        INPUT_TIMEOUT: ${{ inputs.timeout }}
+        INPUT_CHECK: ${{ inputs.check }}
+        INPUT_SUMMARY: ${{ inputs.summary }}
+        INPUT_JSON_OUT: ${{ inputs.json-out }}
+      run: |
+        set -eu
+        ARGS=(--target "$INPUT_TARGET" --plant "$INPUT_PLANT" --jobs "$INPUT_JOBS" --timeout "$INPUT_TIMEOUT" --json)
+        while IFS= read -r line; do
+          trimmed="$(printf '%s' "$line" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          if [ -n "$trimmed" ]; then
+            ARGS+=(--gate "$trimmed")
+          fi
+        done <<< "$INPUT_GATES"
+
+        if [ -n "$INPUT_SEEDS" ]; then
+          while IFS= read -r line; do
+            for tok in $(printf '%s' "$line" | tr ',' ' '); do
+              if [ -n "$tok" ]; then
+                ARGS+=(--seed "$tok")
+              fi
+            done
+          done <<< "$INPUT_SEEDS"
+        fi
+
+        if [ -n "$INPUT_CLASSES" ]; then
+          while IFS= read -r line; do
+            trimmed="$(printf '%s' "$line" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+            if [ -n "$trimmed" ]; then
+              ARGS+=(--defect-class "$trimmed")
+            fi
+          done <<< "$INPUT_CLASSES"
+        fi
+
+        if [ "$INPUT_CHECK" = "true" ]; then
+          ARGS+=(--check)
+        fi
+
+        JSON_PATH="${INPUT_JSON_OUT:-$(mktemp "${RUNNER_TEMP:-/tmp}/canaryfield-report-XXXXXX.json")}"
+        mkdir -p "$(dirname "$JSON_PATH")"
+
+        set +e
+        canaryfield "${ARGS[@]}" > "$JSON_PATH"
+        STATUS=$?
+        set -e
+
+        echo "exit_code=$STATUS" >> "$GITHUB_OUTPUT"
+        echo "json_report=$JSON_PATH" >> "$GITHUB_OUTPUT"
+
+        set +e
+        SUMMARY_TEXT="$(python3 -I - "$JSON_PATH" "$STATUS" "$INPUT_SUMMARY" <<'PY'
+        import json, os, sys
+        json_path, status_str, write_summary = sys.argv[1], sys.argv[2], sys.argv[3]
+        if not os.path.isfile(json_path) or os.path.getsize(json_path) == 0:
+            print(f"error (exit {status_str})")
+            sys.exit(0)
+        data = json.load(open(json_path, encoding="utf-8"))
+        summary = data.get("summary", {})
+        parts = []
+        for gate, counts in sorted(summary.items()):
+            parts.append(f"{gate}: caught={counts.get('caught', 0)} waved={counts.get('waved-through', 0)}")
+        print("; ".join(parts) if parts else "no gates")
+
+        if write_summary == "true" and os.environ.get("GITHUB_STEP_SUMMARY"):
+            def md_cell(val: str) -> str:
+                return str(val).replace("\r", " ").replace("\n", " ").replace("|", "\\|").replace("`", "\\`")
+
+            gates = data.get("gates", [])
+            rows = data.get("rows", [])
+            timed_out_counts = {
+                gate: sum(1 for r in rows if r.get("gates", {}).get(gate) == "timed-out")
+                for gate in gates
+            }
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+                fh.write("### Canaryfield Catch Matrix\n\n")
+                fh.write("| Gate | Caught | Waved Through | Timed Out | Not Applicable | Gate Broken |\n")
+                fh.write("| --- | ---: | ---: | ---: | ---: | ---: |\n")
+                for gate in gates:
+                    c = summary.get(gate, {})
+                    fh.write(
+                        f"| `{md_cell(gate)}` | {c.get('caught', 0)} | {c.get('waved-through', 0)} | {timed_out_counts.get(gate, 0)} | {c.get('not-applicable', 0)} | {c.get('gate-broken', 0)} |\n"
+                    )
+                flagged_rows = [
+                    r for r in rows
+                    if any(v in ("waved-through", "timed-out", "gate-broken") for v in r.get("gates", {}).values())
+                ]
+                if flagged_rows:
+                    fh.write("\n#### Uncaught, Timed-Out, or Broken Seed Evaluations (Top 25)\n\n")
+                    header = "| Seed | Defect Class | Name | Planted File | " + " | ".join(f"`{md_cell(g)}`" for g in gates) + " |\n"
+                    sep = "| --- | --- | --- | --- | " + " | ".join("---" for _ in gates) + " |\n"
+                    fh.write(header)
+                    fh.write(sep)
+                    for r in flagged_rows[:25]:
+                        cells = " | ".join(md_cell(r.get("gates", {}).get(g, "")) for g in gates)
+                        pf = md_cell(r.get("planted_file") or "none")
+                        fh.write(
+                            f"| `{md_cell(r.get('seed', ''))}` | {md_cell(r.get('defect_class', ''))} | {md_cell(r.get('name', ''))} | `{pf}` | {cells} |\n"
+                        )
+                fh.write(f"\nTarget unchanged: `{data.get('target_unchanged')}` | Exit code: `{status_str}`\n")
+        PY
+        )"
+        SUMMARY_RC=$?
+        set -e
+        if [ "$SUMMARY_RC" -ne 0 ] || [ -z "$SUMMARY_TEXT" ]; then
+          echo "warning: canaryfield action could not write GITHUB_STEP_SUMMARY (exit $SUMMARY_RC)" >&2
+          SUMMARY_TEXT="sweep exit $STATUS"
+        fi
+        echo "catch_summary=$SUMMARY_TEXT" >> "$GITHUB_OUTPUT"
+        if [ "$STATUS" -ne 0 ]; then
+          exit "$STATUS"
+        fi
