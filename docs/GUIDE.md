@@ -15,13 +15,13 @@ export PATH="$HOME/.local/bin:$PATH"
 
 Pin a specific release tag by setting `CANARYFIELD_VERSION` (for example `CANARYFIELD_VERSION=v0.62.0`). Because `install.sh` does not edit shell profile files, ensure `$HOME/.local/bin` (or `$CANARYFIELD_INSTALL_DIR`) stands on `PATH`. On Windows (`x86_64-pc-windows-msvc`), run `install.ps1` to verify the `.zip` checksum and install `canaryfield.exe`, or use Homebrew (`brew install --formula packaging/homebrew/canaryfield.rb`) on macOS and Linux.
 
-### Building from Source or `cargo-binstall`
+### Building from `crates.io` or `cargo-binstall`
 
-With a Rust 1.80 or newer toolchain installed, install directly from source or via `cargo-binstall`.
+With a Rust 1.80 or newer toolchain installed, install directly from `crates.io` or via `cargo-binstall`.
 
 ```sh
-cargo install --git https://github.com/david-engelmann/canaryfield --locked
-cargo binstall --git https://github.com/david-engelmann/canaryfield canaryfield
+cargo install canaryfield --locked
+cargo binstall canaryfield
 ```
 
 ## Command Line Interface
