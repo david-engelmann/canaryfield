@@ -1,5 +1,5 @@
 class Canaryfield < Formula
-  desc "Plant 264 real defect classes into scratch copies and score which CI gates catch each one"
+  desc "Plant 264 defect seeds into scratch copies and score which CI gates catch each one"
   homepage "https://david-engelmann.github.io/canaryfield/"
   version "0.62.0"
   license "MIT"

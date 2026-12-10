@@ -13,7 +13,7 @@ curl -fsSL https://raw.githubusercontent.com/david-engelmann/canaryfield/main/in
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-Pin a specific release tag by setting `CANARYFIELD_VERSION` (for example `CANARYFIELD_VERSION=v0.62.0`). Because `install.sh` does not edit shell profile files, ensure `$HOME/.local/bin` (or `$CANARYFIELD_INSTALL_DIR`) stands on `PATH`. On Windows (`x86_64-pc-windows-msvc`), run `install.ps1` to verify the `.zip` checksum and install `canaryfield.exe`, or use Homebrew (`brew install --formula packaging/homebrew/canaryfield.rb`) on macOS and Linux.
+Pin a specific release tag by setting `CANARYFIELD_VERSION` (for example `CANARYFIELD_VERSION=v0.62.0`). Because `install.sh` does not edit shell profile files, ensure `$HOME/.local/bin` (or `$CANARYFIELD_INSTALL_DIR`) stands on `PATH`. On Windows (`x86_64-pc-windows-msvc`), run `install.ps1` to verify the `.zip` checksum and install `canaryfield.exe`, or use Homebrew (`brew install david-engelmann/tap/canaryfield`) on macOS and Linux.
 
 ### Building from `crates.io` or `cargo-binstall`
 
