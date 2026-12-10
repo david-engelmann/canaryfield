@@ -1,6 +1,6 @@
 # canaryfield Documentation
 
-Canaryfield asks whether your CI harness actually catches real defects by planting 264 registered Python defect classes into isolated scratch copies and scoring every gate.
+Canaryfield asks whether your CI harness actually catches real defects by planting 264 registered Python defect seeds (spanning 33 distinct defect classes) into isolated scratch copies and scoring every gate.
 
 <p align="center">
   <picture>

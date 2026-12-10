@@ -13,7 +13,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "canaryfield",
-    "shortDescription": "Plant 264 Python defect classes to score CI gates",
+    "shortDescription": "Score Python CI gate coverage",
     "longDescription": "Plants real structural Python defects from a 264-seed registry into isolated scratch copies or throwaway git branches, runs tests, linters, typecheckers, and review hooks side by side, and scores every gate catch and blind spot.",
     "developerName": "david-engelmann",
     "category": "Developer Tools",

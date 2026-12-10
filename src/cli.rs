@@ -756,14 +756,13 @@ pub fn shell(arguments: &[OsString]) -> i32 {
         return 3;
     }
     if let Some(JsonValue::Object(exits)) = result.get("clean_exits") {
-        for (gate_name, code_val) in exits {
+        for (idx, (gate_name, code_val)) in exits.iter().enumerate() {
             if let JsonValue::Int(code) = code_val {
                 if code != "0" {
                     let detail = diagnostics
                         .baseline_stderr
-                        .iter()
-                        .find(|(name, _)| name == gate_name)
-                        .map(|(_, excerpt)| excerpt.as_str());
+                        .get(idx)
+                        .and_then(|(_, excerpt)| excerpt.as_deref());
                     match detail {
                         Some(excerpt) => eprintln!(
                             "canaryfield: warning: baseline run for gate {gate_name} exited {code}, applicable plantings marked gate-broken ({excerpt})"

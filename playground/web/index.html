@@ -325,6 +325,11 @@
     }
 
     .seed-row {
+      width: 100%;
+      text-align: left;
+      border: none;
+      border-radius: 0;
+      background: transparent;
       display: grid;
       grid-template-columns: 82px 1fr auto;
       gap: 10px;
@@ -538,6 +543,7 @@
             <div class="seed-meta-title">Select a seed above to inspect its AST mutation</div>
             <div class="seed-meta-desc">Every planting is parsed, AST-mutated, unparsed, and compile-checked directly in WebAssembly memory.</div>
           </div>
+          <div id="gate-disclaimer" style="font-size:0.75rem;color:var(--muted);margin-bottom:8px;"><strong>Illustrative Gate Preview</strong> (static heuristic by seed class and name; no linters, typecheckers, or test suites execute in the browser).</div>
           <div id="gate-matrix" class="gate-matrix"></div>
           <pre id="diff-view" class="diff"></pre>
           <div class="copy-bar">
@@ -692,6 +698,40 @@ def toppings():
     const gateMatrixEl = document.getElementById("gate-matrix");
     const cliPreviewEl = document.getElementById("cli-preview");
 
+    function buildUnifiedDiff(beforeText, afterText) {
+      const a = beforeText.replace(/\r\n/g, "\n").split("\n");
+      const b = afterText.replace(/\r\n/g, "\n").split("\n");
+      if (a.length && a[a.length - 1] === "") a.pop();
+      if (b.length && b[b.length - 1] === "") b.pop();
+      let head = 0;
+      while (head < a.length && head < b.length && a[head] === b[head]) head++;
+      let tail = 0;
+      while (
+        tail < a.length - head &&
+        tail < b.length - head &&
+        a[a.length - 1 - tail] === b[b.length - 1 - tail]
+      ) {
+        tail++;
+      }
+      const ctxStart = Math.max(0, head - 2);
+      const oldEnd = Math.min(a.length, a.length - tail + 2);
+      const newEnd = Math.min(b.length, b.length - tail + 2);
+      const oldCount = oldEnd - ctxStart;
+      const newCount = newEnd - ctxStart;
+      const oldStart = oldCount === 0 ? ctxStart : ctxStart + 1;
+      const newStart = newCount === 0 ? ctxStart : ctxStart + 1;
+      const out = [
+        "--- a/module.py",
+        "+++ b/module.py",
+        `@@ -${oldStart},${oldCount} +${newStart},${newCount} @@`
+      ];
+      for (let i = ctxStart; i < head; i++) out.push(" " + a[i]);
+      for (let i = head; i < a.length - tail; i++) out.push("-" + a[i]);
+      for (let i = head; i < b.length - tail; i++) out.push("+" + b[i]);
+      for (let i = a.length - tail; i < oldEnd; i++) out.push(" " + a[i]);
+      return out.join("\n") + "\n";
+    }
+
     function computeLineDiff(beforeText, afterText) {
       const a = beforeText.replace(/\r\n/g, "\n").split("\n");
       const b = afterText.replace(/\r\n/g, "\n").split("\n");
@@ -754,13 +794,29 @@ def toppings():
       ];
     }
 
+    const copyPlantedBtn = document.getElementById("copy-planted");
+    const copyDiffBtn = document.getElementById("copy-diff");
+    const copyCliBtn = document.getElementById("copy-cli");
+
     function renderSelectedSeed() {
       if (!lastScan || !lastScan.results.length) {
         metaEl.innerHTML = `<div class="seed-meta-title">No applicable plantings found</div><div class="seed-meta-desc">Check Python syntax or try another preset.</div>`;
         gateMatrixEl.innerHTML = "";
         diffEl.textContent = "";
+        copyPlantedBtn.disabled = true;
+        copyDiffBtn.disabled = true;
         return;
       }
+      if (lastScan.stale) {
+        metaEl.innerHTML = `<div class="seed-meta-title">Source edited since last scan</div><div class="seed-meta-desc">Click <strong>Scan 264 Seeds</strong> to refresh plantings, unified diffs, and copy exports for the updated module.</div>`;
+        gateMatrixEl.innerHTML = "";
+        diffEl.textContent = "";
+        copyPlantedBtn.disabled = true;
+        copyDiffBtn.disabled = true;
+        return;
+      }
+      copyPlantedBtn.disabled = false;
+      copyDiffBtn.disabled = false;
       const item = lastScan.results.find((r) => r.id === selectedSeedId) || lastScan.results[0];
       selectedSeedId = item.id;
       metaEl.innerHTML = `
@@ -771,12 +827,12 @@ def toppings():
       gateMatrixEl.innerHTML = gates.map((g) => `
         <div class="gate-card">
           <div class="gate-name">${g.name}</div>
-          <div class="gate-verdict ${g.css}">${g.verdict}</div>
+          <div class="gate-verdict ${g.css}">${g.verdict} (illustrative)</div>
           <div style="color:var(--muted);font-size:0.73rem;">${g.note}</div>
         </div>
       `).join("");
 
-      const hunks = computeLineDiff(sourceEl.value, item.planted_source);
+      const hunks = computeLineDiff(lastScan.scannedSource, item.planted_source);
       diffEl.innerHTML = "";
       for (const h of hunks) {
         const span = document.createElement("span");
@@ -798,7 +854,8 @@ def toppings():
       document.getElementById("visible-count").textContent = `${filtered.length} shown`;
       listEl.innerHTML = "";
       for (const item of filtered) {
-        const row = document.createElement("div");
+        const row = document.createElement("button");
+        row.type = "button";
         row.className = "seed-row" + (item.id === selectedSeedId ? " active" : "");
         row.innerHTML = `
           <span class="seed-id">${item.id}</span>
@@ -846,14 +903,17 @@ def toppings():
     }
 
     function runScan() {
+      const scannedSource = sourceEl.value;
       const t0 = performance.now();
-      const raw = scan_python_json(sourceEl.value);
+      const raw = scan_python_json(scannedSource);
       const dt = (performance.now() - t0).toFixed(1);
       const parsed = JSON.parse(raw);
       if (!parsed.ok) {
         statusEl.textContent = "Scan error: " + parsed.error;
         return;
       }
+      parsed.scannedSource = scannedSource;
+      parsed.stale = false;
       lastScan = parsed;
       document.getElementById("kpi-total").textContent = String(parsed.total_seeds);
       document.getElementById("kpi-applicable").textContent = String(parsed.applicable_count);
@@ -866,6 +926,13 @@ def toppings():
       renderChips();
       renderList();
     }
+
+    sourceEl.addEventListener("input", () => {
+      if (lastScan) {
+        lastScan.stale = sourceEl.value !== lastScan.scannedSource;
+        renderSelectedSeed();
+      }
+    });
 
     for (const preset of PRESETS) {
       const btn = document.createElement("button");
@@ -884,14 +951,17 @@ def toppings():
     document.getElementById("scan-btn").addEventListener("click", runScan);
     searchEl.addEventListener("input", renderList);
 
-    document.getElementById("copy-planted").addEventListener("click", () => {
-      const item = lastScan?.results.find((r) => r.id === selectedSeedId);
+    copyPlantedBtn.addEventListener("click", () => {
+      if (!lastScan || lastScan.stale) return;
+      const item = lastScan.results.find((r) => r.id === selectedSeedId);
       if (item) navigator.clipboard.writeText(item.planted_source);
     });
-    document.getElementById("copy-diff").addEventListener("click", () => {
-      navigator.clipboard.writeText(diffEl.innerText);
+    copyDiffBtn.addEventListener("click", () => {
+      if (!lastScan || lastScan.stale) return;
+      const item = lastScan.results.find((r) => r.id === selectedSeedId);
+      if (item) navigator.clipboard.writeText(buildUnifiedDiff(lastScan.scannedSource, item.planted_source));
     });
-    document.getElementById("copy-cli").addEventListener("click", () => {
+    copyCliBtn.addEventListener("click", () => {
       navigator.clipboard.writeText(cliPreviewEl.textContent);
     });
 

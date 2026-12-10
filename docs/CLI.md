@@ -1,6 +1,6 @@
 # Command Line Reference
 
-`canaryfield` ships as one static binary with zero runtime dependencies. Every flag below follows standard POSIX double-dash syntax with optional `=VALUE` forms and unambiguous long-option prefix matching.
+`canaryfield` ships as one static binary with zero runtime dependencies. Long options follow standard POSIX double-dash syntax, valued long options also accept `=VALUE`, and long option names support unambiguous prefix matching.
 
 ## Synopsis
 
@@ -46,6 +46,6 @@ canaryfield [-h] [-V] [--target TARGET] [--gate NAME=COMMAND]
 | Code | Meaning |
 | --- | --- |
 | `0` | Completed cleanly (and under `--check`, zero blind spots or broken baselines occurred) |
-| `1` | `--check` detected a baseline failure or a `waved-through`, `gate-broken`, or `timed-out` cell |
+| `1` | `--check` detected a baseline failure or a `waved-through`, `gate-broken`, or `timed-out` cell, or standard output could not be written (including `--list-seeds`, `--list-classes`, help, completions, or reports even without `--check`) |
 | `2` | Argument refusal, unknown `--seed` or `--defect-class`, invalid `--work-root`, or non-git target under `--plant git-branches` |
 | `3` | Live `--target` tree changed during the run (`target_unchanged` evaluated to `false`) |

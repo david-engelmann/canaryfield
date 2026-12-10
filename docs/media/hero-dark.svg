@@ -8,7 +8,7 @@
   <rect width="960" height="390" rx="20" fill="#0c0d10" stroke="#2a2f3d" stroke-width="1.5"/>
   <rect width="960" height="390" rx="20" fill="url(#grid-dark)"/>
   <text x="30" y="40" fill="#f59e0b" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.2">SEEDED DEFECT PLANTING  /  CANARYFIELD v0.62.0</text>
-  <text x="30" y="70" fill="#f8fafc" font-family="'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="750">A green gate is an assumption. <tspan fill="#9ca3af" font-size="15.5" font-weight="450">Plant 264 real Python bug classes and score every catch.</tspan></text>
+  <text x="30" y="70" fill="#f8fafc" font-family="'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="750">A green gate is an assumption. <tspan fill="#9ca3af" font-size="15.5" font-weight="450">Plant 264 Python defect seeds and score every catch.</tspan></text>
 
   <rect x="28" y="96" width="318" height="232" rx="14" fill="#14161c" stroke="#33394a" stroke-width="1.4"/>
   <text x="46" y="122" fill="#fbbf24" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700">01  AST DEFECT INJECTION</text>

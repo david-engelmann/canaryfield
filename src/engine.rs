@@ -15,6 +15,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use crate::json::JsonValue;
@@ -367,6 +368,16 @@ fn first_concise_stderr_line(bytes: &[u8]) -> Option<String> {
     Some(clipped)
 }
 
+struct StderrCapture {
+    bytes: Vec<u8>,
+    done: bool,
+}
+
+#[cfg(unix)]
+extern "C" {
+    fn kill(pid: i32, sig: i32) -> i32;
+}
+
 /// Run one gate through the shell in the named directory,
 /// optionally capturing a bounded stderr excerpt for baseline
 /// diagnostics, answering its outcome.
@@ -413,25 +424,37 @@ fn run_gate(command: &str, cwd: &Path, timeout: f64, capture_stderr: bool) -> Ga
             }
         }
     };
-    let stderr_handle = child.stderr.take().map(|mut pipe| {
-        std::thread::spawn(move || {
+    let stderr_state = child.stderr.take().map(|mut pipe| {
+        let state = Arc::new((
+            Mutex::new(StderrCapture {
+                bytes: Vec::new(),
+                done: false,
+            }),
+            Condvar::new(),
+        ));
+        let worker_state = Arc::clone(&state);
+        let handle = std::thread::spawn(move || {
             use std::io::Read;
-            let mut captured = Vec::new();
+            let (lock, cvar) = &*worker_state;
             let mut chunk = [0u8; 1024];
             loop {
                 match pipe.read(&mut chunk) {
                     Ok(0) | Err(_) => break,
                     Ok(read) => {
-                        if captured.len() < 4096 {
-                            let room = 4096 - captured.len();
+                        let mut guard = lock.lock().expect("stderr capture mutex");
+                        if guard.bytes.len() < 4096 {
+                            let room = 4096 - guard.bytes.len();
                             let take = read.min(room);
-                            captured.extend_from_slice(&chunk[..take]);
+                            guard.bytes.extend_from_slice(&chunk[..take]);
                         }
                     }
                 }
             }
-            captured
-        })
+            let mut guard = lock.lock().expect("stderr capture mutex");
+            guard.done = true;
+            cvar.notify_all();
+        });
+        (state, handle)
     });
     let deadline = Instant::now() + Duration::from_secs_f64(timeout.max(0.0));
     let (exit, timed_out) = loop {
@@ -453,12 +476,15 @@ fn run_gate(command: &str, cwd: &Path, timeout: f64, capture_stderr: bool) -> Ga
                 if Instant::now() >= deadline {
                     #[cfg(unix)]
                     {
-                        let pgid = format!("-{}", child.id());
-                        let _ = Command::new("kill")
-                            .args(["-KILL", &pgid])
-                            .stdout(Stdio::null())
-                            .stderr(Stdio::null())
-                            .status();
+                        let raw_pid = child.id();
+                        if raw_pid > 0 && raw_pid <= i32::MAX as u32 {
+                            let pgid = -(raw_pid as i32);
+                            // SAFETY: pgid is strictly negative so kill(2) signals only the
+                            // fresh process group created via process_group(0) above.
+                            unsafe {
+                                let _ = kill(pgid, 9);
+                            }
+                        }
                     }
                     let _ = child.kill();
                     let _ = child.wait();
@@ -469,9 +495,20 @@ fn run_gate(command: &str, cwd: &Path, timeout: f64, capture_stderr: bool) -> Ga
             Err(_) => break (-1, false),
         }
     };
-    let stderr_excerpt = stderr_handle
-        .and_then(|handle| handle.join().ok())
-        .and_then(|bytes| first_concise_stderr_line(&bytes));
+    let stderr_excerpt = stderr_state.and_then(|(state, handle)| {
+        let (lock, cvar) = &*state;
+        let guard = lock.lock().expect("stderr capture mutex");
+        let (guard, _) = cvar
+            .wait_timeout_while(guard, Duration::from_millis(100), |s| !s.done)
+            .expect("stderr capture condvar wait");
+        let excerpt = first_concise_stderr_line(&guard.bytes);
+        let finished = guard.done;
+        drop(guard);
+        if finished {
+            let _ = handle.join();
+        }
+        excerpt
+    });
     GateRun {
         exit,
         timed_out,
@@ -638,19 +675,20 @@ fn run_gates_for_rows(
 
 struct CleanBaseline {
     exits: Vec<(String, i32)>,
-    stderr: Vec<(String, String)>,
+    stderr: Vec<(String, Option<String>)>,
 }
 
 fn clean_exits_for(gates: &[(String, String)], cwd: &Path, timeout: f64) -> CleanBaseline {
     let mut exits = Vec::with_capacity(gates.len());
-    let mut stderr = Vec::new();
+    let mut stderr = Vec::with_capacity(gates.len());
     for (name, command) in gates {
         let outcome = run_gate(command, cwd, timeout, true);
-        if outcome.exit != 0 {
-            if let Some(excerpt) = outcome.stderr_excerpt {
-                stderr.push((name.clone(), excerpt));
-            }
-        }
+        let excerpt = if outcome.exit != 0 {
+            outcome.stderr_excerpt
+        } else {
+            None
+        };
+        stderr.push((name.clone(), excerpt));
         exits.push((name.clone(), outcome.exit));
     }
     CleanBaseline { exits, stderr }
@@ -756,7 +794,7 @@ fn restore_checkout(clone: &Path, base: &str) -> Result<(), String> {
 
 struct RunOutcome {
     clean_exits: Vec<(String, i32)>,
-    baseline_stderr: Vec<(String, String)>,
+    baseline_stderr: Vec<(String, Option<String>)>,
     rows: Vec<JsonValue>,
     skipped: Vec<String>,
     git_mode: bool,
@@ -1090,7 +1128,7 @@ fn fresh_temp_root() -> Result<PathBuf, String> {
 #[derive(Debug, Clone)]
 pub struct RunDiagnostics {
     pub result: JsonValue,
-    pub baseline_stderr: Vec<(String, String)>,
+    pub baseline_stderr: Vec<(String, Option<String>)>,
 }
 
 /// Perform one run with default PORT7 options, answering the

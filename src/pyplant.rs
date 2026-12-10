@@ -139,7 +139,7 @@ pub fn scan_source_str(source: &str) -> Result<Vec<SeedPlantPreview>, PlantError
     let before = dump_tree(&tree)?;
     let mut previews = Vec::new();
     for seed in crate::registry::SEEDS {
-        if let Some(planted_source) = plant_parsed_tree(tree.clone(), &before, seed.id)? {
+        if let Ok(Some(planted_source)) = plant_parsed_tree(tree.clone(), &before, seed.id) {
             previews.push(SeedPlantPreview {
                 id: seed.id,
                 name: seed.name,

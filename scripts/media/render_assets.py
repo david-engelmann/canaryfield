@@ -7,6 +7,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import shlex
 import shutil
 import struct
 import subprocess
@@ -125,7 +126,7 @@ def render_hero_svg(mode: str) -> str:
   <rect width="960" height="390" rx="20" fill="{p['bg0']}" stroke="{p['frame']}" stroke-width="1.5"/>
   <rect width="960" height="390" rx="20" fill="url(#grid-{mode})"/>
   <text x="30" y="40" fill="{p['accent']}" font-family="{FONT_MONO}" font-size="11.5" font-weight="700" letter-spacing="1.2">SEEDED DEFECT PLANTING  /  CANARYFIELD {VERSION_TAG}</text>
-  <text x="30" y="70" fill="{p['title']}" font-family="{FONT_SANS}" font-size="22" font-weight="750">A green gate is an assumption. <tspan fill="{p['muted']}" font-size="15.5" font-weight="450">Plant 264 real Python bug classes and score every catch.</tspan></text>
+  <text x="30" y="70" fill="{p['title']}" font-family="{FONT_SANS}" font-size="22" font-weight="750">A green gate is an assumption. <tspan fill="{p['muted']}" font-size="15.5" font-weight="450">Plant 264 Python defect seeds and score every catch.</tspan></text>
 
   <rect x="28" y="96" width="318" height="232" rx="14" fill="{p['surface']}" stroke="{p['stroke']}" stroke-width="1.4"/>
   <text x="46" y="122" fill="{p['amber_ink']}" font-family="{FONT_MONO}" font-size="11" font-weight="700">01  AST DEFECT INJECTION</text>
@@ -186,7 +187,7 @@ def render_how_it_works_svg(mode: str) -> str:
   <title>How canaryfield plants defects into scratch copies or branches and scores CI gates</title>
   <rect width="960" height="408" rx="20" fill="{p['bg0']}" stroke="{p['frame']}" stroke-width="1.5"/>
   <text x="30" y="42" fill="{p['accent']}" font-family="{FONT_MONO}" font-size="11.5" font-weight="700" letter-spacing="1.2">ARCHITECTURE PIPELINE  /  CANARYFIELD</text>
-  <text x="30" y="72" fill="{p['title']}" font-family="{FONT_SANS}" font-size="22" font-weight="750">Does the harness catch planted defects?  <tspan fill="{p['muted']}" font-size="14.5" font-weight="450">264 defect classes across isolated scratch trees.</tspan></text>
+  <text x="30" y="72" fill="{p['title']}" font-family="{FONT_SANS}" font-size="22" font-weight="750">Does the harness catch planted defects?  <tspan fill="{p['muted']}" font-size="14.5" font-weight="450">264 defect seeds across isolated scratch trees.</tspan></text>
 
   <rect x="28" y="104" width="214" height="228" rx="14" fill="{p['surface']}" stroke="{p['stroke']}" stroke-width="1.5"/>
   <rect x="46" y="122" width="42" height="26" rx="8" fill="{p['amber_bg']}" stroke="{p['accent']}" stroke-width="1.2"/>
@@ -233,7 +234,7 @@ def render_gate_truth_arc_svg(mode: str) -> str:
         ("02", "finaltree", "What did it run on?", ["Verifies the exact", "tree CI evaluated", "vs merged"], False),
         ("03", "blindgate", "What did it read?", ["Diffs strace file", "reads against", "claimed surfaces"], False),
         ("04", "ostensible", "Can the test fail?", ["Scans mock", "tautologies and", "runs 4-family", "mutants"], False),
-        ("05", "canaryfield", "Does CI catch bugs?", ["Plants 264 defect", "classes to score", "gate catch rates"], True),
+        ("05", "canaryfield", "Does CI catch bugs?", ["Plants 264 defect", "seeds to score", "gate catch rates"], True),
         ("06", "greenharvest", "Does it earn runtime?", ["Weighs marginal", "catch value per", "second of CI time"], False),
     ]
     blocks = []
@@ -274,7 +275,7 @@ def render_gate_truth_arc_svg(mode: str) -> str:
 
 def render_social_card_svg() -> str:
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="canaryfield social card">
-  <title>canaryfield {VERSION_TAG} - Plant 264 real defect classes and score your CI gates</title>
+  <title>canaryfield {VERSION_TAG} - Plant 264 defect seeds and score your CI gates</title>
   <defs>
     <radialGradient id="sc-glow" cx="24%" cy="34%" r="58%">
       <stop offset="0%" stop-color="#2b1e08"/>
@@ -299,7 +300,7 @@ def render_social_card_svg() -> str:
   </g>
 
   <text x="152" y="236" fill="#f8fafc" font-family="{FONT_SANS}" font-size="68" font-weight="800" letter-spacing="-1.6">canaryfield</text>
-  <text x="58" y="308" fill="#f8fafc" font-family="{FONT_SANS}" font-size="34" font-weight="750">Plant 264 real defect classes</text>
+  <text x="58" y="308" fill="#f8fafc" font-family="{FONT_SANS}" font-size="34" font-weight="750">Plant 264 defect seeds</text>
   <text x="58" y="350" fill="#f8fafc" font-family="{FONT_SANS}" font-size="34" font-weight="750">and score every CI gate</text>
   <text x="58" y="400" fill="#9ca3af" font-family="{FONT_SANS}" font-size="20">Inject AST mutations into isolated scratch copies or branches,</text>
   <text x="58" y="429" fill="#9ca3af" font-family="{FONT_SANS}" font-size="20">expose blind spots across tests, linters, and hooks.</text>
@@ -381,18 +382,20 @@ def chrome_render_svg_to_png(svg_path: Path, png_path: Path, width: int, height:
     assert (got_w, got_h) == (width, height), f"expected {width}x{height}, got {got_w}x{got_h}"
 
 
-def resolve_pytest_bin_dir() -> str:
-    candidates = []
+def resolve_pytest_executable() -> str:
+    candidates: list[str] = []
     if os.environ.get("CANARYFIELD_PYTHON"):
-        candidates.append(Path(os.environ["CANARYFIELD_PYTHON"]))
-    for cand in (
-        shutil.which("python3"),
-        "/Users/david/.pyenv/shims/python3",
-        "/opt/homebrew/bin/python3",
-    ):
-        if cand:
-            candidates.append(Path(cand))
-    for py in candidates:
+        candidates.append(os.environ["CANARYFIELD_PYTHON"])
+    for name in ("python3", "python"):
+        found = shutil.which(name)
+        if found:
+            candidates.append(found)
+    seen: set[str] = set()
+    for raw in candidates:
+        if not raw or raw in seen:
+            continue
+        seen.add(raw)
+        py = Path(raw)
         if not py.exists():
             continue
         probe = subprocess.run(
@@ -402,15 +405,15 @@ def resolve_pytest_bin_dir() -> str:
         )
         if probe.returncode == 0:
             real_py = probe.stdout.strip()
-            return str(Path(real_py).parent) if real_py else str(py.parent)
-    raise RuntimeError("No python3 interpreter with pytest installed was found")
+            return real_py if real_py else str(py)
+    raise RuntimeError("No python interpreter with pytest installed was found (set CANARYFIELD_PYTHON)")
 
 
 def build_real_demo_cast(binary: Path, scratch: Path) -> Path:
     """Run real canaryfield commands against examples/demo-project to produce an authentic asciinema v2 cast."""
-    py_bin_dir = resolve_pytest_bin_dir()
+    py_exe = resolve_pytest_executable()
+    py_cmd = shlex.quote(py_exe)
     run_env = os.environ.copy()
-    run_env["PATH"] = f"{py_bin_dir}:{run_env.get('PATH', '')}"
 
     def run_cli(args: list[str]) -> tuple[int, str]:
         proc = subprocess.run(
@@ -422,27 +425,34 @@ def build_real_demo_cast(binary: Path, scratch: Path) -> Path:
         )
         return proc.returncode, (proc.stdout or proc.stderr).rstrip()
 
-    _, ver_out = run_cli(["--version"])
-    _, txt_out = run_cli([
+    ver_rc, ver_out = run_cli(["--version"])
+    assert ver_rc == 0 and ver_out == f"canaryfield {VERSION}", (
+        f"stale or mismatched release binary version: rc={ver_rc} out={ver_out!r}"
+    )
+    txt_rc, txt_out = run_cli([
         "--target", "examples/demo-project",
-        "--gate", "tests=python3 -m pytest -q",
-        "--gate", "compile=python3 -m py_compile sample.py",
+        "--gate", f"tests={py_cmd} -m pytest -q",
+        "--gate", f"compile={py_cmd} -m py_compile sample.py",
         "--jobs", "4",
         "--timeout", "10",
     ])
-    assert "clean exit for gate tests is 0" in txt_out, f"broken baseline in txt_out:\n{txt_out[:400]}"
-    assert "caught 28  waved-through 12" in txt_out, f"unexpected summary in txt_out:\n{txt_out[-400:]}"
+    assert txt_rc == 0, f"expected 0 exit from demo sweep, got {txt_rc}"
+    assert "clean exit for gate tests is 0" in txt_out, f"broken tests baseline in txt_out:\n{txt_out[:400]}"
+    assert "clean exit for gate compile is 0" in txt_out, f"broken compile baseline in txt_out:\n{txt_out[:400]}"
+    assert "caught 28  waved-through 12" in txt_out, f"unexpected tests summary in txt_out:\n{txt_out[-400:]}"
+    assert "compile  caught 0  waved-through 40" in txt_out, f"unexpected compile summary in txt_out:\n{txt_out[-400:]}"
 
     chk_code, _ = run_cli([
         "--check",
         "--target", "examples/demo-project",
-        "--gate", "tests=python3 -m pytest -q",
-        "--gate", "compile=python3 -m py_compile sample.py",
+        "--gate", f"tests={py_cmd} -m pytest -q",
+        "--gate", f"compile={py_cmd} -m py_compile sample.py",
         "--jobs", "4",
         "--timeout", "10",
     ])
     assert chk_code == 1, f"expected --check exit 1, got {chk_code}"
-    _, cls_out = run_cli(["--list-classes"])
+    cls_rc, cls_out = run_cli(["--list-classes"])
+    assert cls_rc == 0, f"--list-classes failed with exit {cls_rc}"
 
     events: list[list[object]] = []
     t = 0.0
@@ -493,7 +503,7 @@ def build_real_demo_cast(binary: Path, scratch: Path) -> Path:
     emit("\r\n", 1.6)
 
     type_cmd('canaryfield --check --target examples/demo-project --gate "tests=python3 -m pytest -q" --gate "compile=python3 -m py_compile sample.py" --jobs 4 > /dev/null; echo "exit $?"')
-    emit(f"\x1b[1;31mexit {chk_code}\x1b[0m  \x1b[33m# 12 real defect classes waved through tests (40 through compile)\x1b[0m\r\n\r\n", 1.7)
+    emit(f"\x1b[1;31mexit {chk_code}\x1b[0m  \x1b[33m# 12 defect seeds waved through tests (40 through compile)\x1b[0m\r\n\r\n", 1.7)
 
     type_cmd("canaryfield --list-classes | head -n 6")
     for ln in cls_out.splitlines()[:6]:
@@ -515,8 +525,8 @@ def render_demo_gif_and_poster() -> None:
     with tempfile.TemporaryDirectory(dir=REPO_ROOT) as tmpdir:
         scratch = Path(tmpdir)
         cast_path = build_real_demo_cast(binary, scratch)
-        gif_path = DOCS_MEDIA / "money-shot.gif"
-        poster_path = DOCS_MEDIA / "money-shot-poster.png"
+        scratch_gif = scratch / "money-shot.gif"
+        scratch_poster = scratch / "money-shot-poster.png"
         subprocess.run(
             [
                 agg,
@@ -529,7 +539,7 @@ def render_demo_gif_and_poster() -> None:
                 "--rows",
                 "34",
                 str(cast_path),
-                str(gif_path),
+                str(scratch_gif),
             ],
             check=True,
         )
@@ -540,7 +550,7 @@ def render_demo_gif_and_poster() -> None:
                 ffmpeg,
                 "-y",
                 "-i",
-                str(gif_path),
+                str(scratch_gif),
                 str(frames_dir / "frame_%04d.png"),
             ],
             check=True,
@@ -550,9 +560,11 @@ def render_demo_gif_and_poster() -> None:
         all_frames = sorted(frames_dir.glob("frame_*.png"))
         assert all_frames, "ffmpeg extracted zero frames from money-shot.gif"
         mid_idx = max(0, int(len(all_frames) * 0.72))
-        shutil.copyfile(all_frames[mid_idx], poster_path)
-        assert gif_path.stat().st_size < 2_500_000, f"money-shot.gif too large: {gif_path.stat().st_size}"
-        png_dimensions(poster_path)
+        shutil.copyfile(all_frames[mid_idx], scratch_poster)
+        assert scratch_gif.stat().st_size < 2_500_000, f"money-shot.gif too large: {scratch_gif.stat().st_size}"
+        png_dimensions(scratch_poster)
+        shutil.copyfile(scratch_gif, DOCS_MEDIA / "money-shot.gif")
+        shutil.copyfile(scratch_poster, DOCS_MEDIA / "money-shot-poster.png")
 
 
 def generated_svgs() -> dict[Path, str]:

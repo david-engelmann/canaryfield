@@ -18,4 +18,4 @@ Contributors and maintainers pledge to make participation in the `canaryfield` c
 
 ## Enforcement
 
-Report unacceptable behavior privately through the repository owner's contact channels or GitHub Security Advisories at `https://github.com/david-engelmann/canaryfield/security/advisories/new`.
+Report unacceptable behavior privately to the repository owner through the private contact channels listed on the owner's GitHub profile (`https://github.com/david-engelmann`). Keep GitHub Security Advisories (`https://github.com/david-engelmann/canaryfield/security/advisories/new`) strictly for security vulnerability reports.

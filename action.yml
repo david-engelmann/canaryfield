@@ -145,6 +145,7 @@ runs:
         echo "exit_code=$STATUS" >> "$GITHUB_OUTPUT"
         echo "json_report=$JSON_PATH" >> "$GITHUB_OUTPUT"
 
+        set +e
         SUMMARY_TEXT="$(python3 -I - "$JSON_PATH" "$STATUS" "$INPUT_SUMMARY" <<'PY'
         import json, os, sys
         json_path, status_str, write_summary = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -164,26 +165,30 @@ runs:
 
             gates = data.get("gates", [])
             rows = data.get("rows", [])
+            timed_out_counts = {
+                gate: sum(1 for r in rows if r.get("gates", {}).get(gate) == "timed-out")
+                for gate in gates
+            }
             with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
                 fh.write("### Canaryfield Catch Matrix\n\n")
-                fh.write("| Gate | Caught | Waved Through | Not Applicable | Gate Broken |\n")
-                fh.write("| --- | ---: | ---: | ---: | ---: |\n")
+                fh.write("| Gate | Caught | Waved Through | Timed Out | Not Applicable | Gate Broken |\n")
+                fh.write("| --- | ---: | ---: | ---: | ---: | ---: |\n")
                 for gate in gates:
                     c = summary.get(gate, {})
                     fh.write(
-                        f"| `{md_cell(gate)}` | {c.get('caught', 0)} | {c.get('waved-through', 0)} | {c.get('not-applicable', 0)} | {c.get('gate-broken', 0)} |\n"
+                        f"| `{md_cell(gate)}` | {c.get('caught', 0)} | {c.get('waved-through', 0)} | {timed_out_counts.get(gate, 0)} | {c.get('not-applicable', 0)} | {c.get('gate-broken', 0)} |\n"
                     )
-                waved_rows = [
+                flagged_rows = [
                     r for r in rows
-                    if any(v == "waved-through" for v in r.get("gates", {}).values())
+                    if any(v in ("waved-through", "timed-out", "gate-broken") for v in r.get("gates", {}).values())
                 ]
-                if waved_rows:
-                    fh.write("\n#### Waved-Through Defect Seeds (Top 25)\n\n")
+                if flagged_rows:
+                    fh.write("\n#### Uncaught, Timed-Out, or Broken Seed Evaluations (Top 25)\n\n")
                     header = "| Seed | Defect Class | Name | Planted File | " + " | ".join(f"`{md_cell(g)}`" for g in gates) + " |\n"
                     sep = "| --- | --- | --- | --- | " + " | ".join("---" for _ in gates) + " |\n"
                     fh.write(header)
                     fh.write(sep)
-                    for r in waved_rows[:25]:
+                    for r in flagged_rows[:25]:
                         cells = " | ".join(md_cell(r.get("gates", {}).get(g, "")) for g in gates)
                         pf = md_cell(r.get("planted_file") or "none")
                         fh.write(
@@ -192,6 +197,12 @@ runs:
                 fh.write(f"\nTarget unchanged: `{data.get('target_unchanged')}` | Exit code: `{status_str}`\n")
         PY
         )"
+        SUMMARY_RC=$?
+        set -e
+        if [ "$SUMMARY_RC" -ne 0 ] || [ -z "$SUMMARY_TEXT" ]; then
+          echo "warning: canaryfield action could not write GITHUB_STEP_SUMMARY (exit $SUMMARY_RC)" >&2
+          SUMMARY_TEXT="sweep exit $STATUS"
+        fi
         echo "catch_summary=$SUMMARY_TEXT" >> "$GITHUB_OUTPUT"
         if [ "$STATUS" -ne 0 ]; then
           exit "$STATUS"

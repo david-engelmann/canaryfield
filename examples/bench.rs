@@ -81,6 +81,15 @@ fn main() {
         let start = Instant::now();
         let res = run_with_options(&req, &opts).expect("sweep runs");
         let elapsed_s = start.elapsed().as_secs_f64();
+        let clean_ok = res
+            .get("clean_exits")
+            .and_then(|c| c.get("noop"))
+            .and_then(|v| match v {
+                canaryfield::JsonValue::Int(s) => Some(s == "0"),
+                _ => None,
+            })
+            .unwrap_or(false);
+        assert!(clean_ok, "benchmark noop baseline failed for jobs={jobs}");
         let unchanged = res
             .get("target_unchanged")
             .and_then(|v| match v {
@@ -88,11 +97,34 @@ fn main() {
                 _ => None,
             })
             .unwrap_or(false);
+        assert!(
+            unchanged,
+            "target tree changed during benchmark sweep for jobs={jobs}"
+        );
+        let rows = match res.get("rows") {
+            Some(canaryfield::JsonValue::Array(items)) => items,
+            other => panic!("expected rows array in benchmark output: {other:?}"),
+        };
+        let mut sweep_applicable = 0usize;
+        for row in rows {
+            let verdict = row
+                .get("gates")
+                .and_then(|g| g.get("noop"))
+                .and_then(canaryfield::JsonValue::as_str)
+                .unwrap_or("");
+            if verdict != "not-applicable" {
+                assert_eq!(
+                    verdict, "waved-through",
+                    "incomplete or failed benchmark cell for jobs={jobs}: {verdict}"
+                );
+                sweep_applicable += 1;
+            }
+        }
         println!(
             "copy_sweep_jobs_{:<3} seeds={:<6} applicable={:<4} elapsed_s={:>6.3}  target_unchanged={}",
             jobs,
             SEEDS.len(),
-            warm_scan.len(),
+            sweep_applicable,
             elapsed_s,
             unchanged
         );

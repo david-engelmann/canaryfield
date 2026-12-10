@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="canaryfield social card">
-  <title>canaryfield v0.62.0 - Plant 264 real defect classes and score your CI gates</title>
+  <title>canaryfield v0.62.0 - Plant 264 defect seeds and score your CI gates</title>
   <defs>
     <radialGradient id="sc-glow" cx="24%" cy="34%" r="58%">
       <stop offset="0%" stop-color="#2b1e08"/>
@@ -24,7 +24,7 @@
   </g>
 
   <text x="152" y="236" fill="#f8fafc" font-family="'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="68" font-weight="800" letter-spacing="-1.6">canaryfield</text>
-  <text x="58" y="308" fill="#f8fafc" font-family="'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="34" font-weight="750">Plant 264 real defect classes</text>
+  <text x="58" y="308" fill="#f8fafc" font-family="'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="34" font-weight="750">Plant 264 defect seeds</text>
   <text x="58" y="350" fill="#f8fafc" font-family="'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="34" font-weight="750">and score every CI gate</text>
   <text x="58" y="400" fill="#9ca3af" font-family="'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20">Inject AST mutations into isolated scratch copies or branches,</text>
   <text x="58" y="429" fill="#9ca3af" font-family="'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20">expose blind spots across tests, linters, and hooks.</text>

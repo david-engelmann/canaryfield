@@ -7,7 +7,7 @@
   </a>
 </p>
 
-<h3 align="center">Plant 264 real defect classes into scratch copies and score which CI gates catch each one.</h3>
+<h3 align="center">Plant 264 defect seeds into scratch copies and score which CI gates catch each one.</h3>
 
 <p align="center">A gate's catch rate is usually an assumption because nothing continuously sends known bad changes through your pipeline to check whether CI refuses them. <code>canaryfield</code> plants structural Python defects from a 264-seed registry into isolated scratch copies or throwaway git branches, runs tests, linters, typecheckers, and review hooks side by side, and scores every gate catch and every blind spot.</p>
 
@@ -115,7 +115,7 @@ A gate's catch rate is usually an assumption, because nothing continuously plant
 
 | Area | In scope | Out of scope |
 | --- | --- | --- |
-| Seed registry | 264 prefix-pinned Python 3.12 AST defect classes across `canaryfield-seeds/1` through `canaryfield-seeds/64` | Non-Python target languages or runtime chaos injection |
+| Seed registry | 264 prefix-pinned Python 3.12 AST defect seeds (spanning 33 distinct defect classes) across `canaryfield-seeds/1` through `canaryfield-seeds/64` | Non-Python target languages or runtime chaos injection |
 | Isolation | Parallel temporary scratch copies (`--plant copy`, `--jobs N`) or throwaway branches (`--plant git-branches`), skipping `.venv`, `venv`, `node_modules`, and caches | Mutating `--target` in place (`target_unchanged` SHA-256 check fails at exit `3` if anything shifts) |
 | Gate evaluation | Repeatable `--gate NAME=COMMAND` runners (tests, linters, typecheckers, hooks) with clean baseline verification, bounded stderr excerpts, and Unix process-group timeouts | Rewriting your test suite or judging whether individual unit tests are tautological (`ostensible`) |
 | Verdicts and discovery | `caught`, `waved-through`, `not-applicable`, `gate-broken`, `timed-out`, text and `--json` reports, `--check` CI gating, `--list-seeds`, `--list-classes` | Deciding which tests earn their CI runtime (`greenharvest`) or whether checks ran at all (`stillgate`) |
@@ -155,7 +155,7 @@ From a local checkout, `cargo build --release --locked` leaves the binary at `ta
 
 ## GitHub Action and Scheduled Canary Runs
 
-Wire `canaryfield` directly into GitHub Actions with `david-engelmann/canaryfield@v0.62.0` (`action.yml`), which installs the SHA-256-verified release binary, runs all configured gates in parallel, writes a Markdown catch matrix to `$GITHUB_STEP_SUMMARY`, and exits `1` under `check: "true"` when blind spots appear.
+Wire `canaryfield` directly into GitHub Actions with `david-engelmann/canaryfield@v0.62.0` (`action.yml`), which installs the SHA-256-verified release binary, evaluates seed plantings in parallel across all configured gates, writes a Markdown catch matrix to `$GITHUB_STEP_SUMMARY`, and exits `1` under `check: "true"` when blind spots appear.
 
 ```yaml
 - name: Audit CI gates against planted defects
@@ -175,14 +175,14 @@ See [GitHub Actions and CI](https://github.com/david-engelmann/canaryfield/blob/
 
 ## Benchmarks and Verification
 
-Measured with `cargo run --release --locked --example bench` at `v0.62.0` on Apple Silicon over `examples/demo-project/sample.py` and the full 264-seed registry.
+Measured with `cargo run --release --locked --example bench` (`v0.62.0`, `aarch64-apple-darwin`, `--release --locked`) over `examples/demo-project/sample.py` and the full 264-seed registry with verified baseline and no-op `waved-through` assertions.
 
 | Workload | Input shape | Measured output |
 | --- | --- | --- |
-| `write_seed_pack` | Serialize `canaryfield-seeds/64` (`78,138` bytes) | `0.411 ms/run` |
-| `scan_source_str` | Pure-memory 264-seed AST scan (`40` applicable plantings) | `218.47 ms/run` (`1,208 seeds/sec`) |
-| `copy_sweep_jobs_1` | End-to-end 264-seed copy sweep (`--jobs 1`) | `2.522 s` (`target_unchanged=true`) |
-| `copy_sweep_jobs_4` | End-to-end 264-seed copy sweep (`--jobs 4`) | `0.927 s` (`target_unchanged=true`, 2.7x faster) |
+| `write_seed_pack` | Serialize `canaryfield-seeds/64` (`78,138` bytes, 50 iters) | `0.905 ms/run` (`0.735 ms/run` repeat) |
+| `scan_source_str` | Pure-memory 264-seed AST scan (`40` applicable plantings) | `483.00 ms/run` (`547 seeds/sec`) |
+| `copy_sweep_jobs_1` | End-to-end 264-seed copy sweep (`--jobs 1`, `true` gate) | `3.857 s` (`target_unchanged=true`) |
+| `copy_sweep_jobs_4` | End-to-end 264-seed copy sweep (`--jobs 4`, `true` gate) | `1.378 s` (`2.80x` single-worker / 4-worker no-op ratio) |
 
 Run the full local verification suite from a clean checkout.
 
@@ -210,7 +210,7 @@ cargo package --locked
 | [finaltree](https://github.com/david-engelmann/finaltree) | What tree did CI actually evaluate? | Commit and tree lineage across merge queues |
 | [blindgate](https://github.com/david-engelmann/blindgate) | What files did the gate actually read? | Linux `strace` descriptor and path reconstruction |
 | [ostensible](https://github.com/david-engelmann/ostensible) | Can the test actually fail? | Static tautology scan and 4-family `pytest` mutants |
-| [canaryfield](https://github.com/david-engelmann/canaryfield) | Does the harness catch planted defects? | 264 seeded Python defect classes across real gates |
+| [canaryfield](https://github.com/david-engelmann/canaryfield) | Does the harness catch planted defects? | 264 seeded Python defects across 33 defect classes evaluated against real gates |
 | [greenharvest](https://github.com/david-engelmann/greenharvest) | Which tests earn their CI runtime? | Exact rational catch value per second of execution |
 
 ## Documentation

@@ -163,6 +163,17 @@ if '9.9.9' in pathlib.Path('mod.py').read_text():
             alive = false;
             break;
         }
+        let ps_out = Command::new("ps")
+            .args(["-o", "stat=", "-p", &grandchild_pid.to_string()])
+            .output();
+        if let Ok(out) = ps_out {
+            let stat = String::from_utf8_lossy(&out.stdout);
+            let trimmed = stat.trim();
+            if trimmed.is_empty() || trimmed.starts_with('Z') {
+                alive = false;
+                break;
+            }
+        }
         std::thread::sleep(std::time::Duration::from_millis(50));
     }
     if alive {
@@ -216,6 +227,112 @@ fn test_baseline_failure_captures_bounded_stderr_without_pipe_deadlock() {
     assert_eq!(
         doc.get("clean_exits").and_then(|c| c.get("broken")),
         Some(&JsonValue::Int("42".to_string()))
+    );
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[cfg(unix)]
+#[test]
+fn test_baseline_exit_does_not_hang_when_descendant_holds_stderr_open() {
+    let dir = scratch("stderr-descendant");
+    let proj = dir.join("proj");
+    let pid_file = dir.join("bg.pid");
+    fs::create_dir_all(&proj).unwrap();
+    fs::write(proj.join("mod.py"), "VERSION = '1.0.0'\n").unwrap();
+
+    let gate_py = dir.join("spawn_stderr.py");
+    let script = r#"import pathlib, subprocess, sys
+sys.stderr.write('BASELINE_DESCENDANT_WARN\n')
+sys.stderr.flush()
+p = subprocess.Popen(['sleep', '20'])
+pathlib.Path(r'{PID_FILE}').write_text(str(p.pid))
+raise SystemExit(1)
+"#
+    .replace("{PID_FILE}", &pid_file.display().to_string());
+    fs::write(&gate_py, script).unwrap();
+    let gate = format!("lingering={} {}", py(), gate_py.display());
+
+    let start = std::time::Instant::now();
+    let out = Command::new(bin())
+        .args([
+            "--target",
+            proj.to_str().unwrap(),
+            "--gate",
+            &gate,
+            "--seed",
+            "seed-00",
+            "--timeout",
+            "10",
+            "--json",
+        ])
+        .output()
+        .expect("canaryfield runs");
+    let elapsed = start.elapsed();
+
+    if let Ok(pid_text) = fs::read_to_string(&pid_file) {
+        if let Ok(pid) = pid_text.trim().parse::<i32>() {
+            let _ = Command::new("kill")
+                .args(["-KILL", &pid.to_string()])
+                .status();
+        }
+    }
+
+    assert_eq!(out.status.code(), Some(0));
+    assert!(
+        elapsed.as_secs_f64() < 5.0,
+        "baseline stderr reader hung on descendant holding stderr open ({elapsed:?})"
+    );
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.contains("BASELINE_DESCENDANT_WARN"),
+        "expected excerpt from baseline gate even when descendant kept stderr open, got: {stderr}"
+    );
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn test_scan_source_str_skips_per_seed_render_refusal_without_discarding_earlier_previews() {
+    let terms = vec!["x"; 350].join(" + ");
+    let source = format!("def f():\n    return {terms}\n");
+    let previews = scan_source_str(&source).expect("scan recovers past per-seed render refusals");
+    assert!(
+        previews.iter().any(|p| p.id == "seed-01"),
+        "expected valid seed-01 preview to survive later seed render refusals"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn test_repeated_gate_names_pair_distinct_baseline_stderr_excerpts() {
+    let dir = scratch("repeated-gate-stderr");
+    let proj = dir.join("proj");
+    fs::create_dir_all(&proj).unwrap();
+    fs::write(proj.join("mod.py"), "VERSION = '1.0.0'\n").unwrap();
+
+    let out = Command::new(bin())
+        .args([
+            "--target",
+            proj.to_str().unwrap(),
+            "--gate",
+            "same=echo FIRST >&2; exit 1",
+            "--gate",
+            "same=echo SECOND >&2; exit 2",
+            "--seed",
+            "seed-00",
+            "--json",
+        ])
+        .output()
+        .expect("canaryfield runs");
+    assert_eq!(out.status.code(), Some(0));
+
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.contains("gate same exited 1") && stderr.contains("(FIRST)"),
+        "expected FIRST paired with exited 1, got: {stderr}"
+    );
+    assert!(
+        stderr.contains("gate same exited 2") && stderr.contains("(SECOND)"),
+        "expected SECOND paired with exited 2, got: {stderr}"
     );
     let _ = fs::remove_dir_all(&dir);
 }
