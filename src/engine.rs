@@ -354,11 +354,23 @@ fn carry_permissions(source: &Path, destination: &Path) -> Result<(), String> {
 struct GateRun {
     exit: i32,
     timed_out: bool,
+    stderr_excerpt: Option<String>,
 }
 
-/// Run one gate through the shell in the named directory with
-/// its output discarded, answering its outcome.
-fn run_gate(command: &str, cwd: &Path, timeout: f64) -> GateRun {
+fn first_concise_stderr_line(bytes: &[u8]) -> Option<String> {
+    let text = String::from_utf8_lossy(bytes);
+    let line = text.lines().map(str::trim).find(|line| !line.is_empty())?;
+    let mut clipped = String::new();
+    for ch in line.chars().take(200) {
+        clipped.push(ch);
+    }
+    Some(clipped)
+}
+
+/// Run one gate through the shell in the named directory,
+/// optionally capturing a bounded stderr excerpt for baseline
+/// diagnostics, answering its outcome.
+fn run_gate(command: &str, cwd: &Path, timeout: f64, capture_stderr: bool) -> GateRun {
     #[cfg(windows)]
     let mut proc_cmd = {
         use std::os::windows::process::CommandExt;
@@ -375,10 +387,20 @@ fn run_gate(command: &str, cwd: &Path, timeout: f64) -> GateRun {
         c.arg("-c").arg(command);
         c
     };
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        proc_cmd.process_group(0);
+    }
+    let stderr_mode = if capture_stderr {
+        Stdio::piped()
+    } else {
+        Stdio::null()
+    };
     let spawned = proc_cmd
         .current_dir(cwd)
         .stdout(Stdio::null())
-        .stderr(Stdio::null())
+        .stderr(stderr_mode)
         .spawn();
     let mut child = match spawned {
         Ok(child) => child,
@@ -386,52 +408,73 @@ fn run_gate(command: &str, cwd: &Path, timeout: f64) -> GateRun {
             return GateRun {
                 exit: -1,
                 timed_out: false,
+                stderr_excerpt: None,
             }
         }
     };
+    let stderr_handle = child.stderr.take().map(|mut pipe| {
+        std::thread::spawn(move || {
+            use std::io::Read;
+            let mut captured = Vec::new();
+            let mut chunk = [0u8; 1024];
+            loop {
+                match pipe.read(&mut chunk) {
+                    Ok(0) | Err(_) => break,
+                    Ok(read) => {
+                        if captured.len() < 4096 {
+                            let room = 4096 - captured.len();
+                            let take = read.min(room);
+                            captured.extend_from_slice(&chunk[..take]);
+                        }
+                    }
+                }
+            }
+            captured
+        })
+    });
     let deadline = Instant::now() + Duration::from_secs_f64(timeout.max(0.0));
-    loop {
+    let (exit, timed_out) = loop {
         match child.try_wait() {
             Ok(Some(status)) => {
                 if let Some(code) = status.code() {
-                    return GateRun {
-                        exit: code,
-                        timed_out: false,
-                    };
+                    break (code, false);
                 }
                 #[cfg(unix)]
                 {
                     use std::os::unix::process::ExitStatusExt;
                     if let Some(signal) = status.signal() {
-                        return GateRun {
-                            exit: -signal,
-                            timed_out: false,
-                        };
+                        break (-signal, false);
                     }
                 }
-                return GateRun {
-                    exit: -1,
-                    timed_out: false,
-                };
+                break (-1, false);
             }
             Ok(None) => {
                 if Instant::now() >= deadline {
+                    #[cfg(unix)]
+                    {
+                        let pgid = format!("-{}", child.id());
+                        let _ = Command::new("kill")
+                            .args(["-KILL", &pgid])
+                            .stdout(Stdio::null())
+                            .stderr(Stdio::null())
+                            .status();
+                    }
                     let _ = child.kill();
                     let _ = child.wait();
-                    return GateRun {
-                        exit: -1,
-                        timed_out: true,
-                    };
+                    break (-1, true);
                 }
                 std::thread::sleep(Duration::from_millis(5));
             }
-            Err(_) => {
-                return GateRun {
-                    exit: -1,
-                    timed_out: false,
-                }
-            }
+            Err(_) => break (-1, false),
         }
+    };
+    let stderr_excerpt = stderr_handle
+        .and_then(|handle| handle.join().ok())
+        .and_then(|bytes| first_concise_stderr_line(&bytes));
+    GateRun {
+        exit,
+        timed_out,
+        stderr_excerpt,
     }
 }
 
@@ -576,7 +619,7 @@ fn run_gates_for_rows(
             cells.push((name.clone(), GATE_BROKEN.to_string()));
             continue;
         }
-        let outcome = run_gate(command, cwd, timeout);
+        let outcome = run_gate(command, cwd, timeout, false);
         planted_exits.push((name.clone(), outcome.exit));
         cells.push((
             name.clone(),
@@ -592,11 +635,24 @@ fn run_gates_for_rows(
     (planted_exits, cells)
 }
 
-fn clean_exits_for(gates: &[(String, String)], cwd: &Path, timeout: f64) -> Vec<(String, i32)> {
-    gates
-        .iter()
-        .map(|(name, command)| (name.clone(), run_gate(command, cwd, timeout).exit))
-        .collect()
+struct CleanBaseline {
+    exits: Vec<(String, i32)>,
+    stderr: Vec<(String, String)>,
+}
+
+fn clean_exits_for(gates: &[(String, String)], cwd: &Path, timeout: f64) -> CleanBaseline {
+    let mut exits = Vec::with_capacity(gates.len());
+    let mut stderr = Vec::new();
+    for (name, command) in gates {
+        let outcome = run_gate(command, cwd, timeout, true);
+        if outcome.exit != 0 {
+            if let Some(excerpt) = outcome.stderr_excerpt {
+                stderr.push((name.clone(), excerpt));
+            }
+        }
+        exits.push((name.clone(), outcome.exit));
+    }
+    CleanBaseline { exits, stderr }
 }
 
 const GIT_IDENTITY: [(&str, &str); 4] = [
@@ -699,6 +755,7 @@ fn restore_checkout(clone: &Path, base: &str) -> Result<(), String> {
 
 struct RunOutcome {
     clean_exits: Vec<(String, i32)>,
+    baseline_stderr: Vec<(String, String)>,
     rows: Vec<JsonValue>,
     skipped: Vec<String>,
     git_mode: bool,
@@ -753,7 +810,10 @@ fn run_copy(
             request.gates.len()
         );
     }
-    let clean_exits = clean_exits_for(&request.gates, &clean, request.timeout);
+    let CleanBaseline {
+        exits: clean_exits,
+        stderr: baseline_stderr,
+    } = clean_exits_for(&request.gates, &clean, request.timeout);
     if !request.keep_scratch {
         let _ = std::fs::remove_dir_all(&clean);
     }
@@ -792,6 +852,7 @@ fn run_copy(
         }
         return Ok(RunOutcome {
             clean_exits,
+            baseline_stderr,
             rows,
             skipped,
             git_mode: false,
@@ -862,6 +923,7 @@ fn run_copy(
     }
     Ok(RunOutcome {
         clean_exits,
+        baseline_stderr,
         rows,
         skipped,
         git_mode: false,
@@ -926,7 +988,10 @@ fn run_git(
         ));
     }
     let base = git(&clone, &["rev-parse", "HEAD"])?;
-    let clean_exits = clean_exits_for(&request.gates, &clone, request.timeout);
+    let CleanBaseline {
+        exits: clean_exits,
+        stderr: baseline_stderr,
+    } = clean_exits_for(&request.gates, &clone, request.timeout);
     let mut rows = Vec::new();
     let mut skipped: Vec<String> = Vec::new();
     for (idx, seed) in seeds.iter().enumerate() {
@@ -984,6 +1049,7 @@ fn run_git(
     restore_checkout(&clone, &base)?;
     Ok(RunOutcome {
         clean_exits,
+        baseline_stderr,
         rows,
         skipped,
         git_mode: true,
@@ -1018,6 +1084,14 @@ fn fresh_temp_root() -> Result<PathBuf, String> {
     Err("no fresh temporary directory could be created".into())
 }
 
+/// Result document paired with bounded baseline stderr excerpts
+/// captured when any baseline gate exited non-zero.
+#[derive(Debug, Clone)]
+pub struct RunDiagnostics {
+    pub result: JsonValue,
+    pub baseline_stderr: Vec<(String, String)>,
+}
+
 /// Perform one run with default PORT7 options, answering the
 /// result document or the refusal's wording.
 pub fn run(request: &RunRequest) -> Result<JsonValue, String> {
@@ -1027,6 +1101,15 @@ pub fn run(request: &RunRequest) -> Result<JsonValue, String> {
 /// Perform one run with explicit PORT7 filters, worker pool size,
 /// and terminal progress switches.
 pub fn run_with_options(request: &RunRequest, options: &RunOptions) -> Result<JsonValue, String> {
+    run_with_diagnostics(request, options).map(|diag| diag.result)
+}
+
+/// Perform one run with explicit PORT7 options and return both the
+/// schema-stable JSON result and any baseline failure stderr excerpts.
+pub fn run_with_diagnostics(
+    request: &RunRequest,
+    options: &RunOptions,
+) -> Result<RunDiagnostics, String> {
     let target_text = normalize_path(&request.target);
     let target = PathBuf::from(&target_text);
     if !target.is_dir() {
@@ -1109,7 +1192,10 @@ pub fn run_with_options(request: &RunRequest, options: &RunOptions) -> Result<Js
             }
             with_rows.push(pair);
         }
-        Ok(JsonValue::Object(with_rows))
+        Ok(RunDiagnostics {
+            result: JsonValue::Object(with_rows),
+            baseline_stderr: outcome.baseline_stderr,
+        })
     });
     if !request.keep_scratch {
         if created_root {

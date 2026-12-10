@@ -1,0 +1,33 @@
+{
+  "name": "canaryfield",
+  "version": "0.62.0",
+  "description": "Plant 264 real Python defect classes into isolated scratch copies or branches and score which CI gates catch each one.",
+  "author": {
+    "name": "david-engelmann",
+    "url": "https://github.com/david-engelmann"
+  },
+  "homepage": "https://david-engelmann.github.io/canaryfield/",
+  "repository": "https://github.com/david-engelmann/canaryfield",
+  "license": "MIT",
+  "keywords": ["testing", "ci", "fault-injection", "mutation-testing", "verification"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "canaryfield",
+    "shortDescription": "Plant 264 Python defect classes to score CI gates",
+    "longDescription": "Plants real structural Python defects from a 264-seed registry into isolated scratch copies or throwaway git branches, runs tests, linters, typecheckers, and review hooks side by side, and scores every gate catch and blind spot.",
+    "developerName": "david-engelmann",
+    "category": "Developer Tools",
+    "capabilities": ["Read"],
+    "websiteURL": "https://david-engelmann.github.io/canaryfield/",
+    "privacyPolicyURL": "https://github.com/david-engelmann/canaryfield/blob/main/SECURITY.md",
+    "termsOfServiceURL": "https://github.com/david-engelmann/canaryfield/blob/main/LICENSE",
+    "defaultPrompt": [
+      "Run canaryfield over this Python project with pytest and ruff gates",
+      "List the defect classes canaryfield can plant with --list-classes",
+      "Diagnose which defect seeds waved through our CI gates"
+    ],
+    "composerIcon": "./docs/media/icon.png",
+    "logo": "./docs/media/icon.png",
+    "screenshots": ["./docs/media/social-card.png"]
+  }
+}

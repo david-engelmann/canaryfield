@@ -47,11 +47,14 @@ pub mod sha256;
 pub mod xid_tables;
 
 pub use crate::engine::{
-    options_from, request_from, run, run_with_options, RunOptions, RunRequest,
+    options_from, request_from, run, run_with_diagnostics, run_with_options, RunDiagnostics,
+    RunOptions, RunRequest,
 };
 pub use crate::errors::CanaryfieldError;
 pub use crate::json::JsonValue;
-pub use crate::pyplant::{plant_seed, PlantError, IGNORED_PARTS};
+pub use crate::pyplant::{
+    plant_seed, plant_source_str, scan_source_str, PlantError, SeedPlantPreview, IGNORED_PARTS,
+};
 pub use crate::registry::{SeedMeta, SEEDS};
 pub use crate::report::{render_json, render_report, render_text};
 pub use crate::seedpack::{

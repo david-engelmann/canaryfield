@@ -1,6 +1,6 @@
 [package]
 name = "canaryfield"
-version = "0.61.0"
+version = "0.62.0"
 edition = "2021"
 rust-version = "1.80"
 description = "It plants real seeded defects into a codebase on a schedule and keeps score of which gates catch each one and which wave it through."
@@ -16,14 +16,25 @@ exclude = [
     "tools/**",
     "book/**",
     "docs/media/**",
+    "playground/**",
+    "scripts/**",
+    "packaging/**",
     "CONTRACT.md",
     "AGENTS.md",
     "CITATION.cff",
+    "ROADMAP.md",
+    "CODE_OF_CONDUCT.md",
+    "action.yml",
     ".editorconfig",
     ".gitattributes",
     ".github/**",
+    ".claude-plugin/**",
+    ".codex-plugin/**",
+    ".cursor-plugin/**",
+    "skills/**",
     "deny.toml",
     "install.sh",
+    "install.ps1",
 ]
 
 [lib]

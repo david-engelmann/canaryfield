@@ -4,15 +4,18 @@ use std::ffi::OsString;
 use std::io::{IsTerminal, Write};
 use std::path::Path;
 
-use crate::engine::{options_from, request_from, run_with_options, GATE_BROKEN, TIMED_OUT, WAVED};
-use crate::json::JsonValue;
+use crate::engine::{
+    options_from, request_from, run_with_diagnostics, GATE_BROKEN, TIMED_OUT, WAVED,
+};
+use crate::json::{dumps_indent2, JsonValue};
 use crate::pyunparse::str_repr;
+use crate::registry::SEEDS;
 use crate::report::render_report;
 use crate::{write_seed_pack, SEED_PACK_FORMAT};
 
-pub const USAGE: &str = "usage: canaryfield [-h] [-V] [--target TARGET] [--gate NAME=COMMAND]\n                   [--plant {copy,git-branches}] [--write-seed-pack PATH]\n                   [--out OUT] [--json] [--check] [--timeout TIMEOUT]\n                   [--work-root WORK_ROOT] [--keep-scratch] [--seed ID]\n                   [--defect-class CLASS] [--jobs N] [--completions SHELL]\n";
+pub const USAGE: &str = "usage: canaryfield [-h] [-V] [--target TARGET] [--gate NAME=COMMAND]\n                   [--plant {copy,git-branches}] [--write-seed-pack PATH]\n                   [--out OUT] [--json] [--check] [--timeout TIMEOUT]\n                   [--work-root WORK_ROOT] [--keep-scratch] [--seed ID]\n                   [--defect-class CLASS] [--jobs N] [--list-seeds]\n                   [--list-classes] [--completions SHELL]\n";
 
-pub const HELP: &str = "usage: canaryfield [-h] [-V] [--target TARGET] [--gate NAME=COMMAND]\n                   [--plant {copy,git-branches}] [--write-seed-pack PATH]\n                   [--out OUT] [--json] [--check] [--timeout TIMEOUT]\n                   [--work-root WORK_ROOT] [--keep-scratch] [--seed ID]\n                   [--defect-class CLASS] [--jobs N] [--completions SHELL]\n\nPlant seeded defects into scratch copies of a target tree and score which\ngates catch each one.\n\noptions:\n  -h, --help            show this help message and exit\n  -V, --version         show program's version number and exit\n  --target TARGET       target tree to copy and plant into\n  --gate NAME=COMMAND   a named gate command, repeatable\n  --plant {copy,git-branches}\n                        planting mode, copy for scratch copies or git-branches\n                        for a scratch clone\n  --write-seed-pack PATH\n                        write the canaryfield-seeds/64 seed pack to PATH and\n                        exit\n  --out OUT             directory to write catch-table.txt and catch-\n                        table.json into\n  --json                print the JSON report to stdout\n  --check               exit 1 when any gate fails baseline or any seed cell is\n                        waved-through, gate-broken, or timed-out\n  --timeout TIMEOUT     per gate run timeout in seconds\n  --work-root WORK_ROOT\n                        scratch directory root, defaults to a temp directory\n  --keep-scratch        keep the scratch copies after the run\n  --seed ID             restrict evaluation to a seed id, repeatable\n  --defect-class CLASS  restrict evaluation to a defect class, repeatable\n  --jobs N              parallel worker count in copy mode\n  --completions SHELL   print shell completion script for bash, zsh, fish, or\n                        powershell and exit\n";
+pub const HELP: &str = "usage: canaryfield [-h] [-V] [--target TARGET] [--gate NAME=COMMAND]\n                   [--plant {copy,git-branches}] [--write-seed-pack PATH]\n                   [--out OUT] [--json] [--check] [--timeout TIMEOUT]\n                   [--work-root WORK_ROOT] [--keep-scratch] [--seed ID]\n                   [--defect-class CLASS] [--jobs N] [--list-seeds]\n                   [--list-classes] [--completions SHELL]\n\nPlant seeded defects into scratch copies of a target tree and score which\ngates catch each one.\n\noptions:\n  -h, --help            show this help message and exit\n  -V, --version         show program's version number and exit\n  --target TARGET       target tree to copy and plant into\n  --gate NAME=COMMAND   a named gate command, repeatable\n  --plant {copy,git-branches}\n                        planting mode, copy for scratch copies or git-branches\n                        for a scratch clone\n  --write-seed-pack PATH\n                        write the canaryfield-seeds/64 seed pack to PATH and\n                        exit\n  --out OUT             directory to write catch-table.txt and catch-\n                        table.json into\n  --json                print the JSON report to stdout\n  --check               exit 1 when any gate fails baseline or any seed cell is\n                        waved-through, gate-broken, or timed-out\n  --timeout TIMEOUT     per gate run timeout in seconds\n  --work-root WORK_ROOT\n                        scratch directory root, defaults to a temp directory\n  --keep-scratch        keep the scratch copies after the run\n  --seed ID             restrict evaluation to a seed id, repeatable\n  --defect-class CLASS  restrict evaluation to a defect class, repeatable\n  --jobs N              parallel worker count in copy mode\n  --list-seeds          print all registered seeds and exit\n  --list-classes        print defect classes with seed counts and exit\n  --completions SHELL   print shell completion script for bash, zsh, fish, or\n                        powershell and exit\n";
 
 struct Valued {
     name: &'static str,
@@ -85,6 +88,8 @@ const STORE_TRUE: &[(&str, Field2)] = &[
     ("--json", Field2::Json),
     ("--check", Field2::Check),
     ("--keep-scratch", Field2::KeepScratch),
+    ("--list-seeds", Field2::ListSeeds),
+    ("--list-classes", Field2::ListClasses),
 ];
 
 #[derive(Clone, Copy, PartialEq)]
@@ -92,6 +97,8 @@ enum Field2 {
     Json,
     Check,
     KeepScratch,
+    ListSeeds,
+    ListClasses,
 }
 
 enum Scan {
@@ -119,6 +126,8 @@ struct Args {
     defect_classes: Vec<String>,
     jobs: usize,
     jobs_set: bool,
+    list_seeds: bool,
+    list_classes: bool,
     completions: Option<&'static str>,
 }
 
@@ -336,6 +345,8 @@ fn scan(tokens: &[Vec<u8>]) -> Scan {
                     Field2::Json => args.json = true,
                     Field2::Check => args.check = true,
                     Field2::KeepScratch => args.keep_scratch = true,
+                    Field2::ListSeeds => args.list_seeds = true,
+                    Field2::ListClasses => args.list_classes = true,
                 }
                 continue;
             }
@@ -493,6 +504,89 @@ fn check_failed(result: &JsonValue) -> bool {
     false
 }
 
+fn format_list_seeds(as_json: bool) -> String {
+    if as_json {
+        let items: Vec<JsonValue> = SEEDS
+            .iter()
+            .map(|seed| {
+                JsonValue::Object(vec![
+                    (
+                        "defect_class".to_string(),
+                        JsonValue::Str(seed.defect_class.to_string()),
+                    ),
+                    (
+                        "description".to_string(),
+                        JsonValue::Str(seed.description.to_string()),
+                    ),
+                    ("id".to_string(), JsonValue::Str(seed.id.to_string())),
+                    ("name".to_string(), JsonValue::Str(seed.name.to_string())),
+                ])
+            })
+            .collect();
+        return format!("{}\n", dumps_indent2(&JsonValue::Array(items)));
+    }
+    let id_w = SEEDS
+        .iter()
+        .map(|s| s.id.len())
+        .max()
+        .unwrap_or(2)
+        .max("id".len());
+    let cls_w = SEEDS
+        .iter()
+        .map(|s| s.defect_class.len())
+        .max()
+        .unwrap_or(12)
+        .max("defect_class".len());
+    let mut out = format!(
+        "{:<id_w$}  {:<cls_w$}  name\n{:-<id_w$}  {:-<cls_w$}  ----\n",
+        "id", "defect_class", "", ""
+    );
+    for seed in SEEDS {
+        out.push_str(&format!(
+            "{:<id_w$}  {:<cls_w$}  {}\n",
+            seed.id, seed.defect_class, seed.name
+        ));
+    }
+    out
+}
+
+fn format_list_classes(as_json: bool) -> String {
+    let mut counts: std::collections::BTreeMap<&'static str, usize> =
+        std::collections::BTreeMap::new();
+    for seed in SEEDS {
+        *counts.entry(seed.defect_class).or_insert(0) += 1;
+    }
+    if as_json {
+        let items: Vec<JsonValue> = counts
+            .iter()
+            .map(|(cls, count)| {
+                JsonValue::Object(vec![
+                    ("count".to_string(), JsonValue::Int(count.to_string())),
+                    (
+                        "defect_class".to_string(),
+                        JsonValue::Str((*cls).to_string()),
+                    ),
+                ])
+            })
+            .collect();
+        return format!("{}\n", dumps_indent2(&JsonValue::Array(items)));
+    }
+    let cls_w = counts
+        .keys()
+        .map(|k| k.len())
+        .max()
+        .unwrap_or(12)
+        .max("defect_class".len());
+    let mut out = format!(
+        "{:<cls_w$}  count\n{:-<cls_w$}  -----\n",
+        "defect_class", ""
+    );
+    for (cls, count) in counts {
+        out.push_str(&format!("{:<cls_w$}  {count}\n", cls));
+    }
+    out
+}
+
 pub fn shell(arguments: &[OsString]) -> i32 {
     let tokens: Vec<Vec<u8>> = arguments
         .iter()
@@ -541,12 +635,46 @@ pub fn shell(arguments: &[OsString]) -> i32 {
             || args.jobs_set
             || !args.seeds.is_empty()
             || !args.defect_classes.is_empty()
+            || args.list_seeds
+            || args.list_classes
         {
             return error_exit("--completions cannot be combined with run or pack options");
         }
         let script = crate::completions::script(shell_name).expect("known shell");
         let mut out = std::io::stdout().lock();
         if out.write_all(script.as_bytes()).is_err() {
+            return 1;
+        }
+        return 0;
+    }
+    if args.list_seeds && args.list_classes {
+        return error_exit("--list-seeds and --list-classes cannot be combined");
+    }
+    if args.list_seeds || args.list_classes {
+        if args.target.is_some()
+            || !args.gates.is_empty()
+            || args.write_seed_pack.is_some()
+            || args.out.is_some()
+            || args.check
+            || args.work_root.is_some()
+            || args.keep_scratch
+            || args.plant_set
+            || args.timeout_set
+            || args.jobs_set
+            || !args.seeds.is_empty()
+            || !args.defect_classes.is_empty()
+        {
+            return error_exit(
+                "--list-seeds and --list-classes cannot be combined with run or pack options",
+            );
+        }
+        let rendered = if args.list_seeds {
+            format_list_seeds(args.json)
+        } else {
+            format_list_classes(args.json)
+        };
+        let mut out = std::io::stdout().lock();
+        if out.write_all(rendered.as_bytes()).is_err() {
             return 1;
         }
         return 0;
@@ -611,16 +739,17 @@ pub fn shell(arguments: &[OsString]) -> i32 {
         ("jobs".to_string(), JsonValue::Int(args.jobs.to_string())),
         ("show_progress".to_string(), JsonValue::Bool(show_progress)),
     ]);
-    let result = match request_from(&document).and_then(|request| {
+    let diagnostics = match request_from(&document).and_then(|request| {
         let options = options_from(&document)?;
-        run_with_options(&request, &options)
+        run_with_diagnostics(&request, &options)
     }) {
-        Ok(result) => result,
+        Ok(diagnostics) => diagnostics,
         Err(wording) => {
             eprintln!("error, {wording}");
             return 2;
         }
     };
+    let result = diagnostics.result;
     let unchanged = matches!(result.get("target_unchanged"), Some(JsonValue::Bool(true)));
     if !unchanged {
         eprintln!("error, the target tree changed during the run");
@@ -630,9 +759,19 @@ pub fn shell(arguments: &[OsString]) -> i32 {
         for (gate_name, code_val) in exits {
             if let JsonValue::Int(code) = code_val {
                 if code != "0" {
-                    eprintln!(
-                        "canaryfield: warning: baseline run for gate {gate_name} exited {code}, applicable plantings marked gate-broken"
-                    );
+                    let detail = diagnostics
+                        .baseline_stderr
+                        .iter()
+                        .find(|(name, _)| name == gate_name)
+                        .map(|(_, excerpt)| excerpt.as_str());
+                    match detail {
+                        Some(excerpt) => eprintln!(
+                            "canaryfield: warning: baseline run for gate {gate_name} exited {code}, applicable plantings marked gate-broken ({excerpt})"
+                        ),
+                        None => eprintln!(
+                            "canaryfield: warning: baseline run for gate {gate_name} exited {code}, applicable plantings marked gate-broken"
+                        ),
+                    }
                 }
             }
         }

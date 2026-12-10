@@ -1,0 +1,16 @@
+{
+  "name": "canaryfield",
+  "displayName": "canaryfield",
+  "version": "0.62.0",
+  "description": "Plant 264 real Python defect classes into isolated scratch copies or branches and score which CI gates catch each one.",
+  "author": {
+    "name": "david-engelmann"
+  },
+  "homepage": "https://david-engelmann.github.io/canaryfield/",
+  "repository": "https://github.com/david-engelmann/canaryfield",
+  "license": "MIT",
+  "logo": "./docs/media/icon.png",
+  "keywords": ["testing", "ci", "fault-injection", "mutation-testing", "verification"],
+  "category": "developer-tools",
+  "skills": "./skills/"
+}

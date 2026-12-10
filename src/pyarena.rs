@@ -54,18 +54,25 @@ pub const RENDER_LIMIT: usize = 330;
 /// plain thread instead of overflowing its stack. A panic
 /// on the spawned thread resumes on the caller's thread.
 pub fn run_big_stack<T: Send>(work: impl FnOnce() -> T + Send) -> T {
-    let outcome = std::thread::scope(|scope| {
-        let handle = std::thread::Builder::new()
-            .stack_size(512 * 1024 * 1024)
-            .spawn_scoped(scope, work);
-        match handle {
-            Ok(joined) => joined.join(),
-            Err(_) => Err(Box::new(()) as Box<dyn std::any::Any + Send>),
+    #[cfg(target_arch = "wasm32")]
+    {
+        return work();
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let outcome = std::thread::scope(|scope| {
+            let handle = std::thread::Builder::new()
+                .stack_size(512 * 1024 * 1024)
+                .spawn_scoped(scope, work);
+            match handle {
+                Ok(joined) => joined.join(),
+                Err(_) => Err(Box::new(()) as Box<dyn std::any::Any + Send>),
+            }
+        });
+        match outcome {
+            Ok(value) => value,
+            Err(payload) => std::panic::resume_unwind(payload),
         }
-    });
-    match outcome {
-        Ok(value) => value,
-        Err(payload) => std::panic::resume_unwind(payload),
     }
 }
 
