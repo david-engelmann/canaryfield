@@ -141,13 +141,13 @@ mod tests {
     use canaryfield::json::parse;
 
     #[test]
-    fn registry_info_reports_264_seeds() {
+    fn registry_info_reports_268_seeds() {
         let doc = parse(&registry_info_json()).expect("valid json");
         assert_eq!(doc.get("ok"), Some(&JsonValue::Bool(true)));
-        assert_eq!(doc.get("total_seeds"), Some(&JsonValue::Int("264".into())));
+        assert_eq!(doc.get("total_seeds"), Some(&JsonValue::Int("268".into())));
         assert_eq!(
             doc.get("pack_format"),
-            Some(&JsonValue::Str("canaryfield-seeds/64".into()))
+            Some(&JsonValue::Str("canaryfield-seeds/65".into()))
         );
     }
 
