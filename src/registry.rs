@@ -1611,5 +1611,29 @@ pub const SEEDS: &[SeedMeta] = &[
         name: "swapped match pattern elements",
         defect_class: "wrong branch",
         description: "Exchanges the first two elements of every sequence pattern carrying at least two elements so the case matches its sequences with their first two elements exchanged and every other pattern stands",
+    },
+    SeedMeta {
+        id: "seed-264",
+        name: "dropped last slice bound pair of a text",
+        defect_class: "boundary error",
+        description: "Removes both bounds of the last slice in a text that carries both bounds so the range the code bounded at both ends last runs from the beginning to the end instead and every other slice outside the removed bounds stands",
+    },
+    SeedMeta {
+        id: "seed-265",
+        name: "swapped last slice bounds of a text",
+        defect_class: "wrong data",
+        description: "Exchanges the bounds of the last slice in a text that carries both bounds so the range the code bounded at both ends last runs between its bounds exchanged and every other slice stands",
+    },
+    SeedMeta {
+        id: "seed-266",
+        name: "dropped match capture name",
+        defect_class: "wrong branch",
+        description: "Removes the name from every capture pattern carrying one so the capture stands as the wildcard and binds nothing and every other pattern stands",
+    },
+    SeedMeta {
+        id: "seed-267",
+        name: "dropped match star name",
+        defect_class: "wrong branch",
+        description: "Removes the name from every star pattern carrying one so the star stands as the bare rest wildcard and binds nothing and every other pattern stands",
     }
 ];
