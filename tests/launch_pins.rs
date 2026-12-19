@@ -2,7 +2,7 @@
 //! -V/--version, --check and broken-baseline warnings, --seed and
 //! --defect-class filters, --jobs parallel copy workers and per-seed
 //! scratch cleanup, --completions across four shells, option prefix
-//! disambiguation, TTY progress lines, and byte-identical 264-seed examples.
+//! disambiguation, TTY progress lines, and byte-identical 268-seed examples.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -525,7 +525,7 @@ fn test_broken_baseline_without_check_warns_and_exits_zero_and_completions_refus
 }
 
 #[test]
-fn test_examples_and_seed_pack_stand_byte_identical_at_264_seeds() {
+fn test_examples_and_seed_pack_stand_byte_identical_at_268_seeds() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let dir = scratch("pack-check");
     let pack = dir.join("seed-pack.json");
@@ -553,7 +553,7 @@ fn test_examples_and_seed_pack_stand_byte_identical_at_264_seeds() {
             JsonValue::Array(r) => r,
             _ => panic!("{json_rel} rows array"),
         };
-        assert_eq!(rows.len(), 264, "{json_rel} carries 264 seed rows");
+        assert_eq!(rows.len(), 268, "{json_rel} carries 268 seed rows");
         assert_eq!(
             canaryfield::render_report(&doc, "json").unwrap(),
             json_text,

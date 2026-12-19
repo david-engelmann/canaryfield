@@ -1,7 +1,7 @@
 //! PORT8 discriminating pins covering pure-memory source planting,
 //! Unix process-group timeout teardown, bounded non-deadlocking
 //! baseline stderr diagnostics, --list-seeds and --list-classes CLI
-//! discovery doors, and five-file example byte identity at 264 seeds.
+//! discovery doors, and five-file example byte identity at 268 seeds.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -344,7 +344,7 @@ fn test_list_seeds_and_list_classes_text_json_and_refusals() {
     assert!(seeds_txt.stderr.is_empty());
     let text_body = String::from_utf8_lossy(&seeds_txt.stdout);
     assert!(text_body.contains("seed-00"));
-    assert!(text_body.contains("seed-263"));
+    assert!(text_body.contains("seed-267"));
 
     let seeds_json = Command::new(bin())
         .args(["--list-seeds", "--json"])
@@ -356,14 +356,14 @@ fn test_list_seeds_and_list_classes_text_json_and_refusals() {
         JsonValue::Array(items) => items,
         other => panic!("expected array: {other:?}"),
     };
-    assert_eq!(seed_items.len(), 264);
+    assert_eq!(seed_items.len(), 268);
     assert_eq!(
         seed_items[0].get("id"),
         Some(&JsonValue::Str("seed-00".to_string()))
     );
     assert_eq!(
-        seed_items[263].get("id"),
-        Some(&JsonValue::Str("seed-263".to_string()))
+        seed_items[267].get("id"),
+        Some(&JsonValue::Str("seed-267".to_string()))
     );
 
     let classes_txt = Command::new(bin()).arg("--list-classes").output().unwrap();
@@ -399,7 +399,7 @@ fn test_list_seeds_and_list_classes_text_json_and_refusals() {
         assert!(count > 0);
         sum += count;
     }
-    assert_eq!(sum, 264);
+    assert_eq!(sum, 268);
 
     for bad_args in [
         vec!["--list-seeds=1"],
@@ -416,7 +416,7 @@ fn test_list_seeds_and_list_classes_text_json_and_refusals() {
 }
 
 #[test]
-fn test_port8_five_file_examples_stay_byte_identical_at_264_seeds() {
+fn test_port8_five_file_examples_stay_byte_identical_at_268_seeds() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let dir = scratch("examples-port8");
     let pack = dir.join("seed-pack.json");
