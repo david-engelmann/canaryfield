@@ -272,7 +272,11 @@ seed-260  dropped slice bound pair of a text                      none          
 seed-261  swapped slice bounds of a text                          none          not-applicable  not-applicable
 seed-262  dropped match pattern element                           none          not-applicable  not-applicable
 seed-263  swapped match pattern elements                          none          not-applicable  not-applicable
+seed-264  dropped last slice bound pair of a text                 none          not-applicable  not-applicable
+seed-265  swapped last slice bounds of a text                     none          not-applicable  not-applicable
+seed-266  dropped match capture name                              none          not-applicable  not-applicable
+seed-267  dropped match star name                                 none          not-applicable  not-applicable
 
 summary per gate
-  tests  caught 28  waved-through 12  not-applicable 224  gate-broken 0
-  compile  caught 0  waved-through 40  not-applicable 224  gate-broken 0
+  tests  caught 28  waved-through 12  not-applicable 228  gate-broken 0
+  compile  caught 0  waved-through 40  not-applicable 228  gate-broken 0
