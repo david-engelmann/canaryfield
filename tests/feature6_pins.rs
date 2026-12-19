@@ -88,15 +88,15 @@ const MATCH_GATE: &str = "#!/bin/sh\ngrep -q \"case 1:\" mod.py\n";
 // The registry pins of F6-1.
 
 #[test]
-fn test_registry_has_two_hundred_and_sixty_four_unique_seeds() {
-    assert_eq!(SEEDS.len(), 264, "the grown registry holds two hundred");
+fn test_registry_has_two_hundred_and_sixty_eight_unique_seeds() {
+    assert_eq!(SEEDS.len(), 268, "the grown registry holds two hundred");
     let mut ids: Vec<&str> = SEEDS.iter().map(|seed| seed.id).collect();
     let standing = ids.clone();
     ids.sort();
     ids.dedup();
-    assert_eq!(ids.len(), 264, "every seed id stands once");
+    assert_eq!(ids.len(), 268, "every seed id stands once");
     assert_eq!(standing.first(), Some(&"seed-00"));
-    assert_eq!(standing.last(), Some(&"seed-263"));
+    assert_eq!(standing.last(), Some(&"seed-267"));
     for (index, seed) in SEEDS.iter().enumerate() {
         assert_eq!(
             seed.id,
@@ -331,7 +331,11 @@ fn test_seed_metadata_is_complete() {
             "dropped slice bound pair of a text",
             "swapped slice bounds of a text",
             "dropped match pattern element",
-            "swapped match pattern elements"
+            "swapped match pattern elements",
+            "dropped last slice bound pair of a text",
+            "swapped last slice bounds of a text",
+            "dropped match capture name",
+            "dropped match star name"
         ]
     );
 }
@@ -715,7 +719,7 @@ fn test_seed_pack_round_trip() {
     let path = dir.join("pack.json");
     fs::write(&path, seed_pack_text()).expect("the pack writes");
     let loaded = load_seed_pack(&path).expect("the written pack loads");
-    assert_eq!(loaded.len(), 264);
+    assert_eq!(loaded.len(), 268);
     let _ = fs::remove_dir_all(&dir);
 }
 
@@ -733,6 +737,6 @@ fn test_seed_pack_via_cli() {
         "the write seed pack command stands"
     );
     let loaded = load_seed_pack(&path).expect("the cli pack loads");
-    assert_eq!(loaded.len(), 264);
+    assert_eq!(loaded.len(), 268);
     let _ = fs::remove_dir_all(&dir);
 }

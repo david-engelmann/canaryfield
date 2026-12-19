@@ -1023,8 +1023,14 @@ impl Unparser {
                 self.write(")");
             }
             PatternKind::MatchAs { pattern, name } => match (pattern, name) {
-                (_, None) => self.write("_"),
+                (None, None) => self.write("_"),
                 (None, Some(name)) => self.write(name),
+                (Some(inner), None) => {
+                    self.delimit_if_parens(ctx > TEST, |me| {
+                        me.pattern(inner, BOR);
+                        me.write(" as _");
+                    });
+                }
                 (Some(inner), Some(name)) => {
                     self.delimit_if_parens(ctx > TEST, |me| {
                         me.pattern(inner, BOR);

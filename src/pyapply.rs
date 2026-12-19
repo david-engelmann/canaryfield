@@ -294,6 +294,10 @@ fn apply_known(tree: &mut Tree, seed_id: &str) -> Result<bool, Refusal> {
         "seed-261" => apply_swapped_slice_bounds_of_a_text(tree),
         "seed-262" => apply_dropped_match_pattern_element(tree),
         "seed-263" => apply_swapped_match_pattern_elements(tree),
+        "seed-264" => apply_dropped_last_slice_bound_pair_of_a_text(tree),
+        "seed-265" => apply_swapped_last_slice_bounds_of_a_text(tree),
+        "seed-266" => apply_dropped_match_capture_name(tree),
+        "seed-267" => apply_dropped_match_star_name(tree),
         _ => return Err(refusal("the seed id stands outside the registry")),
     })
 }
@@ -7615,6 +7619,68 @@ fn apply_swapped_match_pattern_elements(tree: &mut Tree) -> bool {
         let mut patterns = tree.many(*id, "patterns").to_vec();
         patterns.swap(0, 1);
         tree.set_many(*id, "patterns", patterns);
+    }
+    !targets.is_empty()
+}
+
+// seed-264, dropped last slice bound pair of a text.
+
+fn apply_dropped_last_slice_bound_pair_of_a_text(tree: &mut Tree) -> bool {
+    let target = tree.sorted_nodes().into_iter().rev().find(|id| {
+        matches!(&tree.nodes[*id].data, Data::Slice)
+            && tree.one(*id, "lower").is_some()
+            && tree.one(*id, "upper").is_some()
+    });
+    let Some(id) = target else {
+        return false;
+    };
+    tree.set_one(id, "lower", None);
+    tree.set_one(id, "upper", None);
+    true
+}
+
+// seed-265, swapped last slice bounds of a text.
+
+fn apply_swapped_last_slice_bounds_of_a_text(tree: &mut Tree) -> bool {
+    let target = tree.sorted_nodes().into_iter().rev().find(|id| {
+        matches!(&tree.nodes[*id].data, Data::Slice)
+            && tree.one(*id, "lower").is_some()
+            && tree.one(*id, "upper").is_some()
+    });
+    let Some(id) = target else {
+        return false;
+    };
+    let lower = tree.one(id, "lower").expect("a lower bound stands");
+    let upper = tree.one(id, "upper").expect("an upper bound stands");
+    tree.set_one(id, "lower", Some(upper));
+    tree.set_one(id, "upper", Some(lower));
+    true
+}
+
+// seed-266, dropped match capture name.
+
+fn apply_dropped_match_capture_name(tree: &mut Tree) -> bool {
+    let targets: Vec<usize> = tree
+        .sorted_nodes()
+        .into_iter()
+        .filter(|id| matches!(&tree.nodes[*id].data, Data::MatchAs { name: Some(_) }))
+        .collect();
+    for id in &targets {
+        tree.nodes[*id].data = Data::MatchAs { name: None };
+    }
+    !targets.is_empty()
+}
+
+// seed-267, dropped match star name.
+
+fn apply_dropped_match_star_name(tree: &mut Tree) -> bool {
+    let targets: Vec<usize> = tree
+        .sorted_nodes()
+        .into_iter()
+        .filter(|id| matches!(&tree.nodes[*id].data, Data::MatchStar { name: Some(_) }))
+        .collect();
+    for id in &targets {
+        tree.nodes[*id].data = Data::MatchStar { name: None };
     }
     !targets.is_empty()
 }

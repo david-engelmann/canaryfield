@@ -5,8 +5,8 @@
 //! target tree, or into a throwaway branch of a local scratch
 //! clone, then run every named gate command and score the seed
 //! as caught, waved-through, timed-out, not-applicable, or
-//! gate-broken. The current registry on main holds 264 seeds
-//! under pack format `canaryfield-seeds/64`. The command line
+//! gate-broken. The current registry on main holds 268 seeds
+//! under pack format `canaryfield-seeds/65`. The command line
 //! writes the catch table as text or JSON, and `--write-seed-pack`
 //! exports the versioned pack. The target tree is not modified
 //! in place.
