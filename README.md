@@ -233,7 +233,7 @@ The local seed is done and the repository stands on GitHub. The `403` refusals r
 
 `canaryfield` runs as a zero-dependency pure-Rust library crate, CLI, and `wasm32` browser playground (`canaryfield-playground`), while the historical Python reference package has been retired after recording the `PORT1` through `PORT6` conformance suites. Every example fixture in this repository is synthetic, and proving runs executed by the owner against scratch clones of real project trees are reported as numbers only and never committed here.
 
-Pinned formats stand at `canaryfield-seeds/1` through `canaryfield-seeds/64` across `264` prefix-pinned defect seeds, and the committed examples regenerate byte identical through the CLI on every head.
+Pinned formats stand at `canaryfield-seeds/1` through `canaryfield-seeds/65` across `268` prefix-pinned defect seeds, and the committed examples regenerate byte identical through the CLI on every head.
 
 ## Licence
 
