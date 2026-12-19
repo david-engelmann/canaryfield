@@ -78,12 +78,12 @@ fn cell_of(result: &JsonValue, seed: &str) -> String {
 
 #[test]
 fn test_registry_has_two_hundred_and_sixty_eight_unique_seeds() {
-    assert_eq!(SEEDS.len(), 268, "the registry stands at 264 seeds");
+    assert_eq!(SEEDS.len(), 268, "the registry stands at 268 seeds");
     let mut ids: Vec<&str> = SEEDS.iter().map(|seed| seed.id).collect();
     ids.sort_unstable();
     ids.dedup();
     assert_eq!(ids.len(), 268, "every seed id stands unique");
-    assert_eq!(SEEDS[267].id, "seed-267", "the last seed stands at 263");
+    assert_eq!(SEEDS[267].id, "seed-267", "the last seed stands at 267");
     let grown = [
         (
             "seed-260",
@@ -416,7 +416,7 @@ fn test_seed_pack_via_cli() {
     assert_eq!(written, seed_pack_text());
     assert!(
         written.contains("\"canaryfield-seeds/65\""),
-        "the written pack carries the sixty fourth format"
+        "the written pack carries the sixty fifth format"
     );
     let _ = fs::remove_dir_all(&dir);
 }

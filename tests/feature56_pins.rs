@@ -228,6 +228,25 @@ fn test_seed_266_removes_the_capture_name() {
 }
 
 #[test]
+fn test_seed_266_keeps_the_subpattern_of_a_capture_whose_name_it_removes() {
+    let source =
+        "match value:\n    case [1 as x]:\n        hit = x\n    case _:\n        hit = 0\n";
+    let (planted, render) = applied_render(source, "seed-266");
+    assert!(planted, "a capture carrying a subpattern plants");
+    assert_eq!(
+        render,
+        "match value:\n    case [1 as _]:\n        hit = x\n    case _:\n        hit = 0"
+    );
+    let source = "match value:\n    case Point(x=0, y=0) as point:\n        hit = point\n    case _:\n        hit = 0\n";
+    let (planted, render) = applied_render(source, "seed-266");
+    assert!(planted, "a class capture carrying a subpattern plants");
+    assert_eq!(
+        render,
+        "match value:\n    case Point(x=0, y=0) as _:\n        hit = point\n    case _:\n        hit = 0"
+    );
+}
+
+#[test]
 fn test_seed_266_leaves_a_text_whose_patterns_carry_no_capture_name_standing() {
     let source = "match value:\n    case [1, 2]:\n        hit = 1\n    case _:\n        hit = 0\n";
     let (planted, render) = applied_render(source, "seed-266");
